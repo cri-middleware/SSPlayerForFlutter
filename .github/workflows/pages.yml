@@ -8,13 +8,13 @@ name: Publish docs via GitHub Pages
 # same script, same order, plus serve=yes to look at the result. Only the deploy job has
 # no local equivalent.
 #
-# The published site is tied to releases, not to merges: a published release or a
-# manual dispatch deploys, and nothing else does. This keeps the docs site in step
-# with the release the SpriteStudio Docs portal links to, rather than running ahead
-# of it on every merge. Every sibling player repository uses this same trigger pair.
+# The published site is tied to releases, not to merges: a manual dispatch deploys,
+# and nothing else does. RELEASING dispatches it from a release's tag once pub.dev
+# has the packages. This keeps the docs site in step with the release the
+# SpriteStudio Docs portal links to, rather than running ahead of it on every
+# merge. The sibling player repositories deploy on a published Release; this one
+# has no Releases, its packages being on pub.dev.
 on:
-  release:
-    types: [published]
   workflow_dispatch:
 
 # Least privilege at the workflow level: the build job (which executes third-party
@@ -30,11 +30,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # A Release deploys the site only when it becomes Latest
-  # (scripts/release-channel.sh, read from the default branch): a pre-release
-  # once its package has a full release, or a patch to an earlier line, leaves
-  # the site as it is. A dispatch deploys from a tag or main (RELEASING deploys
-  # a fix to the docs from main), and refuses any other branch.
+  # A dispatch from a tag deploys the site only when scripts/release-channel.sh,
+  # read from the default branch, calls the tag latest: a prerelease once its
+  # package has a full release, or a patch to an earlier line, leaves the site as
+  # it is. A dispatch from main deploys (RELEASING deploys a fix to the docs from
+  # there), and one from any other branch is refused.
   channel:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -47,21 +47,20 @@ jobs:
           fetch-tags: true
           persist-credentials: false
       - id: channel
-        env:
-          TAG: ${{ github.event.release.tag_name }}
         run: |
-          if [ "$GITHUB_EVENT_NAME" != release ]; then
-            case "$GITHUB_REF" in
-              refs/tags/* | refs/heads/main)
-                echo "deploy=true" >> "$GITHUB_OUTPUT"
-                exit 0
-                ;;
-            esac
-            echo "::error::a dispatch deploys from a tag or main, and ${GITHUB_REF_NAME} is neither"
-            exit 1
-          fi
-          channel="$(./scripts/release-channel.sh "$TAG")"
-          echo "::notice::${TAG} is a ${channel} release"
+          case "$GITHUB_REF" in
+            refs/heads/main)
+              echo "deploy=true" >> "$GITHUB_OUTPUT"
+              exit 0
+              ;;
+            refs/tags/*) ;;
+            *)
+              echo "::error::a dispatch deploys from a tag or main, and ${GITHUB_REF_NAME} is neither"
+              exit 1
+              ;;
+          esac
+          channel="$(./scripts/release-channel.sh "$GITHUB_REF_NAME")"
+          echo "::notice::${GITHUB_REF_NAME} is a ${channel} release"
           if [ "$channel" = latest ]; then
             echo "deploy=true" >> "$GITHUB_OUTPUT"
           else

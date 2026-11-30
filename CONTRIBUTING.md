@@ -105,8 +105,8 @@ scripts/build-pages.sh demo=skip          # documentation only
 scripts/build-pages.sh base=/ zip=yes     # the Cloudflare Pages upload: SSPlayerForFlutter-site.zip
 ```
 
-*   **The demos are built here, never downloaded** — a Release carries no asset, so there is nothing
-    to fetch. `sdk=` is the separate question of where the
+*   **The demos are built here, never downloaded** — a release puts no file anywhere but pub.dev, so
+    there is nothing to fetch. `sdk=` is the separate question of where the
     Brain comes from: `download`, the default and what CI uses, needs no Rust toolchain anywhere.
 *   **`base=` is baked in** by `flutter build web --base-href`, so a demo built for one path 404s on
     another. `serve=yes` hangs `site/` off `.pages-preview/<repo>` and serves that, which is the

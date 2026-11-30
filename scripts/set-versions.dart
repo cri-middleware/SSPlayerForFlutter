@@ -8,7 +8,7 @@
 // under packages/ has on it (the examples depend by path), and turns the
 // `## [Unreleased]` notes in its CHANGELOG.md into `## [<version>] - <date>` under
 // a fresh, empty `## [Unreleased]`, with the heading's `[<version>]:` link to the
-// version's Release at the foot of the file: the changelog is where the notes
+// version's tag at the foot of the file: the changelog is where the notes
 // are, and `dart pub publish` warns about one that does not mention the version,
 // and a warning fails it. A package's first changelog carries that link already,
 // written by hand: until the first release it is all that mentions the version
@@ -165,7 +165,7 @@ void main(List<String> args) {
     final repository = field(read(pubspec), 'repository');
     if (repository == null) {
       errors.add(
-        '$name: its pubspec has no `repository:` to link the version to its Release',
+        '$name: its pubspec has no `repository:` to link the version to its tag',
       );
       continue;
     }

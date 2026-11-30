@@ -4,13 +4,13 @@ Maintainers only. Contributors do not run any of this — see [CONTRIBUTING.md](
 
 ## Cutting a release
 
-Anyone with the Write role on this repository can cut a release: it is one run of the **Release** workflow on `main`, so nothing depends on whose machine starts it. You need `git` and `gh` 2.87 or later (run `gh auth login` once), and for step 3, the toolchain [CONTRIBUTING.md](./CONTRIBUTING.md) sets up, `flatc` included. The repository needs the `RELEASE_PAT` secret: the tags have to be pushed by a token other than `GITHUB_TOKEN`, or they start no workflow. It also needs GitHub Pages enabled with GitHub Actions as its source, and a `*-v*` tag rule on its `github-pages` environment, or publishing a Release deploys nothing; both are settings a repository admin makes. The commands are bash: in zsh, run `setopt interactive_comments` first, so that the `#` comments are not taken as arguments; on Windows, use Git Bash.
+Anyone with the Write role on this repository can cut a release: it is one run of the **Release** workflow on `main`, so nothing depends on whose machine starts it. You need `git` and `gh` 2.87 or later (run `gh auth login` once), and for step 3, the toolchain [CONTRIBUTING.md](./CONTRIBUTING.md) sets up, `flatc` included. The repository needs the `RELEASE_PAT` secret: the tags have to be pushed by a token other than `GITHUB_TOKEN`, or they start no workflow. It also needs GitHub Pages enabled with GitHub Actions as its source, and a `*-v*` tag rule on its `github-pages` environment, or step 6 deploys nothing; both are settings a repository admin makes. The commands are bash: in zsh, run `setopt interactive_comments` first, so that the `#` comments are not taken as arguments; on Windows, use Git Bash.
 
-The packages are versioned independently, and a release names the versions it sets, as `<package>@<version>` pairs where `<package>` is the directory under `packages/`. `scripts/set-versions.dart` writes each version, raises the `^` constraint the other packages have on it, and turns the package's `## [Unreleased]` notes into that version's section of its `CHANGELOG.md`. The workflow then checks everything with `scripts/build-release.sh`, commits the versions to `main`, and gives every package it released a `<package>-v<version>` tag and a draft GitHub Release. Each tag starts `publish.yml`, which publishes the package to pub.dev — unless it still carries `publish_to: none`, in which case it is released on GitHub alone. What each version gained is written in its package's `CHANGELOG.md` and nowhere else: a Release carries a link to that changelog. A contributor's pull request carries no version and no changelog entry — both are written here. There is no release branch: what `main` holds is what goes out, so `main` holds only what can ship.
+The packages are versioned independently, and a release names the versions it sets, as `<package>@<version>` pairs where `<package>` is the directory under `packages/`. `scripts/set-versions.dart` writes each version, raises the `^` constraint the other packages have on it, and turns the package's `## [Unreleased]` notes into that version's section of its `CHANGELOG.md`. The workflow then checks everything with `scripts/build-release.sh`, commits the versions to `main`, and gives every package it released a `<package>-v<version>` tag. Each tag starts `publish.yml`, which publishes the package to pub.dev — unless it still carries `publish_to: none`, in which case the tag is all it gets. There are no GitHub Releases: the packages are on pub.dev, and a release has no file to attach. What each version gained is written in its package's `CHANGELOG.md` and nowhere else, and pub.dev shows it with the version. A contributor's pull request carries no version and no changelog entry — both are written here. There is no release branch: what `main` holds is what goes out, so `main` holds only what can ship.
 
 Every block runs as written in a new shell: it works out what it needs from git and GitHub. One value is set by hand, written as a placeholder to fill in: `<versions>`, the pairs from step 1 in quotes, in steps 4 and 5 and their retry under [Undoing a release](#undoing-a-release). A block that acts on a tag or package you chose takes it as `<tag>` or `<package>` the same way. Left as it is, a placeholder stops its line with a syntax error, and a list left unquoted leaves `VERSIONS` unset, which the dispatch refuses: an empty `versions` is the retry of whatever is not yet released.
 
-An agent can run every block. A person sorts the scan's summary in step 4 and decides two steps — the merge in step 2, which puts the notes on `main`, and step 6, which publishes the Releases for good — and step 5 too once a package is on pub.dev, where its tag publishes it for good. A package's first version on pub.dev is a person's to publish (see [Opening a package to pub.dev](#opening-a-package-to-pubdev)).
+An agent can run every block. A person sorts the scan's summary in step 4 and decides two steps: the merge in step 2, which puts the notes on `main`, and step 5, whose tags publish the packages to pub.dev for good. A package's first version on pub.dev is a person's to publish (see [Opening a package to pub.dev](#opening-a-package-to-pubdev)).
 
 ### 1. Decide the versions
 
@@ -26,7 +26,7 @@ done
 git show origin/main:packages/ssruntime_dart/hook/build.dart origin/main:packages/ssconverter_dart/hook/build.dart | grep '^const _sdkVersion'
 ```
 
-A run releases every package whose current version has no Release yet, named or not. Steps 4 and 5 take the decision in place of their `<versions>`, in quotes, as in `"ssruntime_dart@7.0.0-beta.2 ssplayer_flutter@7.0.0-beta.2"`.
+A run releases every package whose current version has no tag yet, named or not. Steps 4 and 5 take the decision in place of their `<versions>`, in quotes, as in `"ssruntime_dart@7.0.0-beta.2 ssplayer_flutter@7.0.0-beta.2"`.
 
 ### 2. Write the changelog
 
@@ -49,7 +49,7 @@ gh pr merge release-notes --merge --delete-branch
 
 ### 3. Check it locally
 
-The generated code is checked here and nowhere else: CI and `release.yml` run `scripts/build-release.sh` with `codegen=skip`. CI runs the tests on pull requests; `release.yml` only analyzes (`checks=analyze`). The site is built here too: `pages.yml` builds it only once a Release is published, from its tag, and a re-run builds that same tag, so a fault in the docs or the demos found then can only be fixed in `main` and deployed from there. `scripts/build-pages.sh` builds what `pages.yml` deploys, in the same order. Run all of it from the `main` the release will be cut from, and fix a failure by a pull request into `main` before step 4. `flutter pub upgrade` comes first, so the checks run on the newest versions the constraints allow, the ones a user's `flutter pub get` resolves; the lockfile is not committed, so it leaves nothing to commit. Raising a constraint is an ordinary pull request of its own.
+The generated code is checked here and nowhere else: CI and `release.yml` run `scripts/build-release.sh` with `codegen=skip`. CI runs the tests on pull requests; `release.yml` only analyzes (`checks=analyze`). The site is built here too: `pages.yml` builds it only in step 6, from the release's tag, and a re-run builds that same tag, so a fault in the docs or the demos found then can only be fixed in `main` and deployed from there. `scripts/build-pages.sh` builds what `pages.yml` deploys, in the same order. Run all of it from the `main` the release will be cut from, and fix a failure by a pull request into `main` before step 4. `flutter pub upgrade` comes first, so the checks run on the newest versions the constraints allow, the ones a user's `flutter pub get` resolves; the lockfile is not committed, so it leaves nothing to commit. Raising a constraint is an ordinary pull request of its own.
 
 ```bash
 git switch main && git pull --ff-only && git submodule update --init --recursive &&
@@ -64,7 +64,7 @@ A check that cannot run says so and passes, so read the output, not only the exi
 
 ### 4. Look at it first
 
-A dry run sets the versions and checks everything, and commits, tags and releases nothing. The per-package archives and dry-run reports stay on the run (`release-dist`); the block downloads them into `qa/<run ID>`, and fails when the run did. Once a tag is pushed, a package without `publish_to: none` is on pub.dev for good, so this is the last look before that.
+A dry run sets the versions and checks everything, and commits and tags nothing. The per-package archives and dry-run reports stay on the run (`release-dist`); the block downloads them into `qa/<run ID>`, and fails when the run did. Once a tag is pushed, a package without `publish_to: none` is on pub.dev for good, so this is the last look before that.
 
 ```bash
 VERSIONS=<versions>                               # the pairs from step 1, in quotes
@@ -92,35 +92,25 @@ RUN=$(gh workflow run release.yml --ref main -f versions="${VERSIONS:?}" | sed '
 gh run watch "${RUN:?}" --exit-status
 ```
 
-The run sets the versions and dates their changelog sections, checks every package with `scripts/build-release.sh` — analyze, a dry-run publish, the SDK release and the web Brain — and only then commits the versions to `main`, pushes the tags and drafts the Releases. Each tag starts `publish.yml`. A failure before the commit leaves `main` untouched, and so does a `main` that moved during the run, which rejects the push. Then see what it made:
+The run sets the versions and dates their changelog sections, checks every package with `scripts/build-release.sh` — analyze, a dry-run publish, the SDK release and the web Brain — and only then commits the versions to `main` and pushes the tags. Each tag starts `publish.yml`. A failure before the commit leaves `main` untouched, and so does a `main` that moved during the run, which rejects the push. Then see what it made:
 
 ```bash
 git fetch origin --tags
 git log --oneline -1 origin/main                  # chore(release): <the versions>
-gh release list --json tagName,isDraft -q '.[] | select(.isDraft) | .tagName'   # its drafts
+git tag --points-at origin/main                   # its tags
 gh run list -w publish.yml -L "$(ls -d packages/*/ | wc -l | tr -d ' ')"   # one run per tag; a package without publish_to: none went to pub.dev
 ```
 
-### 6. Publish the Releases
+### 6. Deploy the site
 
-**A person publishes the Releases**: a published Release is permanent. Nothing on a draft needs writing, and each is already marked by `scripts/release-channel.sh`: a pre-release when its package already has a full release, ready to become Latest otherwise. Publishing starts `pages.yml`, which deploys the [documentation site](https://cri-middleware.github.io/SSPlayerForFlutter/) and the web demos, unless the Release is a pre-release, which leaves the site as it is.
-
-```bash
-for tag in $(gh release list --json tagName,isDraft,isPrerelease -q '[.[] | select(.isDraft)] | sort_by(.isPrerelease | not) | .[].tagName'); do
-  gh release edit "$tag" --draft=false
-done
-```
-
-Then watch the deploy. Every Release published starts a run of its own; they queue, and a newer one replaces one still waiting, which then shows as cancelled, so the run to watch is the one for the Release published last. The block above publishes the pre-releases first, so that the last one published deploys if any of them does. The next block finds that Release itself, and waits up to a minute for its run, which appears a few seconds after it.
+Once the publish runs above have passed, deploy the [documentation site](https://cri-middleware.github.io/SSPlayerForFlutter/) and the web demos from the release. The block takes the release's tags, the ones on the version commit step 5 put at the head of `main`, picks the one `scripts/release-channel.sh` calls `latest`, dispatches `pages.yml` from it, and watches the run; `pages.yml` asks the same before it deploys. When none is `latest`, as when every package released is a prerelease of one that already has a full release, the block stops at `TAG` and says so, and the site stays as it is.
 
 ```bash
-tag=$(gh release list --json tagName,publishedAt,isDraft -q '[.[] | select(.isDraft | not)] | sort_by(.publishedAt) | last | .tagName')
-for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
-  RUN=$(gh run list -w pages.yml -b "${tag:?}" -L 1 --json databaseId -q '.[0].databaseId')
-  [ -n "$RUN" ] && break
-  sleep 5
-done
-gh run watch "${RUN:?}" --exit-status
+git fetch origin --tags
+TAG=$(for t in $(git tag --points-at origin/main); do [ "$(scripts/release-channel.sh "$t")" = latest ] && echo "$t"; done | head -n 1)
+echo "${TAG:?no latest tag on the head of main, so the site stays as it is}" &&
+  RUN=$(gh workflow run pages.yml --ref "$TAG" | sed 's|.*/||') &&
+  gh run watch "${RUN:?}" --exit-status
 ```
 
 Then open the site. A failed run leaves the site as it was. When the cause was a setting outside the repository, re-run it with `gh run rerun <run-id>`, the run the block watched; a fix in the repository goes into `main` by pull request and deploys with `gh workflow run pages.yml --ref main`.
@@ -141,12 +131,11 @@ Then enable **Automated publishing** in the package's pub.dev Admin tab, with th
 
 ## Patching an earlier line
 
-Fixes go to the latest release (SECURITY.md). When one has to reach an earlier version of a package on request, as a package's 7.0.2 after its 7.1.0, `main` carries the newer line, so it is released from a `maint/` branch cut from that version's tag. `release.yml` runs from a `maint/` branch as it does from `main`, and pushes the version commit back to that branch. `set-versions.dart` compares with the branch's own version, so the patch is no step backwards, and a package whose Release already exists is skipped, so only the patched one is tagged and drafted.
+Fixes go to the latest release (SECURITY.md). When one has to reach an earlier version of a package on request, as a package's 7.0.2 after its 7.1.0, `main` carries the newer line, so it is released from a `maint/` branch cut from that version's tag. `release.yml` runs from a `maint/` branch as it does from `main`, and pushes the version commit back to that branch. `set-versions.dart` compares with the branch's own version, so the patch is no step backwards, and a package whose tag already exists is skipped, so only the patched one is tagged.
 
 1. **Branch.** The first block cuts a `maint/` branch from the line's latest full release. Commit or cherry-pick the fix onto it, with notes under the package's `## [Unreleased]` in its CHANGELOG.md.
-2. **Release.** The second block runs the release from the branch, as step 5 does from `main`. `publish.yml` publishes the tag to pub.dev, which keeps its highest version as the default.
-3. **Publish.** `scripts/release-channel.sh` calls the Release `old`, and `pages.yml` deploys nothing for it. Publish it with the last block, not from the Releases page, whose default would make it Latest.
-4. **Back to main.** Cherry-pick the fix onto `main` if it still needs it; the last block deletes the branch.
+2. **Release.** The second block runs the release from the branch, as step 5 does from `main`. `publish.yml` publishes the tag to pub.dev, which keeps its highest version as the default. The site stays as it is: a patch has no step 6, and `pages.yml` would deploy nothing from its tag, which `scripts/release-channel.sh` calls `old`.
+3. **Back to main.** Cherry-pick the fix onto `main` if it still needs it; the last block deletes the branch once the patch's tag is at its head.
 
 ```bash
 git fetch origin --tags
@@ -165,14 +154,13 @@ gh run watch "${RUN:?}" --exit-status
 ```bash
 git fetch origin --tags
 LINE=<package>-v<x.y>
-TAG=$(git describe --exact-match --tags --match "${LINE:?}.*" "origin/maint/${LINE:?}")
-gh release edit "${TAG:?}" --draft=false --latest=false &&
+git describe --exact-match --tags --match "${LINE:?}.*" "origin/maint/${LINE:?}" &&   # the patch's tag, at the branch's head
   git push origin --delete "maint/$LINE"
 ```
 
 ## Undoing a release
 
-**A version on pub.dev is permanent** — it cannot be withdrawn — so a fault found after a published package's tag went out is fixed by a new version. So is a published Release, whose tag users depend on. Before that:
+**A version on pub.dev is permanent** — it cannot be withdrawn — so a fault found after a published package's tag went out is fixed by a new version. Before that:
 
 *   A run that failed before its commit reached `main` is run again with the same versions, once the cause is fixed in `main`. The **Re-run** button would replay the old commit, and its push would be rejected.
 
@@ -182,19 +170,20 @@ gh release edit "${TAG:?}" --draft=false --latest=false &&
     gh run watch "${RUN:?}" --exit-status
     ```
 
-*   A run that failed after its commit reached `main` is run again with `versions` empty, before anything else is merged into `main`: the retry checks `main` as it then is, reuses any tag it had pushed, and drafts the Releases still missing.
+*   A run that failed after its commit reached `main` is run again with `versions` empty, before anything else is merged into `main`: the retry checks `main` as it then is and tags the versions still untagged.
 
     ```bash
     RUN=$(gh workflow run release.yml --ref main | sed 's|.*/||')
     gh run watch "${RUN:?}" --exit-status
     ```
 
-*   A package that went to GitHub alone can be undone until its Release is published: delete its draft and tag, merge the fix into `main` — correcting the version's changelog section if it needs it — and run again with `versions` empty, which tags the same version on the fixed `main`. `<tag>` is that draft's tag; the block deletes nothing unless it is a draft's.
+*   A package still carrying `publish_to: none` went nowhere but its tag, so it can be undone: delete the tag, merge the fix into `main` — correcting the version's changelog section if it needs it — and run again with `versions` empty, which tags the same version on the fixed `main`. `<tag>` is that tag; the block deletes nothing unless its package carried `publish_to: none` there.
 
     ```bash
     TAG=<tag>
-    [ "$(gh release view "${TAG:?}" --json isDraft -q .isDraft)" = true ] &&
-      gh release delete "$TAG" --cleanup-tag --yes  # deletes the tag too, here and on GitHub
+    git fetch origin --tags &&
+      git show "${TAG:?}:packages/${TAG%-v*}/pubspec.yaml" | grep -Eq '^publish_to:[[:space:]]*none' &&
+      git push origin --delete "refs/tags/$TAG" && git tag -d "$TAG"   # the tag, on GitHub and here
     ```
 
 ## Building the release locally
@@ -236,13 +225,13 @@ gh release edit "${TAG:?}" --draft=false --latest=false &&
 
 ## リリースの手順
 
-このリポジトリの Write ロールを持つ人なら誰でもリリースできます。リリースは `main` での **Release** ワークフローの実行 1 回なので、誰の手元から始めても結果は変わりません。必要なのは `git` と `gh` 2.87 以降（最初に一度 `gh auth login`）、それに手順 3 のための、[CONTRIBUTING.md](./CONTRIBUTING.md) が用意するツールチェーン（`flatc` を含む）です。リポジトリには `RELEASE_PAT` secret が要ります。タグを `GITHUB_TOKEN` 以外のトークンで push しないと、ワークフローが起動しないためです。さらに、GitHub Pages を有効にしてソースを GitHub Actions にし、`github-pages` environment に `*-v*` のタグのルールを足しておく必要があります。どちらかが欠けると、Release を公開しても何もデプロイされません。どちらもリポジトリの admin が行う設定です。コマンドは bash です。zsh では、`#` のコメントが引数として渡されないよう、先に `setopt interactive_comments` を実行します。Windows では Git Bash を使います。
+このリポジトリの Write ロールを持つ人なら誰でもリリースできます。リリースは `main` での **Release** ワークフローの実行 1 回なので、誰の手元から始めても結果は変わりません。必要なのは `git` と `gh` 2.87 以降（最初に一度 `gh auth login`）、それに手順 3 のための、[CONTRIBUTING.md](./CONTRIBUTING.md) が用意するツールチェーン（`flatc` を含む）です。リポジトリには `RELEASE_PAT` secret が要ります。タグを `GITHUB_TOKEN` 以外のトークンで push しないと、ワークフローが起動しないためです。さらに、GitHub Pages を有効にしてソースを GitHub Actions にし、`github-pages` environment に `*-v*` のタグのルールを足しておく必要があります。どちらかが欠けると、手順 6 で何もデプロイされません。どちらもリポジトリの admin が行う設定です。コマンドは bash です。zsh では、`#` のコメントが引数として渡されないよう、先に `setopt interactive_comments` を実行します。Windows では Git Bash を使います。
 
-パッケージは独立にバージョンを持ち、リリースは設定するバージョンを `<package>@<version>` の組で指定します。`<package>` は `packages/` の下のディレクトリ名です。`scripts/set-versions.dart` が各バージョンを書き、他のパッケージがそれに付けている `^` の制約を引き上げ、パッケージの `## [Unreleased]` のノートを、`CHANGELOG.md` のそのバージョンの節に書き換えます。続けてワークフローが `scripts/build-release.sh` ですべてを検査し、バージョンを `main` へコミットし、リリースした各パッケージに `<package>-v<version>` のタグと下書きの GitHub Release を作ります。タグはそれぞれ `publish.yml` を起動し、パッケージを pub.dev へ publish します。ただし `publish_to: none` が残っているパッケージは GitHub だけでリリースされます。各バージョンで何が変わったかは、そのパッケージの `CHANGELOG.md` にだけ書きます。Release が持つのは、その changelog へのリンクだけです。コントリビューターのプルリクエストはバージョンも changelog の項目も持ちません。どちらもここで書きます。release ブランチはありません。`main` にあるものがそのまま出るので、`main` には出せるものだけを置きます。
+パッケージは独立にバージョンを持ち、リリースは設定するバージョンを `<package>@<version>` の組で指定します。`<package>` は `packages/` の下のディレクトリ名です。`scripts/set-versions.dart` が各バージョンを書き、他のパッケージがそれに付けている `^` の制約を引き上げ、パッケージの `## [Unreleased]` のノートを、`CHANGELOG.md` のそのバージョンの節に書き換えます。続けてワークフローが `scripts/build-release.sh` ですべてを検査し、バージョンを `main` へコミットし、リリースした各パッケージに `<package>-v<version>` のタグを打ちます。タグはそれぞれ `publish.yml` を起動し、パッケージを pub.dev へ publish します。ただし `publish_to: none` が残っているパッケージは、タグが打たれるだけです。GitHub Release は作りません。パッケージは pub.dev にあり、Release に添付するファイルが無いためです。各バージョンで何が変わったかは、そのパッケージの `CHANGELOG.md` にだけ書きます。pub.dev はそれをバージョンと一緒に表示します。コントリビューターのプルリクエストはバージョンも changelog の項目も持ちません。どちらもここで書きます。release ブランチはありません。`main` にあるものがそのまま出るので、`main` には出せるものだけを置きます。
 
 どのブロックも、新しいシェルで書かれたとおりに実行できます。必要なものは git と GitHub から求めます。手で設定する値は 1 つで、埋めるプレースホルダとして書いてあります。手順 4・5 と「リリースの取り消し」にあるその再実行の `<versions>` で、手順 1 で決めた組を引用符で囲んで入れます。選んだタグやパッケージに対して操作するブロックも、それを `<tag>` や `<package>` で受け取ります。埋めずに実行すると、その行は構文エラーで止まります。組を引用符で囲み忘れると `VERSIONS` は設定されず、dispatch はそれを拒否します。空の `versions` は、まだリリースしていないものすべての再実行になるためです。
 
-どのブロックもエージェントに実行させられます。手順 4 の検査の一覧は人が仕分けます。2 つの手順は人が判断します。ノートを `main` に入れる手順 2 のマージと、取り消せない公開を行う手順 6 です。pub.dev に出したパッケージがあれば、手順 5 のタグがそれを取り消せない形で publish するので、手順 5 も人が判断します。パッケージの pub.dev への最初のバージョンも人が publish します（「パッケージを pub.dev に開く」を参照）。
+どのブロックもエージェントに実行させられます。手順 4 の検査の一覧は人が仕分けます。2 つの手順は人が判断します。ノートを `main` に入れる手順 2 のマージと、タグでパッケージを取り消せない形で pub.dev に publish する手順 5 です。パッケージの pub.dev への最初のバージョンも人が publish します（「パッケージを pub.dev に開く」を参照）。
 
 ### 1. バージョンを決める
 
@@ -258,7 +247,7 @@ done
 git show origin/main:packages/ssruntime_dart/hook/build.dart origin/main:packages/ssconverter_dart/hook/build.dart | grep '^const _sdkVersion'
 ```
 
-run は、指定したかどうかに関わらず、現在のバージョンにまだ Release が無いパッケージをすべて出します。手順 4・5 は、決めた組を引用符で囲んで `<versions>` の位置に受け取ります（`"ssruntime_dart@7.0.0-beta.2 ssplayer_flutter@7.0.0-beta.2"` など）。
+run は、指定したかどうかに関わらず、現在のバージョンにまだタグが無いパッケージをすべて出します。手順 4・5 は、決めた組を引用符で囲んで `<versions>` の位置に受け取ります（`"ssruntime_dart@7.0.0-beta.2 ssplayer_flutter@7.0.0-beta.2"` など）。
 
 ### 2. changelog を書く
 
@@ -281,7 +270,7 @@ gh pr merge release-notes --merge --delete-branch
 
 ### 3. 手元で検査する
 
-生成コードを検査するのはここだけです。CI と `release.yml` は `scripts/build-release.sh` を `codegen=skip` で実行します。テストは CI がプルリクエストで実行し、`release.yml` は analyze だけです（`checks=analyze`）。サイトもここでビルドします。`pages.yml` がサイトをビルドするのは Release を公開したときだけで、そのタグから作ります。再実行しても同じタグをビルドするだけなので、そこで docs やデモの不具合が見つかると、`main` で直してそこからデプロイするしかありません。`scripts/build-pages.sh` は、`pages.yml` がデプロイするものを同じ順にビルドします。どれもリリースを切る `main` から実行し、失敗したら、手順 4 の前にプルリクエストで `main` を直します。最初の `flutter pub upgrade` で、検査は制約が許すいちばん新しい版で回ります。利用者の `flutter pub get` が解決する版です。lockfile はコミットしていないので、コミットするものは残りません。制約を上げるのは通常のプルリクエストで行います。
+生成コードを検査するのはここだけです。CI と `release.yml` は `scripts/build-release.sh` を `codegen=skip` で実行します。テストは CI がプルリクエストで実行し、`release.yml` は analyze だけです（`checks=analyze`）。サイトもここでビルドします。`pages.yml` がサイトをビルドするのは手順 6 だけで、リリースのタグから作ります。再実行しても同じタグをビルドするだけなので、そこで docs やデモの不具合が見つかると、`main` で直してそこからデプロイするしかありません。`scripts/build-pages.sh` は、`pages.yml` がデプロイするものを同じ順にビルドします。どれもリリースを切る `main` から実行し、失敗したら、手順 4 の前にプルリクエストで `main` を直します。最初の `flutter pub upgrade` で、検査は制約が許すいちばん新しい版で回ります。利用者の `flutter pub get` が解決する版です。lockfile はコミットしていないので、コミットするものは残りません。制約を上げるのは通常のプルリクエストで行います。
 
 ```bash
 git switch main && git pull --ff-only && git submodule update --init --recursive &&
@@ -296,7 +285,7 @@ git switch main && git pull --ff-only && git submodule update --init --recursive
 
 ### 4. 先に確かめる
 
-dry run はバージョンを設定してすべてを検査し、コミットもタグも Release も作りません。パッケージごとのアーカイブと dry-run の報告は run に残ります（`release-dist`）。ブロックはそれを `qa/<run ID>` にダウンロードし、run が失敗していればブロックも失敗します。タグを push すると、`publish_to: none` の無いパッケージは pub.dev に出て取り消せないので、これがその前の最後の確認です。
+dry run はバージョンを設定してすべてを検査し、コミットもタグも作りません。パッケージごとのアーカイブと dry-run の報告は run に残ります（`release-dist`）。ブロックはそれを `qa/<run ID>` にダウンロードし、run が失敗していればブロックも失敗します。タグを push すると、`publish_to: none` の無いパッケージは pub.dev に出て取り消せないので、これがその前の最後の確認です。
 
 ```bash
 VERSIONS=<versions>                               # 手順 1 の組を引用符で囲む
@@ -324,35 +313,25 @@ RUN=$(gh workflow run release.yml --ref main -f versions="${VERSIONS:?}" | sed '
 gh run watch "${RUN:?}" --exit-status
 ```
 
-run はバージョンを設定して changelog の節に日付を入れ、`scripts/build-release.sh` で全パッケージを検査します（analyze、dry-run publish、SDK リリース、Web の Brain）。そのあとで初めてバージョンを `main` へコミットし、タグを push し、Release の下書きを作ります。タグはそれぞれ `publish.yml` を起動します。コミットより前に失敗すれば `main` は変わりません。run の途中で `main` が進んでいた場合も、push が拒否されるので同じです。終わったら、できたものを確かめます。
+run はバージョンを設定して changelog の節に日付を入れ、`scripts/build-release.sh` で全パッケージを検査します（analyze、dry-run publish、SDK リリース、Web の Brain）。そのあとで初めてバージョンを `main` へコミットし、タグを push します。タグはそれぞれ `publish.yml` を起動します。コミットより前に失敗すれば `main` は変わりません。run の途中で `main` が進んでいた場合も、push が拒否されるので同じです。終わったら、できたものを確かめます。
 
 ```bash
 git fetch origin --tags
 git log --oneline -1 origin/main                  # chore(release): <指定したバージョン>
-gh release list --json tagName,isDraft -q '.[] | select(.isDraft) | .tagName'   # できた下書き
+git tag --points-at origin/main                   # 打たれたタグ
 gh run list -w publish.yml -L "$(ls -d packages/*/ | wc -l | tr -d ' ')"   # タグごとに 1 つ。publish_to: none の無いパッケージは pub.dev に出た
 ```
 
-### 6. Release を公開する
+### 6. サイトをデプロイする
 
-**Release の公開は人が行います。** 公開した Release は取り消せないためです。下書きに書き足すものはありません。印は `scripts/release-channel.sh` が付けてあります。パッケージに正式版があれば pre-release、なければ Latest になります。公開すると `pages.yml` が動き、[ドキュメントサイト](https://cri-middleware.github.io/SSPlayerForFlutter/) と Web デモをデプロイします。pre-release の公開ではサイトはそのままです。
-
-```bash
-for tag in $(gh release list --json tagName,isDraft,isPrerelease -q '[.[] | select(.isDraft)] | sort_by(.isPrerelease | not) | .[].tagName'); do
-  gh release edit "$tag" --draft=false
-done
-```
-
-続けてデプロイを見届けます。Release を 1 つ公開するごとに run が 1 つ始まります。run は順に並び、待っている run は新しい run に置き換えられて cancelled と表示されるので、見届けるのは最後に公開した Release の run です。上のブロックは pre-release を先に公開するので、どれかがデプロイするなら、最後に公開した Release もデプロイします。次のブロックはその Release を自分で探し、run が一覧に出るまで最大 1 分待ちます。run は Release の公開から数秒遅れて出るためです。
+上の publish の run が通ったら、リリースから[ドキュメントサイト](https://cri-middleware.github.io/SSPlayerForFlutter/)と Web デモをデプロイします。ブロックはリリースのタグ（手順 5 が `main` の先頭に置いた版のコミットにあるタグ）から、`scripts/release-channel.sh` が `latest` と判定するものを選んで `pages.yml` を dispatch し、run を見届けます。`pages.yml` もデプロイの前に同じ判定をします。`latest` のタグが無いとき（出したパッケージがどれも、正式版を持つパッケージのプレリリースのときなど）は、ブロックは `TAG` で止まってそう表示し、サイトはそのままです。
 
 ```bash
-tag=$(gh release list --json tagName,publishedAt,isDraft -q '[.[] | select(.isDraft | not)] | sort_by(.publishedAt) | last | .tagName')
-for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
-  RUN=$(gh run list -w pages.yml -b "${tag:?}" -L 1 --json databaseId -q '.[0].databaseId')
-  [ -n "$RUN" ] && break
-  sleep 5
-done
-gh run watch "${RUN:?}" --exit-status
+git fetch origin --tags
+TAG=$(for t in $(git tag --points-at origin/main); do [ "$(scripts/release-channel.sh "$t")" = latest ] && echo "$t"; done | head -n 1)
+echo "${TAG:?no latest tag on the head of main, so the site stays as it is}" &&
+  RUN=$(gh workflow run pages.yml --ref "$TAG" | sed 's|.*/||') &&
+  gh run watch "${RUN:?}" --exit-status
 ```
 
 終わったら、サイトを開いて確かめます。run が失敗してもサイトは元のまま残ります。原因がリポジトリの外の設定にあったなら、ブロックが見届けた run を `gh run rerun <run-id>` で再実行します。リポジトリ内の修正は、プルリクエストで `main` に入れてから `gh workflow run pages.yml --ref main` でデプロイします。
@@ -373,12 +352,11 @@ cd "packages/${TAG%-v*}" && dart pub publish
 
 ## 古い系統へのパッチ
 
-修正は最新のリリースにだけ出します（SECURITY.md）。依頼を受けてパッケージの古い版を直すとき（あるパッケージの 7.1.0 の後の 7.0.2 など）は、`main` が新しい系統を持っているので、その版のタグから切った `maint/` ブランチから出します。`release.yml` は `maint/` ブランチからも `main` と同じように動き、版のコミットはそのブランチへ push します。`set-versions.dart` はブランチ自身の版と比べるので、パッチは版の後退になりません。Release がすでにあるパッケージは飛ばすので、タグと下書きができるのは直したパッケージだけです。
+修正は最新のリリースにだけ出します（SECURITY.md）。依頼を受けてパッケージの古い版を直すとき（あるパッケージの 7.1.0 の後の 7.0.2 など）は、`main` が新しい系統を持っているので、その版のタグから切った `maint/` ブランチから出します。`release.yml` は `maint/` ブランチからも `main` と同じように動き、版のコミットはそのブランチへ push します。`set-versions.dart` はブランチ自身の版と比べるので、パッチは版の後退になりません。タグがすでにあるパッケージは飛ばすので、タグが打たれるのは直したパッケージだけです。
 
 1. **ブランチ。** 最初のブロックで、その系統の最新の正式版のタグから `maint/` ブランチを切ります。修正をコミットするか cherry-pick し、パッケージの CHANGELOG.md の `## [Unreleased]` にノートを書きます。
-2. **リリース。** 2 つめのブロックで、手順 5 と同じようにブランチからリリースを実行します。`publish.yml` がタグを pub.dev に出します。pub.dev は最も高い版を既定にするので、既定は動きません。
-3. **公開。** `scripts/release-channel.sh` がこの Release を `old` と判定し、`pages.yml` は何もデプロイしません。公開は Releases ページではなく最後のブロックで行います。ページの既定のままだと Latest になるためです。
-4. **main へは戻さない。** `main` にも要る修正なら cherry-pick します。最後のブロックがブランチを消します。
+2. **リリース。** 2 つめのブロックで、手順 5 と同じようにブランチからリリースを実行します。`publish.yml` がタグを pub.dev に出します。pub.dev は最も高い版を既定にするので、既定は動きません。サイトはそのままです。パッチには手順 6 が無く、`pages.yml` もそのタグからは何もデプロイしません。`scripts/release-channel.sh` が `old` と判定するためです。
+3. **main へは戻さない。** `main` にも要る修正なら cherry-pick します。最後のブロックは、パッチのタグがブランチの先頭にあれば、ブランチを消します。
 
 ```bash
 git fetch origin --tags
@@ -397,14 +375,13 @@ gh run watch "${RUN:?}" --exit-status
 ```bash
 git fetch origin --tags
 LINE=<package>-v<x.y>
-TAG=$(git describe --exact-match --tags --match "${LINE:?}.*" "origin/maint/${LINE:?}")
-gh release edit "${TAG:?}" --draft=false --latest=false &&
+git describe --exact-match --tags --match "${LINE:?}.*" "origin/maint/${LINE:?}" &&   # ブランチの先頭にあるパッチのタグ
   git push origin --delete "maint/$LINE"
 ```
 
 ## リリースの取り消し
 
-**pub.dev のバージョンは恒久的です。** 取り下げられないので、publish されたパッケージのタグが出た後に見つかった不具合は、新しいバージョンで直します。公開した Release も同じで、利用者はそのタグに依存しています。それより前なら、次のようにします。
+**pub.dev のバージョンは恒久的です。** 取り下げられないので、publish されたパッケージのタグが出た後に見つかった不具合は、新しいバージョンで直します。それより前なら、次のようにします。
 
 *   コミットが `main` に届く前に失敗した run は、原因を `main` で直してから、同じバージョンで実行し直します。**Re-run** ボタンは古いコミットを再生するので、その push は拒否されます。
 
@@ -414,19 +391,20 @@ gh release edit "${TAG:?}" --draft=false --latest=false &&
     gh run watch "${RUN:?}" --exit-status
     ```
 
-*   コミットが `main` に届いた後に失敗した run は、ほかの変更が `main` にマージされる前に、`versions` を空にして実行し直します。やり直しはその時点の `main` を検査し、push 済みのタグはそのまま使い、まだ無い Release の下書きを作ります。
+*   コミットが `main` に届いた後に失敗した run は、ほかの変更が `main` にマージされる前に、`versions` を空にして実行し直します。やり直しはその時点の `main` を検査し、まだタグの無いバージョンにタグを打ちます。
 
     ```bash
     RUN=$(gh workflow run release.yml --ref main | sed 's|.*/||')
     gh run watch "${RUN:?}" --exit-status
     ```
 
-*   GitHub だけでリリースしたパッケージは、Release を公開するまでは取り消せます。下書きとそのタグを消し、修正を `main` へマージして（必要ならそのバージョンの changelog の節も直して）、`versions` を空にして実行し直します。直した `main` に同じバージョンのタグが打たれます。`<tag>` はその下書きのタグです。下書きのものでなければ、ブロックは何も消しません。
+*   `publish_to: none` が残っているパッケージは、タグのほかにはどこにも出ていないので取り消せます。タグを消し、修正を `main` へマージして（必要ならそのバージョンの changelog の節も直して）、`versions` を空にして実行し直します。直した `main` に同じバージョンのタグが打たれます。`<tag>` はそのタグです。そのタグの時点でパッケージに `publish_to: none` が無ければ、ブロックは何も消しません。
 
     ```bash
     TAG=<tag>
-    [ "$(gh release view "${TAG:?}" --json isDraft -q .isDraft)" = true ] &&
-      gh release delete "$TAG" --cleanup-tag --yes  # タグも手元と GitHub の両方から消える
+    git fetch origin --tags &&
+      git show "${TAG:?}:packages/${TAG%-v*}/pubspec.yaml" | grep -Eq '^publish_to:[[:space:]]*none' &&
+      git push origin --delete "refs/tags/$TAG" && git tag -d "$TAG"   # タグを GitHub と手元の両方から消す
     ```
 
 ## リリースのローカルビルド

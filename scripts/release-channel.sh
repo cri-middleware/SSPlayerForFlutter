@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 #
-# Print how a release is marked on GitHub, worked out from the repository's tags.
+# Print which channel a release is on, worked out from the repository's tags.
 #
 #   scripts/release-channel.sh <tag>    # latest, prerelease or old
 #
 #   latest      a full release newer than any already tagged, or a prerelease
-#               before its package's first full release: the Release is Latest,
-#               and pages.yml deploys the site from it.
-#   prerelease  a prerelease once its package has a full release: the Release
-#               is a pre-release, and the site stays as it is.
+#               before its package's first full release: pages.yml deploys the
+#               site from it.
+#   prerelease  a prerelease once its package has a full release: the site
+#               stays as it is.
 #   old         a full release older than one already tagged, a patch to an
-#               earlier line: not Latest, and the site stays as it is.
+#               earlier line: the site stays as it is.
 #
 # A tag is its package's prefix -- `v`, or `<package>-v` where packages are
 # versioned apart -- then the version. A prerelease has a `-` (7.0.0-beta.1) or,

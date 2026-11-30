@@ -11,18 +11,18 @@ name: Release
 #              each package's `## [Unreleased]` notes into that version's
 #              CHANGELOG.md section, and the commit reaches main only once
 #              scripts/build-release.sh has passed. Empty sets nothing and
-#              releases every current version that has no Release yet: the retry
+#              releases every current version that has no tag yet: the retry
 #              after a run that died halfway.
 #
-#   dry_run    Set the versions and check everything, and commit, tag and release
-#              nothing. The look before a release.
+#   dry_run    Set the versions and check everything, and commit and tag nothing.
+#              The look before a release.
 #
 # Every package released gets a `<package>-v<version>` tag, which starts
 # publish.yml -- pub.dev for a package without `publish_to: none`, nothing for one
-# that still carries it -- and a DRAFT GitHub Release with a link to its
-# CHANGELOG.md, which is where the notes are. A package whose Release already
-# exists, draft or not, is skipped, so a re-run never doubles one. A maintainer
-# publishes each draft, and publishing is what starts pages.yml.
+# that still carries it. A package whose tag already exists is skipped, so a
+# re-run never doubles one. There are no GitHub Releases: a release has no file
+# to attach, and its notes are the package's CHANGELOG.md, which pub.dev shows
+# with the version. RELEASING deploys the site from a tag afterwards (pages.yml).
 on:
   workflow_dispatch:
     inputs:
@@ -31,7 +31,7 @@ on:
         type: string
         default: ''
       dry_run:
-        description: 'Set the versions and check everything, but commit, tag and release nothing'
+        description: 'Set the versions and check everything, but commit and tag nothing'
         type: boolean
         default: false
 
@@ -48,7 +48,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
-      contents: write # the version commit and the draft Releases
+      contents: read # the version commit and the tags are pushed with RELEASE_PAT
     steps:
       - name: Require RELEASE_PAT
         if: ${{ !inputs.dry_run }}
@@ -64,7 +64,7 @@ jobs:
       # commit to main and the tags.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Full history + tags, so that a tag a run left behind is reused.
+          # Full history + tags, so that a version already tagged is skipped.
           fetch-depth: 0
           # IMPORTANT: a PAT (or GitHub App token), NOT the default GITHUB_TOKEN.
           # Tags pushed with GITHUB_TOKEN do NOT trigger other workflows, so
@@ -101,8 +101,8 @@ jobs:
           git add -u -- packages
           git commit -m "chore(release): $VERSIONS"
 
-      # A Release carries a link to its package's CHANGELOG.md and no notes of
-      # its own, so a version without a section there would go out with nothing
+      # The notes are the package's CHANGELOG.md, which pub.dev shows with the
+      # version, so a version without a section there would go out with nothing
       # to say. set-versions.dart writes the section for the versions it sets; a
       # run with `versions` empty releases what main already carries, and this is
       # where a version nobody wrote notes for stops, before anything is built.
@@ -166,10 +166,8 @@ jobs:
         if: inputs.versions != '' && !inputs.dry_run
         run: git push origin "HEAD:${GITHUB_REF}"
 
-      - name: Tag and draft the Releases
+      - name: Tag the versions
         if: ${{ !inputs.dry_run }}
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           sha="$(git rev-parse HEAD)"
@@ -177,18 +175,10 @@ jobs:
             dir="$(basename "$(dirname "$pubspec")")"
             version="$(sed -n 's/^version:[[:space:]]*//p' "$pubspec" | head -n 1)"
             tag="${dir}-v${version}"
-            if gh release view "$tag" > /dev/null 2>&1; then
+            if git rev-parse -q --verify "refs/tags/${tag}" > /dev/null; then
               continue
             fi
-            # A run that tagged and then died left the tag behind; it is reused.
-            if ! git rev-parse -q --verify "refs/tags/${tag}" > /dev/null; then
-              git tag -a "$tag" -m "$tag" "$sha"
-              git push origin "refs/tags/${tag}"
-            fi
-            notes="See [CHANGELOG.md](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/${tag}/packages/${dir}/CHANGELOG.md) for what changed."
-            args=(--verify-tag --title "${dir} ${version}" --notes "$notes" --draft)
-            channel="$(./scripts/release-channel.sh "$tag")"
-            [ "$channel" != prerelease ] || args+=(--prerelease)
-            gh release create "$tag" "${args[@]}"
-            echo "::notice::Drafted ${tag} — check it and publish it from the Releases page."
+            git tag -a "$tag" -m "$tag" "$sha"
+            git push origin "refs/tags/${tag}"
+            echo "::notice::Tagged ${tag}."
           done
