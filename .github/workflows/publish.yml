@@ -18,8 +18,8 @@ on:
 
 jobs:
   # Which package the tag names, and whether it goes to pub.dev at all. A package
-  # still carrying `publish_to: none` is tagged and released on GitHub alone:
-  # `dart pub publish` would refuse it, so its job is skipped instead of failing.
+  # still carrying `publish_to: none` is tagged and nothing more: `dart pub
+  # publish` would refuse it, so its job is skipped instead of failing.
   gate:
     runs-on: ubuntu-latest
     timeout-minutes: 10
