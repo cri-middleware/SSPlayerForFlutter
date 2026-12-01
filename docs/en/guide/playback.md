@@ -110,7 +110,7 @@ _player.play();                    // start from the beginning
 | `playbackDirection` / `playbackStyle` | read | What the two above are currently set to |
 | `setAnimationSection(start, end)` | method | Restrict playback to a frame range of the **current** animation. An end before the start returns `false` and changes nothing |
 | `setAnimationSectionByLabel(start, end, {startOffset, endOffset})` | method | The same, with the ends named by labels of the current animation |
-| `frameSkipEnabled` | `bool` | ON (default) keeps playback on the wall clock by dropping frames; OFF advances exactly one frame per tick |
+| `frameSkipEnabled` | `bool` | ON (default) keeps playback on the wall clock by dropping frames; OFF advances at most one frame per tick, once a frame's worth of time has built up, and carries the rest over |
 | `subFrameEnabled` | `bool` | Sub-frame interpolation (on by default) |
 | `isPlaying` / `isPausing` | `bool` (read) | `isPlaying` is true from `play()` until the animation stops or finishes, **a pause included**; `isPausing` is true only while held. "Advancing now" is `isPlaying && !isPausing` |
 | `isFinished` / `justLooped` | `bool` (read) | Every loop has played (sticky) / the last advance crossed a loop boundary (edge) |

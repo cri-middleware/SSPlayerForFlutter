@@ -237,7 +237,7 @@ abstract interface class SsRuntime {
   int playbackStyle(SsContext context);
 
   /// Whether a long tick advances by elapsed time (true, dropping frames) or by
-  /// exactly one frame (false).
+  /// at most one frame, once a frame's worth of time has built up (false).
   void setSkipFrames(SsContext context, bool skip);
 
   /// What [setSkipFrames] stored.
