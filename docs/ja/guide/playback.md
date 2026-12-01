@@ -97,7 +97,7 @@ _player.play();                    // 先頭から再生
 | `playbackDirection` / `playbackStyle` | 読取 | 上記 2 つの現在値 |
 | `setAnimationSection(start, end)` | メソッド | **現在の**アニメの再生範囲をフレーム区間で限定する。終わりが始まりより前なら `false` を返し、何も変えない |
 | `setAnimationSectionByLabel(start, end, {startOffset, endOffset})` | メソッド | 同じことを、現在のアニメのラベルで両端を指定して行う |
-| `frameSkipEnabled` | `bool` | ON（既定）はフレームを落として実時間に追従、OFF は 1 フレーム分の時間がたまったときに 1 ティックで最大 1 フレーム進み、余りは次に持ち越す |
+| `frameSkipEnabled` | `bool` | ON（既定）はフレームを落として実時間に追従、OFF はフレームを飛ばさず、ティックが追いつかないときは実時間より遅れる |
 | `subFrameEnabled` | `bool` | サブフレーム補間（既定オン） |
 | `isPlaying` / `isPausing` | `bool`（読取） | `isPlaying` は `play()` から停止・完了までが `true` で、**一時停止中も `true`** です。`isPausing` は保持中だけ `true`。「いま進んでいる」は `isPlaying && !isPausing` です |
 | `isFinished` / `justLooped` | `bool`（読取） | 全ループを再生し終えた（sticky）/ 直前の進行でループ境界を跨いだ（エッジ） |

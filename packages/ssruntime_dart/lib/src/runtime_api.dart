@@ -236,8 +236,8 @@ abstract interface class SsRuntime {
   /// The style [setPlaybackDirection] stored: 0 = normal, 1 = ping-pong.
   int playbackStyle(SsContext context);
 
-  /// Whether a long tick advances by elapsed time (true, dropping frames) or by
-  /// at most one frame, once a frame's worth of time has built up (false).
+  /// Whether a long tick advances by elapsed time (true, dropping frames) or
+  /// never skips a frame, falling behind the clock instead (false).
   void setSkipFrames(SsContext context, bool skip);
 
   /// What [setSkipFrames] stored.
