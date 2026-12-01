@@ -2,6 +2,9 @@
 
 SpriteStudio のプロジェクトからウィジェットでアニメを再生するまでの最短手順です。
 
+> [!NOTE]
+> パーツ、セルマップ、アニメーションパック、ラベルといった SpriteStudio の用語は、SpriteStudio Docs ポータルの [用語集](https://cri-middleware.github.io/SpriteStudio-Docs/ja/sdk/glossary/#-制作---spritestudio-側) で説明しています。
+
 ## 1. プロジェクトを変換する
 
 SpriteStudio のプロジェクトをフォルダごとアプリの `SpriteStudio_Source/` に置き、[インストール](install.md) で dev dependency に入れた `ssconverter_dart` の `ssconvert` で `assets/spritestudio/` へ変換します。

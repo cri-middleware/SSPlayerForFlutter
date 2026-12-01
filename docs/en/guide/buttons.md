@@ -30,7 +30,7 @@ focus; the view only draws.
 
 ## Authoring the states
 
-In one animation, put a label named after each state: `normal`, `hover`, `pressed`, `disabled`,
+In one animation, put a [label](https://cri-middleware.github.io/SpriteStudio-Docs/sdk/glossary/#-authoring---spritestudio-side) named after each state: `normal`, `hover`, `pressed`, `disabled`,
 `focused` — lower case, matched exactly. A state plays from its label to the frame before the next
 label (or to the end of the animation), looping.
 
