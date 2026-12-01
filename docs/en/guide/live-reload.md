@@ -64,7 +64,9 @@ animation editing gets the same fast iteration as a code hot reload.
 
 Place your source projects under `SpriteStudio_Source/<project>/`. `sswatch` works relative to the
 directory you run it in — your app's root: it watches `SpriteStudio_Source/` and writes
-`assets/spritestudio/<project>/`. To use other folders, put a `spritestudio.yaml` there (`source:`,
+`assets/spritestudio/<stem>/`, named after the `.sspj` (`Ringo.sspj` → `Ringo/`), not after its folder.
+That folder still has to be listed under `flutter: assets:` in `pubspec.yaml`, as in the
+[Quick Start](quickstart.md#2-add-the-asset). To use other folders, put a `spritestudio.yaml` there (`source:`,
 `output:`, `embedded:`), or point at another root with `--project-root=<dir>`. Save a real edit (a `touch` produces
 identical bytes — and may not even trip the watcher).
 
@@ -75,10 +77,11 @@ identical bytes — and may not even trip the watcher).
 > Where it names a player that also joined by itself, the mixin is the one used.
 >
 > ```dart
+> // _player is the State's own SpriteStudioPlayer, _pack the stem of the .ssab it plays
 > class _MyPageState extends State<MyPage>
 >     with SingleTickerProviderStateMixin, SsLiveReload<MyPage> {
 >   @override SpriteStudioPlayer get ssPlayer => _player;
->   @override String get ssAssetDir => 'assets/spritestudio/overall'; // current pack's output dir
+>   @override String get ssAssetDir => 'assets/spritestudio/Ringo';   // current pack's output dir
 >   @override String get ssPack => _pack;                             // current pack (.ssab stem)
 >   @override void ssOnLiveReloaded() => setState(() {});             // optional UI refresh
 > }

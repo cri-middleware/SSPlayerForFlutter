@@ -26,13 +26,14 @@ Future<ui.Image> _loadImage(String assetKey) async {
   return (await codec.getNextFrame()).image;
 }
 
-// Swap the "Clothes" cellmap for a different atlas of the SAME size and layout.
-final sailor = await _loadImage('assets/sailor_uniform.png');
-_player.setCellmapTexture('Clothes', sailor);
+// Swap Ringo's only cellmap, "Ringo", for a recoloured copy of Ringo.png (your own image,
+// the SAME size and layout).
+final red = await _loadImage('assets/ringo_red.png');
+_player.setCellmapTexture('Ringo', red);
 
 // Restore the original bitmap; the image you passed is now yours to release.
-_player.setCellmapTexture('Clothes', null);
-sailor.dispose();
+_player.setCellmapTexture('Ringo', null);
+red.dispose();
 ```
 
 With this you can build an efficient avatar / dress-up system without preparing a separate animation
@@ -43,13 +44,13 @@ for every combination — one rig, many textures.
 The names you can replace are read from the loaded `.ssab`:
 
 ```dart
-final names = _player.replaceableTextureNames; // cellmaps + TextureChange targets
+final names = _player.replaceableTextureNames; // cellmaps + Texture attribute targets; Ringo: ['Ringo']
 ```
 
-- **Cellmap names** carry no extension (`Clothes`). Replacing one re-skins every part that samples
+- **Cellmap names** carry no extension (`Ringo`). Replacing one re-skins every part that samples
   that cellmap.
-- **TextureChange file names** carry an extension (`clothes.png`). Replace one of these to change what
-  a part shows on the frames an authored *TextureChange* is active (see the note below).
+- **Texture attribute file names** carry an extension (`clothes.png`). Replace one of these to change
+  what a part shows on the frames an authored **Texture** key is active (see the note below).
 
 `cellmapNames` / `cellNames(cellmap)` — the same pair a [cell override](part-overrides.md) uses — list
 the cellmaps and the cells inside one.
@@ -60,15 +61,15 @@ These are methods on `SpriteStudioPlayer`.
 
 | Method | Description |
 |---|---|
-| `setCellmapTexture(name, image)` | Replace the texture the cellmap (or TextureChange file) `name` samples. `image: null` **restores** the original |
+| `setCellmapTexture(name, image)` | Replace the texture the cellmap (or Texture attribute file) `name` samples. `image: null` **restores** the original |
 | `setCellmapTextureByHash(hash, image)` | The same, keyed by the registry hash from `cellmapTextureHash` — skips the name lookup |
 | `cellmapTextureOverride(name)` | The replacement image currently set for `name` (the override only, never the original), or `null` |
-| `replaceableTextureNames` | Every name a replacement can target — cellmaps, then TextureChange files |
+| `replaceableTextureNames` | Every name a replacement can target — cellmaps, then Texture attribute files |
 | `cellmapTextureHash(name)` | The registry key for a cellmap name (for `...ByHash` / the low-level `TextureRegistry`) |
 | `cellmapNames` / `cellNames(name)` | Enumerate cellmaps and the cells inside one |
 
-`setCellmapTexture` returns `false` before `load()`, for an unknown name, or when restoring a name
-that had no override; `true` when a replacement was set or actually cleared.
+`setCellmapTexture` returns `false` before `load()`, for an unknown name (with no log line, unlike the
+overrides), or when restoring a name that had no override; `true` when a replacement was set or actually cleared.
 
 > [!NOTE] The same calls exist on the low-level API
 > `SpriteStudioInternalPlayer`, the drawing engine beneath `SpriteStudioPlayer`, has them too, for a
@@ -94,15 +95,15 @@ that had no override; `true` when a replacement was set or actually cleared.
 - **Loading another `.ssab` clears every replacement** — the texture registry is rebuilt with the new
   pack.
 
-## TextureChange vs. runtime replacement
+## The Texture attribute vs. runtime replacement
 
-SpriteStudio also has an **authored** TextureChange attribute — a part swaps the texture it samples on
-keyed frames, set on the timeline. That renders automatically; you write no code for it. The two meet
+SpriteStudio also has an **authored** texture change — the **Texture** attribute, with which a part
+swaps the texture it samples on keyed frames, set on the timeline. That renders automatically; you write no code for it. The two meet
 in one place:
 
-- On the frames an authored TextureChange is active, the part binds the **file-name** texture
+- On the frames an authored Texture key is active, the part binds the **file-name** texture
   (`clothes.png`), not the cellmap-name one (`Clothes`). To replace what such a part shows there,
-  target the **TextureChange file name** (with extension) — it is listed in `replaceableTextureNames`.
+  target the **file name** (with extension) — it is listed in `replaceableTextureNames`.
 
 ## Choosing between this and a cell override
 
@@ -118,8 +119,8 @@ Pick whichever matches your intent; they are independent and can be combined.
 `ssplayer_flame` has no API of its own for this — call `setCellmapTexture` on the player the component exposes.
 
 ```dart
-final player = component.player!;
-player.setCellmapTexture('Clothes', await _loadImage('assets/sailor_uniform.png'));
+final player = component.player!; // set once `await add(component)` has finished
+player.setCellmapTexture('Ringo', await _loadImage('assets/ringo_red.png'));
 ```
 
 ## See also

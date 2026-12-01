@@ -22,14 +22,15 @@ my_app/
 │       └── …
 ├── assets/spritestudio/
 │   └── Ringo/                 ← ssconvert が書き出す
-│       ├── Ringo.ssab
-│       ├── Ringo.png
-│       └── …
+│       ├── Ringo.ssab         ← Ringo のアニメ
+│       ├── Ringo_tyu.ssab
+│       ├── Ringo.ssqb
+│       └── Ringo.png
 ├── lib/main.dart
 └── pubspec.yaml
 ```
 
-ほかの変換方法は [アセットの準備（`.sspj` → `.ssab`）](conversion.md) にあります。
+プロジェクトの `.ssae`（アニメーションパック）1 つが `.ssab` 1 つになり、そのパックのアニメが入っています。ここで読み込むのは `Ringo.ssab` です。`.ssqb` はシーケンスで、このプレイヤーは再生しません。ほかの変換方法は [アセットの準備（`.sspj` → `.ssab`）](conversion.md) にあります。
 
 > [!TIP] SpriteStudio のデータが手元に無くても始められます
 > [公式のサンプルデータ](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/)がそのまま使えます。
@@ -47,6 +48,9 @@ flutter:
 ## 3. 読み込んで再生する
 
 ```dart
+import 'package:ssplayer_flutter/ssplayer_flutter.dart';
+
+// build メソッドのウィジェットを置く場所に:
 SpriteStudioAnimation.asset(
   'assets/spritestudio/Ringo/Ringo.ssab',
   width: 400,
@@ -54,8 +58,8 @@ SpriteStudioAnimation.asset(
 )
 ```
 
-これで全部です。このウィジェットがプレイヤーを作り、アセットバンドルからバイト列を読み（reference テクスチャはキー自身のフォルダから解決。embedded も同じ）、パックの最初のアニメを選んでループ再生を始め、ウィジェットと一緒に破棄します。別のアニメを選ぶなら
-`animation:`、1 フレーム目で止めておくなら `playing: false`、最初のフレームが描けるまでの表示は `placeholder:`、ロード失敗を受け取るなら `onError:` です。
+これで全部です。このウィジェットがプレイヤーを作り、アセットバンドルからバイト列を読み（reference テクスチャはキー自身のフォルダから解決。embedded も同じ）、パックの最初のアニメ（Ringo なら `attack1`）を選んでループ再生を始め、ウィジェットと一緒に破棄します。別のアニメを選ぶなら
+`animation:`（`'wait1'` など。名前の一覧はプレイヤーの `animationNames`）、1 フレーム目で止めておくなら `playing: false`、最初のフレームが描けるまでの表示は `placeholder:`、ロード失敗を受け取るなら `onError:` です。
 
 web では、`runApp` の前に `await loadSsRuntime()` を 1 回呼びます。ほかのプラットフォームでは何もしません。
 

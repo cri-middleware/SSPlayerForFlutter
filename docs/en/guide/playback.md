@@ -1,11 +1,14 @@
 # ▶️ Playback & Events
 
-`SpriteStudioPlayer` exposes an intuitive transport plus event callbacks, so it drops straight into
+`SpriteStudioPlayer` exposes a transport — play, pause, resume, stop and seek — plus event callbacks, so it drops straight into
 your app logic. This page covers the `SpriteStudioAnimation` widget's parameters, controlling playback, switching animations, and reacting to events.
 
 The snippets use `_player`, a `SpriteStudioPlayer`: one you own
 ([below](#owning-the-player-yourself)), or the one `SpriteStudioAnimation` hands you
-through `onLoaded`.
+through `onLoaded`. Until its pack has loaded, `setAnimation`, `play`, `stop` and `seek` throw a
+`StateError`, and `pause`, `resume`, sections and overrides do nothing, so make these calls from
+`onLoaded` or after `await _player.loadAsset(...)`. The names are Ringo's where Ringo has them; labels,
+user data and signals are your own, since Ringo has none.
 
 ## Widget parameters
 
@@ -17,7 +20,7 @@ through `onLoaded`.
 | `fit` / `alignment` | How the canvas is fitted into the box, and which point of it lands where: `BoxFit.contain` (the default), `cover` or `none`, and an `Alignment`. `none` draws at 1:1 with the origin at the box centre. |
 | `frame` | A box to fit instead of the authored canvas, in player-local pixels — for an animation that runs off its canvas. |
 | `loopCount` | `-1` loops forever; `n > 0` plays *n* times. See [Playback control](#playback-control). |
-| `playing` | On by default. A state, not a start-up flag: off holds the playhead where it stands, and on carries on from there. Off from the first build leaves the first frame posed, the way a `<video>` without `autoplay` shows a poster. |
+| `playing` | On by default. A state, not a start-up flag: off holds the playhead where it stands, and on carries on from there — or, once every loop has played, starts again from the head. Off from the first build leaves the first frame posed, the way a `<video>` without `autoplay` shows a poster. |
 | `speedScale` | Playback rate as a multiple of the authored one. |
 | `flipX` / `flipY` | Mirror the drawn animation. |
 | `offset` / `scale` | Shift the drawn animation after the fit, and multiply the fit's scale. |
@@ -89,7 +92,7 @@ to control when it is built and disposed, it is `SpriteStudioView`'s job.
 ## Playback control
 
 ```dart
-_player.setAnimation('attack'); // select an animation (waits on the first frame)
+_player.setAnimation('attack1'); // select an animation (waits on the first frame)
 _player.play();                    // start from the beginning
 ```
 
@@ -117,7 +120,7 @@ _player.play();                    // start from the beginning
 
 ### What survives `setAnimation`
 
-Setting up an animation resets two things in the runtime: the section and the loop count. The speed, the
+Setting up a different animation resets two settings in the runtime: the section and the loop count. The speed, the
 frame-rate override, the frame skip and the direction and style survive there, and the player puts the
 loop count back, so the settings that are **your** decision stay and only the one that describes
 **the animation** resets:
@@ -125,6 +128,9 @@ loop count back, so the settings that are **your** decision stay and only the on
 | Kept | Reset |
 |---|---|
 | `loopCount`, `speedScale`, `frameSkipEnabled`, `frameRate`, `playbackDirection` / `playbackStyle`, `subFrameEnabled` | the animation section |
+
+The switch also clears every [part override](part-overrides.md) that is not `permanent`, and folds the
+[track stack](motion-blending.md) back to track 0: overlays, fades, and each track's alpha, blend and sync.
 
 A section is a range of frame numbers, and means nothing against a different animation — carrying one over
 would silently outrank the animation you just selected. Set it again after each setup if you need it, and
@@ -147,7 +153,7 @@ around — `playbackDirection` is the one that reverses, and it survives a setup
 ### Playing part of an animation
 
 ```dart
-_player.setAnimation('attack');
+_player.setAnimation('run');
 _player.setAnimationSection(10, 24);   // after setup — setup would wipe it
 _player..loopCount = -1..play();            // loops within 10..24
 ```
@@ -162,7 +168,7 @@ section and the playhead as they were.
 The ends can be labels instead, each with an offset in frames:
 
 ```dart
-_player.setAnimation('attack');
+_player.setAnimation('attack1');
 _player.setAnimationSectionByLabel('windup', 'hit', endOffset: -1); // up to the frame before `hit`
 ```
 
@@ -235,12 +241,14 @@ To fade from one animation to the next instead of cutting, or to lay one over an
 
 - **vsync mode** — construct with `SpriteStudioPlayer(vsync: this)` and the player runs its own
   `Ticker`. This is the widget path ([Quick Start](quickstart.md)).
-- **Externally clocked** — omit `vsync` and call `advance(delta)` yourself each tick. This is how the
+- **Externally clocked** — omit `vsync` and call `advance(delta)` yourself each tick, with the time
+  since the last one as a `Duration`. This is how the
   [Flame](flame.md) adapter drives it.
 
 ## Events
 
-Assign callbacks on the player. They fire as playback progresses:
+Assign callbacks on the player. They fire as playback progresses. User data, signals and audio come
+from keys an artist places on the timeline in SpriteStudio:
 
 | Callback | Signature | Fires when |
 |---|---|---|
@@ -316,11 +324,14 @@ frame that the first update after it reports. The first frame after `play()` is 
 
 ```dart
 _player.onAnimationFinished = () {
-  if (_player.currentAnimation == 'attack') {
-    _player.setAnimation('idle');
+  if (_player.currentAnimation == 'attack1') {
+    _player.setAnimation('wait1');
     _player..loopCount = -1..play();
   }
 };
+
+_player.setAnimation('attack1');
+_player..loopCount = 1..play(); // finite, or onAnimationFinished never fires
 ```
 
 ## Attaching a widget to a part
@@ -335,5 +346,5 @@ To give one part a different colour / cell — or hide it — in a way that beat
 
 ## Live updates during development
 
-To hot-swap a re-exported `.ssab` without losing transport state, see
+To hot-swap a re-converted `.ssab` without losing transport state, see
 [Live Reload](live-reload.md).

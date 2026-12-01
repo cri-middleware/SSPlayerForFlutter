@@ -1,8 +1,9 @@
 # 🔄 Preparing Assets (`.sspj` → `.ssab`)
 
 The player renders **`.ssab`** (a parse-free runtime binary), not the editor's `.sspj`. A converter
-reads the `.sspj` and its referenced files (`.ssae` / `.ssee` / `.ssqe` / `.ssce`) and produces
-`.ssab` (animations) plus, when needed, `.ssqb` (sequence packs). Conversion runs **before the app
+reads the `.sspj` and the files it references — its animation packs (`.ssae`), effects (`.ssee`),
+sequences (`.ssqe`) and cellmaps (`.ssce`) — and produces one `.ssab` per animation pack, holding that
+pack's animations, plus, when needed, `.ssqb` (sequences, which this player does not play). Conversion runs **before the app
 does** — on your machine or in CI; your app only ever loads the finished `.ssab`.
 
 ```mermaid
@@ -21,7 +22,7 @@ graph LR
     DEPLOY[["Deploy · manual<br>copy into assets/ + pubspec"]]
 
     subgraph Run ["Runtime (Flutter app)"]
-        LOAD["load()"] --> VIEW["SpriteStudioAnimation / Flame"]
+        LOAD["loadAsset()"] --> VIEW["SpriteStudioAnimation / Flame"]
     end
 
     CANVAS{{"Flutter Canvas"}}
@@ -75,10 +76,10 @@ Decide this **first** — every route below can emit the `.ssab` in either form:
 | Form | Flag | What you get | When to use |
 |---|---|---|---|
 | **Reference** | *(default)* | An `.ssab` that references sibling PNG / WebP files | Iterating locally; share textures across packs |
-| **Embedded** | `-e` / `--embedded` | A single self-contained `.ssab` with textures baked in | Shipping — one file per animation, nothing else to bundle |
+| **Embedded** | `-e` / `--embedded` | A single self-contained `.ssab` with textures baked in | Shipping — one file per animation pack, nothing else to bundle |
 
-Either form loads the same way: `loadAsset('…/Foo.ssab')` resolves sibling reference images from the
-key's own folder, and an embedded `.ssab` carries its own. See [Quick Start](quickstart.md).
+Either form loads the same way: `SpriteStudioAnimation.asset('…/Foo.ssab')`, or a player's
+`loadAsset('…/Foo.ssab')`, resolves sibling reference images from the key's own folder, and an embedded `.ssab` carries its own. See [Quick Start](quickstart.md).
 
 ## Choosing a conversion route
 
@@ -179,5 +180,5 @@ on disk for you to place:
      assets:
        - assets/spritestudio/<name>/
    ```
-3. Load it with `loadAsset('assets/spritestudio/…/Foo.ssab')` — reference textures resolve from the
-   key's own folder. See [Quick Start](quickstart.md).
+3. Load it with `SpriteStudioAnimation.asset('assets/spritestudio/…/Foo.ssab')` (or a player's
+   `loadAsset`) — reference textures resolve from the key's own folder. See [Quick Start](quickstart.md).

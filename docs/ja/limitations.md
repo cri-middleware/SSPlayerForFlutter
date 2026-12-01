@@ -18,7 +18,7 @@
 
 ## 描画
 
-- **2 つの描画バックエンド。** dart:ui の **Canvas**（`Canvas.drawVertices`）は常に使えます。`flutter_gpu`（Impeller）バックエンドは、flutter_gpu を有効にして起動したときだけ使われます（`flutter run --enable-flutter-gpu`。Android ではさらに `--enable-impeller`）。既定の `auto` は有無を調べ、使えなければメッセージなしで Canvas に切り替えます（`SpriteStudioBackend.gpu` を指定した場合も同じです）。Web は常に Canvas。
+- **2 つの描画バックエンド。** dart:ui の **Canvas**（`Canvas.drawVertices`）は常に使えます。`flutter_gpu`（Impeller）バックエンドは、flutter_gpu を有効にして起動したときだけ使われます（`flutter run --enable-flutter-gpu`。Android ではさらに `--enable-impeller`）。既定の `auto` は有無を調べ、使えなければメッセージなしで Canvas に切り替えます（`SpriteStudioBackend.gpu` を指定した場合も同じです）。Web は常に Canvas。`flutter_gpu` ではビューの箱がそのまま描画の枠になり、箱の外の絵は切り取られます（Canvas では描かれます）。キャンバスからはみ出すアニメには、動く範囲を覆う `frame` を与えてください。
 - **ブレンドモード。** SpriteStudio はすべてのブレンドを固定機能の GPU ブレンドステートとして実現しているため、どこまで厳密に再現できるかはバックエンドによって変わります。
 
     | SpriteStudio のモード | `flutter_gpu` | Canvas |
@@ -69,4 +69,4 @@ Player に共通する制約でもあるため、詳しい説明とその他の�
 >   `UserData` / `Signal` / `Audio` のみです。
 > - **逆再生の音声はありません。** 実効方向が逆（逆再生・ピンポンの戻り）のとき通過したサウンドキーは鳴らすべきものではありません。ただしこのプレイヤーは音声を**再生せず通知する**だけなので、キーを落とすことはしません —— `onAudio` は発火し、抑止はあなたの側の仕事です（`isPlayingForward` を読んで早期 return してください）。なお負の再生速度はこれに該当しません。速度は倍率であり、負値は再生ヘッドの向きを変えるのではなく停止させます（`0` も同様）。
 >   → [再生とイベント](guide/playback.md#例-オーディオトリガを鳴らす)の「例: オーディオトリガを鳴らす」
-> - **モーションブレンドはインスタンス / エフェクトの子に及びません。** トラックで混ざるのは手元のプレイヤーのキャラクターで、子はキャラクターのフレームから自分の再生を進めます。track 0 のクロスフェードをまたいで子がどのキーで動くかも、モーションブレンドの対象外です。→ [モーションブレンド](guide/motion-blending.md#limits)
+> - **モーションブレンドはインスタンス / エフェクトの子に及びません。** トラックで混ざるのは手元のプレイヤーのキャラクターで、子はキャラクターのフレームから自分の再生を進め、track 0 のクロスフェードをまたいでも動き続けます。→ [モーションブレンド](guide/motion-blending.md#limits)

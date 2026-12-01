@@ -29,7 +29,7 @@ Stack(
     Positioned.fill(
       child: SpriteStudioPartAnchor(
         player: _player,
-        partName: partName,
+        partName: 'apple',
         child: const Icon(Icons.star),
       ),
     ),
@@ -50,8 +50,9 @@ Stack(
 > character root. So targeting such a part makes the follower snap near the root rather than onto the
 > visible art.
 >
-> To follow the position of a mesh part, add a **NULL part (a bone-point / empty part)** at that spot
-> in SpriteStudio and target that part's name instead. A bone (armature) or joint part works the same
+> To follow the position of a mesh part, add a **NULL** or **BonePoint** part at that spot in
+> SpriteStudio and target that part's name instead, or read the box it is drawn in with
+> [`partQuad`](#a-parts-outline). A bone (armature) or joint part works the same
 > way. A *rigid* (deform-only) mesh follows correctly and needs none of this — only skinned parts
 > diverge. `isPartSkinnedMesh(name)` reports whether a part is one of these so you can warn or dim it
 > in a follow-target picker; it is a **hint only** and never blocks following.
@@ -98,7 +99,7 @@ Pick `follow` for anything that should turn around with the character — a weap
 ```dart
 SpriteStudioPartAnchor(
   player: _player,
-  partName: partName,
+  partName: 'body',
   scale: true,                                  // sized by the part…
   onMirrored: SpriteStudioAnchorMirror.cancel, // …and still readable
   child: const Text('Player 1'),
@@ -124,9 +125,10 @@ hand — from a Flame component, a `CustomPainter`, or your own layout code.
 
 ```dart
 // Resolve the name once; part indices are stable within one .ssab.
-final partIndex = _player.findPartIndex(partName);
+final partIndex = _player.findPartIndex('apple');
 
-// The part's current-frame pose, in player-local (animation) space.
+// The part's current-frame pose, in player-local (animation) space, measured from the centre of the
+// view's box: add size.center(Offset.zero) for a point in the view's own coordinates.
 final Matrix4? pose = _player.partTransformByIndex(partIndex);
 if (pose != null && !_player.isPartHiddenByIndex(partIndex)) {
   final x = pose.storage[12];
@@ -243,7 +245,7 @@ guard.
   part (the child animation) cannot be followed**, because the child runs as its own player. The
   Instance part itself can be followed.
 - **A bone-bound (skinned) mesh part cannot be followed onto its visible art** — follow a
-  NULL / bone-point part placed at that spot instead; `isPartSkinnedMesh` flags such a part without
+  NULL or BonePoint part placed at that spot instead; `isPartSkinnedMesh` flags such a part without
   blocking it. See the warning near the top for why.
 - If several parts share a name, the **first** one is used (SpriteStudio does not guarantee unique
   part names).

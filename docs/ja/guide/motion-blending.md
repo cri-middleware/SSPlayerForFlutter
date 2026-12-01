@@ -2,7 +2,7 @@
 
 1 体のキャラクターで複数のアニメを同時に再生し、カットせずにつなぎます。下で歩き、その上に狙いのポーズを重ね、単発のリアクションをクロスフェードで入れる —— アニメーターが別々に作ったアニメから、そうした動きを組み立てられます。
 
-ここで使う呼び出しはどれもパックが要るので、`SpriteStudioAnimation` では `onLoaded` で呼んでください。
+ここで使う呼び出しはどれもパックと選択中のアニメが要るので、`SpriteStudioAnimation` では `onLoaded` で呼んでください（`onLoaded: (player) { _player = player; … }`）。`walk` と `run` は Ringo のアニメで、`aim_up`・`look_lr`・`hit_react` などは自前のアニメを表します。
 
 ## トラックを積み重ねる { #tracks }
 
@@ -13,7 +13,7 @@ flowchart BT
     setup["セットアップポーズ"]
     t0["track 0 — 'walk'"]
     t1["track 1 — 'aim_up'、alpha 0.5、加算"]
-    t2["track 2 — 'blink'、alpha 1.0、ミックス"]
+    t2["track 2 — 'hit_react'、alpha 1.0、ミックス"]
     out["描画されるポーズ"]
 
     setup --> t0 --> t1 --> t2 --> out
@@ -23,8 +23,10 @@ flowchart BT
 
 | ブレンド | 働き |
 |---|---|
-| `SsTrackBlend.mix` | トラックのポーズへ線形補間します。alpha 1 ならトラックがそのまま勝ちます |
+| `SsTrackBlend.mix` | トラックのポーズへ線形補間します。alpha 1 なら、トラックがキーを打った部分ではそのまま勝ちます |
 | `SsTrackBlend.additive` | トラックの**セットアップポーズからの差分**を足すので、下の動きが透けて見えます。狙い・傾き・呼吸のためのブレンドです |
+
+トラックが効くのは、そのアニメがキーを打ったアトリビュートだけです。頭にだけキーを打ったアニメは脚に効きません。さらに、効くのは混ぜられるアトリビュート（位置・回転・スケール・不透明度など）だけです。セル・パーツカラー・シェーダー・反転・非表示・描画順・テクスチャは track 0 から来るので、オーバーレイでセルを差し替えたりパーツを隠したりはできません（[制限](#limits)参照）。
 
 ## オーバーレイを重ねる
 
@@ -42,7 +44,7 @@ _player.clearTrack(1);
 
 `clearTrack` は track 0 を断ります。代わりに alpha 0 へフェードすると、キャラクターがセットアップポーズに落ち着きます。
 
-トラック系の呼び出しは、`load` の前、またはランタイムが断ったときに `false`（読み取りなら `null`）を返します。`setTrackAlpha`・`setTrackBlend`・`fadeTrack` は存在しないトラックにも `false` を返すので、先にアニメを載せてください。アニメを載せる呼び出し（`setTrackAnimation`・`crossfade`・`addTrackSource`）とトラックごとの設定は、トラックを作ります。例外は投げません。ランタイムが断ったときは、呼び出し・トラックかソース・渡したアニメ名・ランタイムの理由をログにも 1 回だけ出すので、名前を打ち間違えても前のアニメが黙って再生され続けることはありません。
+トラック系の呼び出しは、`load` の前、またはランタイムが断ったときに `false`（読み取りなら `null`）を返します。`setTrackAlpha`・`setTrackBlend`・`fadeTrack` は存在しないトラックにも `false` を返すので、先にアニメを載せてください。アニメを載せる呼び出し（`setTrackAnimation`・`crossfade`・`addTrackSource`）とトラックごとの設定は、トラックを作ります。新しいトラックは alpha 1・`mix`・`SsTrackSync.free` で始まります。`crossfade` と `fadeTrack` は長さ 0 を断ります。例外は投げません。ランタイムが断ったときは、呼び出し・トラックかソース・渡したアニメ名・ランタイムの理由をログにも 1 回だけ出すので、名前を打ち間違えても前のアニメが黙って再生され続けることはありません。
 
 > [!WARNING] `setAnimation` はスタックをたたみます
 > `setAnimation` で track 0 を切り替えると、オーバーレイ・フェード・[ソース](#sources)はすべて消え、各トラックの alpha・ブレンド・同期も戻ります。切り替えた後で重ね直すか、それらを残す[クロスフェード](#crossfade)で切り替えてください。
@@ -76,7 +78,7 @@ _player.cancelTrackFade(1);
 トラックが再生していたものは、比率を保ったまままとめてフェードアウトします。フェード中にもう一度 `crossfade` を呼んでも、進行中のフェードをその時点の状態のまま引き取るので、ポーズは飛びません。`cancelTrackFade` の後や、複数のアニメを混ぜているトラックからのクロスフェードでも同じです。
 
 > [!NOTE] インスタンスとエフェクトのパーツは動き続けます
-> クロスフェードは切り替えではなくフェードなので、インスタンスの子とエフェクトは、入ってくる側のアニメの下でそのまま動き続けます。引き継いだ後にどのキーで動くかは、モーションブレンドの対象外です（[制限](#limits)参照）。
+> クロスフェードは切り替えではなくフェードなので、インスタンスの子とエフェクトは、入ってくる側のアニメの下でそのまま動き続けます。引き継いだ後のキーは入ってくる側のアニメから来ますが、子に届くのは、子が最後に見たキーと違うフレームにあるキーだけです。両方のアニメが同じフレームにキーを打っているパーツは、出ていく側の設定のまま続きます。
 
 ### `SpriteStudioAnimation` では
 
@@ -84,13 +86,13 @@ _player.cancelTrackFade(1);
 
 ```dart
 SpriteStudioAnimation.asset(
-  'assets/spritestudio/Hero/Hero.ssab',
+  'assets/spritestudio/Ringo/Ringo.ssab',
   animation: _running ? 'run' : 'walk',
   transition: const Duration(milliseconds: 200),
 )
 ```
 
-ウィジェットの下で track 0 を切り替えるときは、プレイヤーの `crossfade(0, …)` を呼ばず、これらのパラメータで行ってください。パラメータが古いアニメの名前のまま残り、その名前に戻そうとしても「変わっていない」と見なされてしまいます。track 1 以降はプレイヤーで操作してかまいません。
+ウィジェットの下で track 0 を切り替えるときは、プレイヤーの `crossfade(0, …)` を呼ばず、これらのパラメータで行ってください。パラメータが古いアニメの名前のまま残り、その名前に戻そうとしても「変わっていない」と見なされてしまいます。track 1 以降はプレイヤーで操作してかまいません。`transition` が無いときの `animation` の変更は `setAnimation` と同じで、スタックをたたみ、`permanent` ではない[パーツの上書き](part-overrides.md)を解除します。
 
 ## 1 つのトラックに複数のアニメ { #sources }
 
@@ -102,7 +104,7 @@ _player.play();
 final walk = _player.trackMainSource(0)!;
 final run = _player.addTrackSource(0, 'run', 0.0)!; // 歩きの横に、今は無音で
 
-// 毎フレーム、キャラクターの速さから
+// 毎フレーム、自分のループ（Ticker のコールバック、Flame の `update`）で、キャラクターの速さから
 final t = (speed / runSpeed).clamp(0.0, 1.0);
 _player.setSourceWeight(walk, 1.0 - t);
 _player.setSourceWeight(run, t);
@@ -123,7 +125,7 @@ _player.crossfade(0, 'run', const Duration(milliseconds: 400)); // 走りが歩�
 
 | 同期 | 載せたアニメが始まる位置 | 向いている用途 |
 |---|---|---|
-| `SsTrackSync.free`（既定） | 再生区間の先頭 | 単発の動き：まばたき、口の形、被弾のリアクション |
+| `SsTrackSync.free`（既定） | 再生区間の先頭 | 単発の動き：うなずき、被弾のリアクション |
 | `SsTrackSync.start` | track 0 のアニメと同じ割合の位置 | 周期的な動き同士：歩きと走り |
 
 * その後でトラックに載せるすべてに効きます（`setTrackAnimation`、`crossfade`、`addTrackSource`）。track 0 も同じで、入ってくる側が出ていく側の位相から始まります。
@@ -147,12 +149,17 @@ track 0 の設定は、これまでのトランスポートそのものです。
 **ループ回数**はトラックではなくアニメの設定です。アニメを載せると無限ループから始まるので、載せた後で回数を指定し、トラックの終了を見てください。track 0 のループ回数は `loopCount` で、`setTrackLoopCount(0, …)` もこれを書き換えます。プレイヤーは track 0 が切り替わるたびに、この回数をかけ直します。
 
 ```dart
-_player.setTrackAnimation(2, 'hit_react');
-_player.setTrackLoopCount(2, 1); // 1 回再生して、最後のフレームで止まる
+bool _hitFading = false; // State のフィールド
 
-// 毎フレーム
-if (_player.isTrackFinished(2)) {
+_player.setTrackAnimation(2, 'hit_react');
+_player.setTrackAlpha(2, 1.0);   // トラックは alpha を保つので、前回のフェードアウトを戻す
+_player.setTrackLoopCount(2, 1); // 1 回再生して、最後のフレームで止まる
+_hitFading = false;
+
+// 毎フレーム、自分のループ（Ticker のコールバック、Flame の `update`）で
+if (!_hitFading && _player.isTrackFinished(2)) {
   // 終わったトラックは、何かするまで最後のフレームのまま
+  _hitFading = true; // fadeTrack は呼ぶたびにフェードをやり直す
   _player.fadeTrack(2, 0.0, const Duration(milliseconds: 120));
 }
 ```
@@ -196,6 +203,7 @@ _player.setTrackFrame(1, headYawFrame); // ……アプリが動かす
 
 ## 制限 { #limits }
 
-* **インスタンスの子はトラックで重ねられません。** 別のアニメを再生するパーツは自分の再生を持ち、キャラクターのフレームからスロットで動かされます。トラックが効くのは、手元のプレイヤーのキャラクターだけです。エフェクトのパーツも同じで、track 0 のクロスフェードをまたいで、どちらの子がどのキーで動くかも対象外です。
+* **混ぜられるものだけが混ざります。** セル・パーツカラー・シェーダー・反転・非表示・描画順・テクスチャは track 0 のアニメから来て、track 0 のクロスフェードが始まると入ってくる側に切り替わります。セルの差し替えで作ったオーバーレイ（まばたき・口の形）は何も映しません。セルは[パーツの上書き](part-overrides.md)で差し替えてください。重ねるアニメでは、同じパーツに同じセルを割り当ててください。セルのサイズと原点は track 0 のセルで決まります。
+* **インスタンスの子はトラックで重ねられません。** 別のアニメを再生するパーツは自分の再生を持ち、キャラクターのフレームからスロットで動かされます。トラックが効くのは、手元のプレイヤーのキャラクターだけです。エフェクトのパーツも同じです。track 0 のクロスフェードをまたいでも動き続け、入ってくる側のキーを[上の注記](#crossfade)のとおりに受けます。
 * トラックの **alpha** がその強さです。1 つのトラックを複数のアニメで共有するとき、ソースの weight はそれらの比率を決めるだけで、2 つ目の音量つまみではありません。
 * `reload` は新しいバイト列でプレイヤーを作り直し、トランスポートは保ちますが、スタックは保ちません。`reload` の後でトラックを重ね直してください。

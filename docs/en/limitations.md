@@ -34,7 +34,8 @@ debug builds.
   `flutter_gpu` (Impeller) backend is used only when the run switches flutter_gpu on
   (`flutter run --enable-flutter-gpu`, plus `--enable-impeller` on Android). The default `auto`
   probes for it and falls back to Canvas without a message, and so does `SpriteStudioBackend.gpu`. Web
-  is always Canvas.
+  is always Canvas. On `flutter_gpu` the view's box is also the frame: art outside it is cropped,
+  where Canvas draws it. Give an animation that runs off its canvas a `frame` that covers where it goes.
 - **Blend modes.** SpriteStudio realises every blend as a fixed-function GPU blend state, so how
   closely a mode can be reproduced depends on the backend:
 
@@ -119,6 +120,5 @@ to every official player, so the full explanations and the rest of the shared co
 >   speed is a multiplier, and a negative one stops the playhead rather than turning it around, as
 >   does `0`.) See [Playback & Events](guide/playback.md#example-play-an-audio-trigger).
 > - **Motion blending does not reach Instance / Effect children.** The tracks blend the character
->   whose player you hold; a child runs its own playback from the character's frame. Which key
->   drives a child across a crossfade on track 0 is outside motion blending too. See
->   [Motion Blending](guide/motion-blending.md#limits).
+>   whose player you hold; a child runs its own playback from the character's frame, and keeps
+>   running across a crossfade on track 0. See [Motion Blending](guide/motion-blending.md#limits).

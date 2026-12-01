@@ -26,6 +26,15 @@ flutter pub add ssplayer_flutter
 Needs **Flutter 3.47+ / Dart 3.13+** — native assets is stable and default-on, and the
 flutter_gpu backend needs the GPU API that landed in 3.47.
 
+| Platform | CPU |
+|---|---|
+| Android | arm64-v8a / armeabi-v7a / x86_64 |
+| iOS | arm64 (simulator: arm64 / x86_64) |
+| macOS | arm64 / x86_64 |
+| Windows | x64 / ARM64 |
+| Linux | x86_64 / aarch64 |
+| Web | WebAssembly (developer preview) |
+
 ## Use
 
 ```dart

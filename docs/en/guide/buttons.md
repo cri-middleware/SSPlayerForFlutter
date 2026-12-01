@@ -5,19 +5,22 @@ disabled, focused — and, for an irregular shape, take pointers on the artwork 
 their own library, so an app that only plays animations pays nothing for them:
 
 ```dart
+import 'package:flutter/material.dart';
+import 'package:ssplayer_flutter/ssplayer_flutter.dart';
 import 'package:ssplayer_flutter/ui.dart';
 
-final states = WidgetStatesController();
+// In your State: _player is a loaded SpriteStudioPlayer, _start your handler
+final _states = WidgetStatesController(); // dispose() it in the State's dispose()
 
-SpriteStudioHitRegion(              // optional: pointers on the `face` part only
+SpriteStudioHitRegion(              // optional: pointers on Ringo's `apple` part only
   player: _player,
-  parts: const ['face'],
+  parts: const ['apple'],
   child: InkWell(
-    statesController: states,
+    statesController: _states,
     onTap: _start,
     child: SpriteStudioStateView(
       player: _player,
-      statesController: states,
+      statesController: _states,
       semanticLabel: 'Start',
     ),
   ),
@@ -47,7 +50,9 @@ when none does. `selected` and the other `WidgetState`s are not read. A change s
 section starts from its first frame, and the section that was playing is dropped.
 
 The labels are read from the animation the player has selected — load it with `animationName:`, or
-name another with `animation:`.
+name another with `animation:`. Ringo, the sample data, has no labels, so every state plays its whole
+animation and the button looks the same throughout; map the states to animations it has with `clips`,
+below.
 
 ## Using animations you already have
 
@@ -56,14 +61,17 @@ name another with `animation:`.
 ```dart
 SpriteStudioStateView(
   player: _player,
-  statesController: states,
+  statesController: _states,
   clips: const {
-    SsUiState.normal: SsUiClip(animation: 'idle'),                 // the whole animation
-    SsUiState.hover: SsUiClip(label: 'over'),                      // a label of the animation
-    SsUiState.pressed: SsUiClip(animation: 'push', label: 'down'), // a label of another one
+    SsUiState.normal: SsUiClip(animation: 'wait1'),   // a whole animation
+    SsUiState.hover: SsUiClip(animation: 'walk'),
+    SsUiState.pressed: SsUiClip(animation: 'attack1'),
   },
 )
 ```
+
+A clip can also name a label: `SsUiClip(label: 'over')` for a label of the selected animation, and
+`SsUiClip(animation: 'push', label: 'down')` for a label of another one — labels of your own.
 
 A section a clip names runs to the frame before the next label as well. A clip naming an animation or a
 label the pack does not have is reported once in the log, and the state plays as if it had no clip.
@@ -115,12 +123,14 @@ A button needs no SpriteStudio artwork to show a SpriteStudio effect. Lay a `Spr
 where it was clicked, play the effect once, and take the view away when it finishes. That takes a player
 and a view, and none of the widgets above:
 
-Load the effect player in `initState`: `play()` throws until the pack has loaded.
+Load the effect player in `initState`, and play it only once the load has finished: `play()` throws
+until the pack has loaded.
 
 ```dart
 final _button = GlobalKey();
 late final _effect = SpriteStudioPlayer(vsync: this); // the State mixes in TickerProviderStateMixin
 Offset? _pointerAt, _effectAt;
+bool _effectReady = false;
 
 @override
 void initState() {
@@ -128,7 +138,8 @@ void initState() {
   _effect
     ..loopCount = 1
     ..onAnimationFinished = (() => setState(() => _effectAt = null))
-    ..loadAsset('assets/effects/burst.ssab', animationName: 'burst');
+    ..loadAsset('assets/effects/burst.ssab', animationName: 'burst') // an effect of your own
+        .then((_) => _effectReady = true);
 }
 
 @override
@@ -141,7 +152,7 @@ void _start() {
   // A key press has no pointer: the effect goes to the middle of the button.
   final at = _pointerAt ?? _button.currentContext!.size!.center(Offset.zero);
   _pointerAt = null;
-  if (!MediaQuery.disableAnimationsOf(context)) {
+  if (_effectReady && !MediaQuery.disableAnimationsOf(context)) {
     setState(() => _effectAt = at);
     _effect.play();
   }

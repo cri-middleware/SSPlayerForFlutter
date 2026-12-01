@@ -3,7 +3,7 @@
 The shortest path from a SpriteStudio project to a playing animation in a widget.
 
 > [!NOTE]
-> SpriteStudio's own terms, such as part, cell map, animation pack and label, are explained in the
+> SpriteStudio's own terms, such as part, cellmap, animation pack and label, are explained in the
 > [glossary](https://cri-middleware.github.io/SpriteStudio-Docs/sdk/glossary/#-authoring---spritestudio-side) of the SpriteStudio Docs portal.
 
 ## 1. Convert the project
@@ -25,14 +25,17 @@ my_app/
 │       └── …
 ├── assets/spritestudio/
 │   └── Ringo/                 ← written by ssconvert
-│       ├── Ringo.ssab
-│       ├── Ringo.png
-│       └── …
+│       ├── Ringo.ssab         ← Ringo's animations
+│       ├── Ringo_tyu.ssab
+│       ├── Ringo.ssqb
+│       └── Ringo.png
 ├── lib/main.dart
 └── pubspec.yaml
 ```
 
-The other ways to convert are on [Preparing Assets (`.sspj` → `.ssab`)](conversion.md).
+Each `.ssae` (animation pack) of the project becomes one `.ssab`, holding that pack's animations — here
+the one to load is `Ringo.ssab`. The `.ssqb` is a sequence, which this player does not play. The other
+ways to convert are on [Preparing Assets (`.sspj` → `.ssab`)](conversion.md).
 
 > [!TIP] No SpriteStudio data of your own yet?
 > The [official sample data](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/) works as-is — that page is
@@ -51,6 +54,9 @@ flutter:
 ## 3. Load and play
 
 ```dart
+import 'package:ssplayer_flutter/ssplayer_flutter.dart';
+
+// wherever a widget goes in your build method:
 SpriteStudioAnimation.asset(
   'assets/spritestudio/Ringo/Ringo.ssab',
   width: 400,
@@ -61,7 +67,8 @@ SpriteStudioAnimation.asset(
 That is the whole thing. The widget builds a player, reads the bytes from the
 asset bundle (resolving sibling reference textures from the key's own folder —
 embedded packs too), selects the pack's first animation, starts it looping, and
-disposes it with the widget. Pass `animation:` to choose a different one,
+disposes it with the widget — for Ringo, `attack1`. Pass `animation:` to choose a different one, such
+as `'wait1'` (the player's `animationNames` lists them),
 `playing: false` to leave the first frame posed, `placeholder:` for what to show
 until the first frame is drawable, and `onError:` to hear about a load that
 failed.
