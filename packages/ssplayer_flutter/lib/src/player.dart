@@ -892,8 +892,8 @@ class SpriteStudioPlayer extends ChangeNotifier {
 
   /// How a long tick is spent: ON (the default) advances by the elapsed time
   /// and drops the frames in between, keeping playback on the wall clock; OFF
-  /// advances exactly one frame per tick, so nothing is ever skipped but a
-  /// stalled app plays in slow motion.
+  /// never skips a frame, and falls behind the clock instead when ticks cannot
+  /// keep up.
   ///
   /// Turn it OFF when every frame matters — an animation whose events must all
   /// fire, or a deterministic recording. Re-applied across [setAnimation].
