@@ -31,7 +31,7 @@ class RingoGame extends FlameGame {
       // reference テクスチャはキー自身のフォルダから解決します（embedded も同じ）。
       'assets/spritestudio/Ringo/Ringo.ssab',
       animation: 'wait1',
-      position: Vector2(size.x / 2, size.y * 0.9), // Ringo の原点は足元にある
+      position: Vector2(size.x / 2, size.y), // Ringo の原点は下半身の近くにある
       loopCount: -1,
     );
     await add(ringo); // コンポーネントの読み込みが終わると完了する

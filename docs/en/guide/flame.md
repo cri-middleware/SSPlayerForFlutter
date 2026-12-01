@@ -36,7 +36,7 @@ class RingoGame extends FlameGame {
       // (embedded packs work the same way).
       'assets/spritestudio/Ringo/Ringo.ssab',
       animation: 'wait1',
-      position: Vector2(size.x / 2, size.y * 0.9), // Ringo's origin is at its feet
+      position: Vector2(size.x / 2, size.y), // Ringo's origin is near its lower body
       loopCount: -1,
     );
     await add(ringo); // completes once the component has loaded
