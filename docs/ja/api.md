@@ -6,7 +6,7 @@
 ## ローカルで生成する
 
 ```bash
-# packages/ssplayer_flutter/（または任意のパッケージ）で
+# このリポジトリの clone の packages/ssplayer_flutter/（または任意のパッケージ）で
 dart doc --output build/api
 # 出力: build/api/index.html
 ```

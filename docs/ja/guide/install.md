@@ -8,9 +8,20 @@ Flutter アプリに SpriteStudio Player for Flutter を追加する手順です
 | 項目 | 内容 |
 |---|---|
 | Flutter / Dart | **Flutter 3.47+ / Dart 3.13+**（Native Assets は 3.38 から既定で有効。下限 3.47 は flutter_gpu バックエンドの要件）。強制するのは `ssplayer_flutter` の `environment:` です（古いと `flutter pub get` が落ちます） |
-| プラットフォーム | macOS · Windows · Linux · iOS · Android。Web は開発者プレビュー |
+| プラットフォーム | [下の表](#supported-platforms) |
 | SpriteStudio | 7.6 以上で作成したプロジェクト |
 | ネイティブツールチェーン | 不要 —— ネイティブランタイムは `ssruntime_dart` のビルドフックがプリビルドを取得 |
+
+### 対応プラットフォーム {#supported-platforms}
+
+| プラットフォーム | CPU |
+|---|---|
+| Android | arm64-v8a / armeabi-v7a / x86_64 |
+| iOS | arm64（シミュレータは arm64 / x86_64） |
+| macOS | arm64 / x86_64 |
+| Windows | x64 / ARM64 |
+| Linux | x86_64 / aarch64 |
+| Web | WebAssembly（開発者プレビュー） |
 
 ## 依存を追加する
 
@@ -39,10 +50,9 @@ flutter pub add --dev ssconverter_dart
 
 ## 動作確認
 
-アプリで `ssplayer_flutter` を import して `flutter pub get` が解決しビルドが通ることを確認します。ネイティブライブラリは初回ビルド時に取得・埋め込みされ、追加設定は不要です。
+アプリで `ssplayer_flutter` を import して（`import 'package:ssplayer_flutter/ssplayer_flutter.dart';`） `flutter pub get` が解決しビルドが通ることを確認します。ネイティブライブラリは初回ビルド時に取得・埋め込みされ、追加設定は不要です。
 
 ## 次のステップ
 
-- **まだ `.ssab` が無い** → [アセットの準備（`.sspj` → `.ssab`）](conversion.md) で SpriteStudio
-  プロジェクトから生成します。
-- **`.ssab` がある** → [クイックスタート](quickstart.md) でウィジェットに読み込んで再生します。
+- [クイックスタート](quickstart.md) で、SpriteStudio のプロジェクト（または Ringo のサンプル）を変換してウィジェットで再生します。`.ssab` が手元にあるなら手順 2 から。
+- 変換の方法はすべて [アセットの準備（`.sspj` → `.ssab`）](conversion.md) にあります。

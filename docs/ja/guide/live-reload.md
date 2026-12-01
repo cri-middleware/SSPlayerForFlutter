@@ -42,16 +42,17 @@
     デバイスは端末で変換できないため、ホストで動く `sswatch` が embedded `.ssab` をバイトで送ります。
     `--run` は端末をそのまま `flutter run` に渡すので、`r`・`R`・`q` もいつもどおり使えます。
 
-ソースプロジェクトは `SpriteStudio_Source/<project>/` に置きます。`sswatch` は、実行したディレクトリ（アプリのルート）を基準に動き、`SpriteStudio_Source/` を監視して `assets/spritestudio/<project>/` に書き出します。別のフォルダを使うときは、そこに `spritestudio.yaml`（`source:`・`output:`・`embedded:`）を置くか、`--project-root=<dir>` で別のルートを指定します。実際の編集を保存してください（`touch` は同一バイトで見た目が変わらない上、watcher が拾わないこともあります）。
+ソースプロジェクトは `SpriteStudio_Source/<project>/` に置きます。`sswatch` は、実行したディレクトリ（アプリのルート）を基準に動き、`SpriteStudio_Source/` を監視して `assets/spritestudio/<stem>/` に書き出します。フォルダ名ではなく `.sspj` の名前が付きます（`Ringo.sspj` → `Ringo/`）。このフォルダは、[クイックスタート](quickstart.md#2-アセットを登録する)のとおり `pubspec.yaml` の `flutter: assets:` に書いておく必要があります。別のフォルダを使うときは、そこに `spritestudio.yaml`（`source:`・`output:`・`embedded:`）を置くか、`--project-root=<dir>` で別のルートを指定します。実際の編集を保存してください（`touch` は同一バイトで見た目が変わらない上、watcher が拾わないこともあります）。
 
 > [!TIP] バイト列から読み込んだプレイヤーや、リロードに反応したい画面
 > ダウンロードや実行時に選んだファイルなど、バイト列から読み込んだプレイヤーには、見つけてもらうためのアセットキーがありません。所有する `State` に `SsLiveReload` を mix-in して、パックを指定してください。同じ mixin で、リロードに合わせて画面を更新したり、`sswatch` の管理外のものを表示している間は止めたりもできます。自分で登録したプレイヤーと同じものを指定した場合は、mixin のほうが使われます。
 >
 > ```dart
+> // _player は State が持つ SpriteStudioPlayer、_pack は再生中の .ssab の stem
 > class _MyPageState extends State<MyPage>
 >     with SingleTickerProviderStateMixin, SsLiveReload<MyPage> {
 >   @override SpriteStudioPlayer get ssPlayer => _player;
->   @override String get ssAssetDir => 'assets/spritestudio/overall'; // 現パックの出力 dir
+>   @override String get ssAssetDir => 'assets/spritestudio/Ringo';   // 現パックの出力 dir
 >   @override String get ssPack => _pack;                             // 現パック（.ssab stem）
 >   @override void ssOnLiveReloaded() => setState(() {});             // 任意（UI 更新）
 > }

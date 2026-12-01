@@ -19,13 +19,14 @@ Future<ui.Image> _loadImage(String assetKey) async {
   return (await codec.getNextFrame()).image;
 }
 
-// "Clothes" セルマップを、同じサイズ・同じレイアウトの別アトラスに差し替える
-final sailor = await _loadImage('assets/sailor_uniform.png');
-_player.setCellmapTexture('Clothes', sailor);
+// Ringo の唯一のセルマップ "Ringo" を、Ringo.png の色を変えた複製（自前の画像。
+// 同じサイズ・同じレイアウト）に差し替える
+final red = await _loadImage('assets/ringo_red.png');
+_player.setCellmapTexture('Ringo', red);
 
 // 元のビットマップに戻す。渡した画像はこれ以降は呼び出し側が解放する
-_player.setCellmapTexture('Clothes', null);
-sailor.dispose();
+_player.setCellmapTexture('Ringo', null);
+red.dispose();
 ```
 
 これにより、組み合わせごとにアニメーションを用意しなくても、効率的なアバター / 着せ替えシステムを組めます —— リグは 1 つ、テクスチャは何通りでも。
@@ -35,12 +36,12 @@ sailor.dispose();
 差し替えられる名前は、読み込んだ `.ssab` から取得できます。
 
 ```dart
-final names = _player.replaceableTextureNames; // セルマップ ＋ TextureChange の差し先
+final names = _player.replaceableTextureNames; // セルマップ ＋ テクスチャ変更の差し先。Ringo では ['Ringo']
 ```
 
-- **セルマップ名** は拡張子を含みません（`Clothes`）。差し替えると、そのセルマップを参照する全パーツが着せ替わります。
-- **TextureChange のファイル名** は拡張子を含みます（`clothes.png`）。オーサリングされた
-  *TextureChange* が効いているフレームでパーツが表示する絵を変えたい場合は、こちらを差し替えます（下記の注記を参照）。
+- **セルマップ名** は拡張子を含みません（`Ringo`）。差し替えると、そのセルマップを参照する全パーツが着せ替わります。
+- **テクスチャ変更のファイル名** は拡張子を含みます（`clothes.png`）。オーサリングされた
+  **テクスチャ変更**のキーが効いているフレームでパーツが表示する絵を変えたい場合は、こちらを差し替えます（下記の注記を参照）。
 
 `cellmapNames` / `cellNames(cellmap)` —— [セルオーバーライド](part-overrides.md) が使うのと同じ
 2 つ —— でセルマップと、その中のセルを列挙できます。
@@ -51,14 +52,14 @@ final names = _player.replaceableTextureNames; // セルマップ ＋ TextureCha
 
 | メソッド | 説明 |
 |---|---|
-| `setCellmapTexture(name, image)` | セルマップ（または TextureChange のファイル）`name` が参照するテクスチャを差し替える。`image: null` で元に**復元** |
+| `setCellmapTexture(name, image)` | セルマップ（またはテクスチャ変更のファイル）`name` が参照するテクスチャを差し替える。`image: null` で元に**復元** |
 | `setCellmapTextureByHash(hash, image)` | 同じ処理を、`cellmapTextureHash` から得たレジストリのハッシュ指定で行う（名前解決を省略） |
 | `cellmapTextureOverride(name)` | `name` に現在設定されている差し替え画像（差し替え値のみ。元画像は返さない）。未設定なら `null` |
-| `replaceableTextureNames` | 差し替え対象になり得る全名称 —— セルマップ、続いて TextureChange のファイル |
+| `replaceableTextureNames` | 差し替え対象になり得る全名称 —— セルマップ、続いてテクスチャ変更のファイル |
 | `cellmapTextureHash(name)` | セルマップ名に対応するレジストリのキー（`...ByHash` や低レベルの `TextureRegistry` 用） |
 | `cellmapNames` / `cellNames(name)` | セルマップと、その中のセルを列挙 |
 
-`setCellmapTexture` は、`load()` 前・不明な名前・差し替えが無い名前を復元しようとした場合に `false`、差し替えを設定した / 実際に解除した場合に `true` を返します。
+`setCellmapTexture` は、`load()` 前・不明な名前（上書きと違ってログは出ません）・差し替えが無い名前を復元しようとした場合に `false`、差し替えを設定した / 実際に解除した場合に `true` を返します。
 
 > [!NOTE] 低レベル API からも同じように使えます
 > `SpriteStudioPlayer` の下にある描画エンジン `SpriteStudioInternalPlayer` にも同じ呼び出しがあります。ヘッドレス実行や独自の描画アダプタから使う場合は、[プレイヤーの構成](../development/architecture.md#driving-l2-directly)を参照してください。
@@ -73,11 +74,11 @@ final names = _player.replaceableTextureNames; // セルマップ ＋ TextureCha
 - **一時停止中でも反映されます。** 差し替えはフレーム番号を変えずにピクセルだけを変え、`SpriteStudioPlayer` は成功時にリスナーへ通知します。`flutter_gpu` バックエンドでは差し替え画像をまず GPU へアップロードするため、アップロードが終わるまでそのテクスチャを参照するパーツは描画されず、終わるとプレイヤーが自分で再描画します。Canvas バックエンドはすぐに描画します。元に戻す操作はどちらも即時です。
 - **別の `.ssab` を読み込むと差し替えはすべてクリアされます** —— テクスチャレジストリが新しいパックで再構築されるためです。
 
-## TextureChange とランタイム差し替え
+## テクスチャ変更とランタイム差し替え
 
-SpriteStudio には**オーサリング**の TextureChange 属性もあります —— タイムライン上で設定し、キーのあるフレームでパーツが参照するテクスチャを切り替えるものです。こちらは自動で描画され、コードは不要です。両者は 1 点で交わります。
+SpriteStudio には**オーサリング**の**テクスチャ変更**アトリビュートもあります —— タイムライン上で設定し、キーのあるフレームでパーツが参照するテクスチャを切り替えるものです。こちらは自動で描画され、コードは不要です。両者は 1 点で交わります。
 
-- オーサリングされた TextureChange が効いているフレームでは、パーツはセルマップ名（`Clothes`）ではなく**ファイル名**のテクスチャ（`clothes.png`）をバインドします。そのフレームで表示される絵を差し替えたい場合は、**TextureChange のファイル名**（拡張子付き）を対象にしてください —— これは
+- オーサリングされたテクスチャ変更が効いているフレームでは、パーツはセルマップ名（`Clothes`）ではなく**ファイル名**のテクスチャ（`clothes.png`）をバインドします。そのフレームで表示される絵を差し替えたい場合は、**ファイル名**（拡張子付き）を対象にしてください —— これは
   `replaceableTextureNames` に列挙されます。
 
 ## セルオーバーライドとの使い分け
@@ -93,8 +94,8 @@ SpriteStudio には**オーサリング**の TextureChange 属性もあります
 `setCellmapTexture` を呼びます。
 
 ```dart
-final player = component.player!;
-player.setCellmapTexture('Clothes', await _loadImage('assets/sailor_uniform.png'));
+final player = component.player!; // `await add(component)` が終わっていれば入っている
+player.setCellmapTexture('Ringo', await _loadImage('assets/ringo_red.png'));
 ```
 
 ## 関連

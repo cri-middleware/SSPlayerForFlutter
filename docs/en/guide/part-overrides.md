@@ -6,18 +6,21 @@ An override takes priority over the keyframes (by default for the rest of the cu
 
 ```dart
 // Tint a part with multiply (Normal parts only)
-_player.setPartColorOverride(partName, Colors.red, blendOp: SsBlendOp.mul);
+_player.setPartColorOverride('body', Colors.red, blendOp: SsBlendOp.mul);
 
-// Draw a different cell (the cellmap name carries no ".ssce" extension)
-_player.setPartCellOverride(partName, cellmap, cellName);
+// Draw a different cell: cellmap, then cell (the cellmap name carries no ".ssce" extension)
+_player.setPartCellOverride('apple', 'Ringo', 'effect3');
 
-// Force-hide a part, cascading to its descendants
-_player.setPartVisibilityOverride(partName, true, cascade: true);
+// Force-hide a part, cascading to its descendants (here, the apple)
+_player.setPartVisibilityOverride('apple_base', true, cascade: true);
 
 // Clear
-_player.clearPartColorOverride(partName);
+_player.clearPartColorOverride('body');
 _player.clearAllPartOverrides();
 ```
+
+The names are Ringo's. `_player` is the player `onLoaded` hands you (see
+[Playback & Events](playback.md)).
 
 > [!WARNING] Select an animation first
 > The runtime holds overrides in a table sized to the part count, and that table is only allocated
@@ -33,6 +36,10 @@ _player.clearAllPartOverrides();
 > apply overrides *after* selecting the animation, never before. Selecting the animation that is
 > already selected does nothing, so it clears nothing (`clearAllPartOverrides()` does), and a
 > `crossfade` or `setTrackAnimation` on track 0 clears nothing either.
+>
+> With `SpriteStudioAnimation`, a change of `animation:` is such a switch, unless the widget has a
+> `transition` (which crossfades). `onLoaded` runs once, so set what must survive the switch as
+> `permanent`, or apply it again after the change.
 
 ## Methods
 
@@ -110,7 +117,9 @@ _player.setPartColorOverride(partName, Colors.red, blendOp: SsBlendOp.mul);
 ## Notes
 
 - **Colour** applies to Normal parts; **cell** applies to Normal and mask parts. Other part types
-  silently ignore the override (the call itself still returns `true`).
+  silently ignore the override (the call itself still returns `true`). The part type is set in
+  SpriteStudio: in Ringo, `body` and `apple` are Normal parts, while `head`, the ears and the limbs are
+  Mesh parts, which take neither.
 - Consequently, **`false` means "rejected", not "had no visible effect".** Never use the return value
   to decide whether an override is visible.
 - Colours are read in the same 8-bit sRGB space as the authored Part Color, and the runtime

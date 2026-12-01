@@ -1,8 +1,8 @@
 # ▶️ 再生とイベント
 
-`SpriteStudioPlayer` は直感的なトランスポートとイベントコールバックを備え、アプリのロジックにそのまま組み込めます。ここでは `SpriteStudioAnimation` ウィジェットの引数・再生制御・アニメ切り替え・イベント処理を扱います。
+`SpriteStudioPlayer` はトランスポート（再生・一時停止・再開・停止・シーク）とイベントコールバックを備え、アプリのロジックにそのまま組み込めます。ここでは `SpriteStudioAnimation` ウィジェットの引数・再生制御・アニメ切り替え・イベント処理を扱います。
 
-以下のコードの `_player` は `SpriteStudioPlayer` です。自分で持つもの（[下記](#プレイヤーを自分で持つ場合)）か、`SpriteStudioAnimation` が `onLoaded` で渡すものを使います。
+以下のコードの `_player` は `SpriteStudioPlayer` です。自分で持つもの（[下記](#プレイヤーを自分で持つ場合)）か、`SpriteStudioAnimation` が `onLoaded` で渡すものを使います。パックの読み込みが終わるまでは、`setAnimation`・`play`・`stop`・`seek` が `StateError` を投げ、`pause`・`resume`・区間・上書きは何もしません。これらは `onLoaded` の中か、`await _player.loadAsset(...)` の後で呼んでください。名前は Ringo にあるものは Ringo のものを使い、ラベル・ユーザーデータ・シグナルは自前のものです（Ringo にはありません）。
 
 ## ウィジェットの引数
 
@@ -14,7 +14,7 @@
 | `fit` / `alignment` | キャンバスを箱にどう収めるかと、どの点をどこに寄せるか。`BoxFit.contain`（既定）・`cover`・`none` と `Alignment` です。`none` は等倍で、原点を箱の中央に置きます。 |
 | `frame` | 作者のキャンバスの代わりに収める箱（プレイヤーローカルのピクセル）。キャンバスの外へはみ出すアニメーション向けです。 |
 | `loopCount` | `-1` で無限ループ、`n > 0` で n 回。→ [再生制御](#再生制御) |
-| `playing` | 既定でオン。起動時だけのフラグではなく状態です。オフにするとその場で止まり、オンに戻すとそこから続きを再生します。最初のビルドからオフなら 1 フレーム目のポーズで止まります（`autoplay` の無い `<video>` がポスターを出すのと同じ）。 |
+| `playing` | 既定でオン。起動時だけのフラグではなく状態です。オフにするとその場で止まり、オンに戻すとそこから続きを再生します（すべてのループを再生し終えていれば、先頭からやり直します）。最初のビルドからオフなら 1 フレーム目のポーズで止まります（`autoplay` の無い `<video>` がポスターを出すのと同じ）。 |
 | `speedScale` | 再生速度。オーサリング時のレートに対する倍率です。 |
 | `flipX` / `flipY` | 描画を左右／上下に反転します。 |
 | `offset` / `scale` | フィットの後に描画をずらす量と、フィットの倍率に掛ける倍率。 |
@@ -79,7 +79,7 @@ class _MyState extends State<MyWidget> with SingleTickerProviderStateMixin {
 ## 再生制御
 
 ```dart
-_player.setAnimation('attack'); // アニメを選択（先頭フレームで待機）
+_player.setAnimation('attack1'); // アニメを選択（先頭フレームで待機）
 _player.play();                    // 先頭から再生
 ```
 
@@ -107,11 +107,13 @@ _player.play();                    // 先頭から再生
 
 ### `setAnimation` をまたいで残るもの
 
-アニメをセットアップすると、ランタイムでリセットされるのは再生区間とループ回数の 2 つです。速度・フレームレートの上書き・フレームスキップ・再生方向とスタイルはランタイムで保たれ、ループ回数はプレイヤーが戻します。そのため**あなたが決めた設定**は残り、**アニメ自身を表す設定**だけがリセットされます。
+別のアニメをセットアップすると、ランタイムでリセットされる設定は再生区間とループ回数の 2 つです。速度・フレームレートの上書き・フレームスキップ・再生方向とスタイルはランタイムで保たれ、ループ回数はプレイヤーが戻します。そのため**あなたが決めた設定**は残り、**アニメ自身を表す設定**だけがリセットされます。
 
 | 残る | リセットされる |
 |---|---|
 | `loopCount` / `speedScale` / `frameSkipEnabled` / `frameRate` / `playbackDirection`・`playbackStyle` / `subFrameEnabled` | 再生区間 |
+
+切り替えでは、`permanent` ではない[パーツの上書き](part-overrides.md)もすべて解除され、[トラックのスタック](motion-blending.md)は track 0 だけに畳まれます（オーバーレイ、フェード、各トラックのアルファ・ブレンド・同期）。
 
 再生区間は別のアニメでは意味を持たないフレーム番号の範囲です。持ち越すと、いま選んだアニメの設定を黙って上書きしてしまいます。必要ならセットアップのたびに設定し直してください。特に区間を
 `setAnimation` の**前**に設定しても消えてしまう点に注意してください。
@@ -129,7 +131,7 @@ _player.setPlaybackDirection(SsPlaybackDirection.backward, SsPlaybackStyle.pingP
 ### アニメの一部だけ再生する
 
 ```dart
-_player.setAnimation('attack');
+_player.setAnimation('run');
 _player.setAnimationSection(10, 24);   // setup の後で。前だと消える
 _player..loopCount = -1..play();            // 10〜24 の範囲でループ
 ```
@@ -141,7 +143,7 @@ _player..loopCount = -1..play();            // 10〜24 の範囲でループ
 両端はラベルでも指定できます。それぞれにフレーム単位のオフセットを足せます。
 
 ```dart
-_player.setAnimation('attack');
+_player.setAnimation('attack1');
 _player.setAnimationSectionByLabel('windup', 'hit', endOffset: -1); // `hit` の 1 フレーム手前まで
 ```
 
@@ -204,12 +206,12 @@ _player..loopCount = 3..speedScale = 1.5..play();
 
 - **vsync モード** —— `SpriteStudioPlayer(vsync: this)` で生成すると、プレイヤーが自前の `Ticker`
   を回します。これがウィジェット経路です（[クイックスタート](quickstart.md)）。
-- **外部クロック** —— `vsync` を省き、毎ティック `advance(delta)` を自分で呼びます。
+- **外部クロック** —— `vsync` を省き、毎ティック、前のティックからの時間を `Duration` で渡して `advance(delta)` を自分で呼びます。
   [Flame](flame.md) アダプタはこの方式で駆動します。
 
 ## イベント
 
-プレイヤーにコールバックを設定します。再生の進行に応じて発火します。
+プレイヤーにコールバックを設定します。再生の進行に応じて発火します。ユーザーデータ・シグナル・オーディオは、アーティストが SpriteStudio のタイムラインに置いたキーから来ます。
 
 | コールバック | シグネチャ | 発火タイミング |
 |---|---|---|
@@ -268,11 +270,14 @@ _player.onAudio = (audio) {
 
 ```dart
 _player.onAnimationFinished = () {
-  if (_player.currentAnimation == 'attack') {
-    _player.setAnimation('idle');
+  if (_player.currentAnimation == 'attack1') {
+    _player.setAnimation('wait1');
     _player..loopCount = -1..play();
   }
 };
+
+_player.setAnimation('attack1');
+_player..loopCount = 1..play(); // 有限にしないと onAnimationFinished は発火しない
 ```
 
 ## パーツへのウィジェット追従
@@ -286,5 +291,5 @@ _player.onAnimationFinished = () {
 
 ## 開発中のライブ更新
 
-再エクスポートした `.ssab` をトランスポート状態を保ったまま差し替えるには、
+変換し直した `.ssab` をトランスポート状態を保ったまま差し替えるには、
 [ライブリロード](live-reload.md) を参照してください。

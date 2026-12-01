@@ -1,7 +1,6 @@
 # 🔄 アセットの準備（`.sspj` → `.ssab`）
 
-プレイヤーが再生するのはエディタの `.sspj` ではなく、**`.ssab`**（パース不要のランタイムバイナリ）です。コンバータが `.sspj` と参照ファイル（`.ssae` / `.ssee` / `.ssqe` / `.ssce`）を読み、`.ssab`
-（アニメーション）と、必要に応じて `.ssqb`（シーケンスパック）を生成します。変換は**アプリの実行より前に**、手元や CI で行い、アプリは完成した `.ssab` を読み込むだけです。
+プレイヤーが再生するのはエディタの `.sspj` ではなく、**`.ssab`**（パース不要のランタイムバイナリ）です。コンバータが `.sspj` と、そこから参照されるファイル（アニメーションパック `.ssae`・エフェクト `.ssee`・シーケンス `.ssqe`・セルマップ `.ssce`）を読み、アニメーションパック 1 つにつき `.ssab` を 1 つ（そのパックのアニメが入る）と、必要に応じて `.ssqb`（シーケンス。このプレイヤーは再生しません）を生成します。変換は**アプリの実行より前に**、手元や CI で行い、アプリは完成した `.ssab` を読み込むだけです。
 
 ```mermaid
 graph LR
@@ -19,7 +18,7 @@ graph LR
     DEPLOY[["配置 · 手動<br>assets/ にコピー + pubspec"]]
 
     subgraph Run ["実行時 (Flutter アプリ)"]
-        LOAD["load()"] --> VIEW["SpriteStudioAnimation / Flame"]
+        LOAD["loadAsset()"] --> VIEW["SpriteStudioAnimation / Flame"]
     end
 
     CANVAS{{"Flutter Canvas"}}
@@ -64,9 +63,9 @@ graph LR
 | 形式 | フラグ | 生成物 | 使いどころ |
 |---|---|---|---|
 | **参照** | *(既定)* | 同じフォルダの PNG / WebP を参照する `.ssab` | ローカルでの反復、テクスチャの共有 |
-| **embedded** | `-e` / `--embedded` | テクスチャを内包した自己完結の `.ssab` | 配布 —— アニメ 1 本 = 1 ファイル |
+| **embedded** | `-e` / `--embedded` | テクスチャを内包した自己完結の `.ssab` | 配布 —— アニメーションパック 1 つ = 1 ファイル |
 
-どちらの形式も読み込み方は同じです。`loadAsset('…/Foo.ssab')` が reference の画像をキー自身のフォルダから解決し、embedded は自身に内包します。[クイックスタート](quickstart.md) を参照。
+どちらの形式も読み込み方は同じです。`SpriteStudioAnimation.asset('…/Foo.ssab')` も、プレイヤーの `loadAsset('…/Foo.ssab')` も、reference の画像をキー自身のフォルダから解決し、embedded は自身に内包します。[クイックスタート](quickstart.md) を参照。
 
 ## 変換ルートを選ぶ
 
@@ -137,4 +136,4 @@ ssconverter-cli project.sspj --embedded       # テクスチャを .ssab に内�
      assets:
        - assets/spritestudio/<name>/
    ```
-3. `loadAsset('assets/spritestudio/…/Foo.ssab')` で読み込みます —— reference テクスチャはキー自身のフォルダから解決されます。[クイックスタート](quickstart.md) を参照。
+3. `SpriteStudioAnimation.asset('assets/spritestudio/…/Foo.ssab')`（またはプレイヤーの `loadAsset`）で読み込みます —— reference テクスチャはキー自身のフォルダから解決されます。[クイックスタート](quickstart.md) を参照。

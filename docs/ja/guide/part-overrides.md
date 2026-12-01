@@ -4,18 +4,20 @@
 
 ```dart
 // パーツを乗算で着色（通常パーツに適用されます）
-_player.setPartColorOverride(partName, Colors.red, blendOp: SsBlendOp.mul);
+_player.setPartColorOverride('body', Colors.red, blendOp: SsBlendOp.mul);
 
-// 別のセルを描画させる（セルマップ名は ".ssce" を付けずに指定）
-_player.setPartCellOverride(partName, cellmap, cellName);
+// 別のセルを描画させる: セルマップ、セルの順（セルマップ名は ".ssce" を付けずに指定）
+_player.setPartCellOverride('apple', 'Ringo', 'effect3');
 
-// パーツを強制非表示にする（子孫にもカスケード）
-_player.setPartVisibilityOverride(partName, true, cascade: true);
+// パーツを強制非表示にする（子孫にもカスケード。ここではリンゴ）
+_player.setPartVisibilityOverride('apple_base', true, cascade: true);
 
 // 解除
-_player.clearPartColorOverride(partName);
+_player.clearPartColorOverride('body');
 _player.clearAllPartOverrides();
 ```
+
+名前は Ringo のものです。`_player` は `onLoaded` が渡すプレイヤーです（[再生とイベント](playback.md)参照）。
 
 > [!WARNING] アニメーションを選択してから設定する
 > オーバーライドはランタイムがパーツ数ぶんのテーブルとして保持しますが、そのテーブルが確保されるのは
@@ -24,6 +26,8 @@ _player.clearAllPartOverrides();
 > ややこしいのは、**パーツ名の解決だけは先に成功する**ことです（パーツ名は `.ssab` から読むため）。「`findPartIndex()` は有効な値を返すのに `set` が失敗する」場合は、まずこれを疑ってください。
 >
 > さらに `setAnimation()` は `Permanent` 以外のオーバーライドを**解除**します。したがってオーバーライドは常に**アニメーション選択の後**に設定してください。すでに選択中のアニメを指定した `setAnimation()` は何もしないので何も解除せず（解除は `clearAllPartOverrides()`）、track 0 の `crossfade` と `setTrackAnimation` も何も解除しません。
+>
+> `SpriteStudioAnimation` では、`animation:` の変更がこの切り替えにあたります（`transition` があればクロスフェードなので解除しません）。`onLoaded` は 1 回しか呼ばれないので、切り替えをまたいで残したいものは `permanent` にするか、変更の後でかけ直してください。
 
 ## メソッド
 
@@ -93,7 +97,7 @@ _player.setPartColorOverride(partName, Colors.red, blendOp: SsBlendOp.mul);
 
 ## 注意点
 
-- **カラー**は通常パーツ、**セル**は通常パーツとマスクパーツに適用されます。それ以外の種別のパーツでは黙って無視されます（呼び出し自体は `true` を返します）。
+- **カラー**は通常パーツ、**セル**は通常パーツとマスクパーツに適用されます。それ以外の種別のパーツでは黙って無視されます（呼び出し自体は `true` を返します）。パーツの種別は SpriteStudio で決まります。Ringo では `body` と `apple` が通常パーツで、`head`・耳・手足はメッシュパーツなので、どちらも効きません。
 - そのため **`false` は「拒否された」の意味であり、「見た目が変わらなかった」ではありません。** 戻り値でオーバーライドが見えているかを判定しないでください。
 - 色はオーサリングされた Part Color と同じ 8bit sRGB 空間として解釈され、アルファはランタイム側で
   pre-multiply されます。自前で変換したり、パーツのアルファを掛け込んだりしないでください。

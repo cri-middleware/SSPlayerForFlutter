@@ -4,7 +4,8 @@ The [`ssplayer_flame`](https://github.com/cri-middleware/SSPlayerForFlutter/tree
 package adds `SpriteStudioComponent` — a `PositionComponent` that plays a SpriteStudio animation
 inside a `FlameGame`. It owns an **externally-clocked** `SpriteStudioPlayer` (no `Ticker`): Flame's
 game loop drives time (`update(dt)` → `advance`, `render` → paint). It is a separate package so the
-core never pulls in `flame`, and it re-exports the whole `ssplayer_flutter` API.
+core never pulls in `flame`, and it re-exports the `ssplayer_flutter` API — all but the button widgets
+of `package:ssplayer_flutter/ui.dart`, which a Flame game has no use for.
 
 The [live Flame demo](https://cri-middleware.github.io/SSPlayerForFlutter/demo/flame/) is `examples/flame` built for the web: one
 `SpriteStudioComponent` playing Ringo, tap to play / pause.
@@ -21,20 +22,24 @@ flutter pub add flame ssplayer_flame
 ## Add a component to your game
 
 ```dart
+import 'package:flame/components.dart';
+import 'package:flame/game.dart';
+import 'package:ssplayer_flame/ssplayer_flame.dart';
+
 class RingoGame extends FlameGame {
+  late final SpriteStudioComponent ringo;
+
   @override
   Future<void> onLoad() async {
-    add(
-      SpriteStudioComponent.asset(
-        // Sibling reference textures resolve from the key's own folder
-        // (embedded packs work the same way).
-        'assets/spritestudio/Ringo/Ringo.ssab',
-        animation: 'wait1',
-        position: Vector2(200, 200),
-        anchor: Anchor.center,
-        loopCount: -1,
-      ),
+    ringo = SpriteStudioComponent.asset(
+      // Sibling reference textures resolve from the key's own folder
+      // (embedded packs work the same way).
+      'assets/spritestudio/Ringo/Ringo.ssab',
+      animation: 'wait1',
+      position: Vector2(size.x / 2, size.y), // Ringo's origin is near its lower body
+      loopCount: -1,
     );
+    await add(ringo); // completes once the component has loaded
   }
 }
 ```
@@ -54,7 +59,10 @@ textures; an embedded pack needs none.
 | `speed` | `1.0` | Playback speed multiplier |
 | `subFrame` | `true` | Sub-frame interpolation |
 | `autoStart` | `true` | Play as soon as the resource loads (set `false` to drive it yourself) |
-| `onEvents` / `onAnimationStarted` / `onAnimationFinished` / `onAnimationLooped` | `null` | Forwarded to the player's callbacks (see [Playback & Events](playback.md)) |
+| `onEvents` / `onAnimationStarted` / `onAnimationFinished` / `onAnimationLooped` | `null` | Forwarded to the player's callbacks (see [Playback & Events](playback.md)). The decoded `onUserData` / `onSignal` / `onAudio` are set on `player` — see [Controlling playback](#controlling-playback) |
+
+On `player`, `speed` and `subFrame` are `speedScale` and `subFrameEnabled`, and `autoStart: false`
+leaves the start to `play()`.
 
 `position`, `scale`, `angle`, `anchor` and `priority` work as on any `PositionComponent`. `size` is
 not a scale: it is the box the animation is drawn in. The animation's origin lands on the middle of
@@ -72,9 +80,9 @@ states by the rule the Flutter widgets follow — labels named after the states,
 ```dart
 add(
   SpriteStudioButtonComponent.asset(
-    'assets/ui/start.ssab',
-    hitParts: const ['face'],
-    onReleased: startGame,
+    'assets/ui/start.ssab',     // a button of your own, with labels named after the states
+    hitParts: const ['face'],   // a part of that button
+    onReleased: startGame,      // your handler
     size: Vector2(240, 120),
     position: Vector2(200, 300),
     anchor: Anchor.center,
@@ -106,12 +114,17 @@ repository (`flutter run -t lib/button_check.dart`, set up as in the [example's 
 
 ## Controlling playback
 
-After `onLoad`, reach the whole `SpriteStudioPlayer` — transport, events, part overrides — through
-`component.player`. It is `null` until the load finishes:
+After the load, reach the whole `SpriteStudioPlayer` — transport, events, part overrides — through
+the component's `player`. It is `null` until the load finishes; after `await add(ringo)` it is there,
+unless the load failed:
 
 ```dart
-component.player?..setAnimation('attack')..play();
+ringo.player?..setAnimation('attack1')..play();
+ringo.player?.onUserData = (userData) { /* … */ };
 ```
+
+A component builds a new player each time it is added back to the tree, so set the decoded callbacks
+again then.
 
 The clock is Flame's, so there is no `Ticker` — transport state still lives on the player.
 

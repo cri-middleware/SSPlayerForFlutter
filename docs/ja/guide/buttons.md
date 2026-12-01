@@ -3,19 +3,22 @@
 Flutter のボタンの中にアニメを置き、ボタンの状態（hover・押下・無効・フォーカス）を見せられます。形が四角でないボタンなら、絵の上だけでポインタを受けるようにもできます。ウィジェットは別のライブラリにあるので、アニメを再生するだけのアプリはこのための費用を払いません。
 
 ```dart
+import 'package:flutter/material.dart';
+import 'package:ssplayer_flutter/ssplayer_flutter.dart';
 import 'package:ssplayer_flutter/ui.dart';
 
-final states = WidgetStatesController();
+// State の中で: _player は読み込み済みの SpriteStudioPlayer、_start は自分のハンドラ
+final _states = WidgetStatesController(); // State の dispose() で dispose() する
 
-SpriteStudioHitRegion(              // 任意: `face` パーツの上だけでポインタを受ける
+SpriteStudioHitRegion(              // 任意: Ringo の `apple` パーツの上だけでポインタを受ける
   player: _player,
-  parts: const ['face'],
+  parts: const ['apple'],
   child: InkWell(
-    statesController: states,
+    statesController: _states,
     onTap: _start,
     child: SpriteStudioStateView(
       player: _player,
-      statesController: states,
+      statesController: _states,
       semanticLabel: 'スタート',
     ),
   ),
@@ -38,7 +41,7 @@ SpriteStudioHitRegion(              // 任意: `face` パーツの上だけで�
 
 いくつかが同時に立ったときは、`disabled`・`pressed`・`hover`・`focused` の順で 1 つを見せ、どれも立っていなければ `normal` です。`selected` などほかの `WidgetState` は読みません。切り替えは即時で、新しい区間をその先頭フレームから再生し、再生途中の区間は捨てます。
 
-ラベルを読むのはプレイヤーが選んでいるアニメです。`animationName:` を付けて読み込むか、`animation:` で別のアニメを指定してください。
+ラベルを読むのはプレイヤーが選んでいるアニメです。`animationName:` を付けて読み込むか、`animation:` で別のアニメを指定してください。サンプルデータの Ringo にはラベルが無いので、どの状態でもアニメ全体を再生し、ボタンはずっと同じ見た目になります。下の `clips` で、状態を Ringo にあるアニメに割り当ててください。
 
 ## 既存のアニメを使う
 
@@ -47,14 +50,16 @@ SpriteStudioHitRegion(              // 任意: `face` パーツの上だけで�
 ```dart
 SpriteStudioStateView(
   player: _player,
-  statesController: states,
+  statesController: _states,
   clips: const {
-    SsUiState.normal: SsUiClip(animation: 'idle'),                 // アニメ全体
-    SsUiState.hover: SsUiClip(label: 'over'),                      // そのアニメのラベル
-    SsUiState.pressed: SsUiClip(animation: 'push', label: 'down'), // 別のアニメのラベル
+    SsUiState.normal: SsUiClip(animation: 'wait1'),   // アニメ全体
+    SsUiState.hover: SsUiClip(animation: 'walk'),
+    SsUiState.pressed: SsUiClip(animation: 'attack1'),
   },
 )
 ```
+
+クリップにはラベルも指定できます。選んでいるアニメのラベルなら `SsUiClip(label: 'over')`、別のアニメのラベルなら `SsUiClip(animation: 'push', label: 'down')` です（ラベルは自前のもの）。
 
 clip で指定した区間も、次のラベルの 1 フレーム手前までです。パックに無いアニメやラベルを指定した clip はログに 1 度だけ書かれ、その状態は clip が無いものとして再生されます。
 
@@ -90,12 +95,13 @@ driver.show(SsUiState.normal, reducedMotion: true);
 
 SpriteStudio のエフェクトを出すだけなら、ボタンの絵は SpriteStudio でなくてかまいません。クリックした位置に `SpriteStudioView` を重ね、エフェクトを 1 回再生し、終わったらビューを外します。要るのはプレイヤーとビューだけで、ここまでのウィジェットは使いません。
 
-エフェクト用のプレイヤーは `initState` で読み込みます。パックの読み込みが終わる前の `play()` は例外を投げます。
+エフェクト用のプレイヤーは `initState` で読み込み、読み込みが終わってから再生します。パックの読み込みが終わる前の `play()` は例外を投げます。
 
 ```dart
 final _button = GlobalKey();
 late final _effect = SpriteStudioPlayer(vsync: this); // State に TickerProviderStateMixin を混ぜる
 Offset? _pointerAt, _effectAt;
+bool _effectReady = false;
 
 @override
 void initState() {
@@ -103,7 +109,8 @@ void initState() {
   _effect
     ..loopCount = 1
     ..onAnimationFinished = (() => setState(() => _effectAt = null))
-    ..loadAsset('assets/effects/burst.ssab', animationName: 'burst');
+    ..loadAsset('assets/effects/burst.ssab', animationName: 'burst') // 自前のエフェクト
+        .then((_) => _effectReady = true);
 }
 
 @override
@@ -116,7 +123,7 @@ void _start() {
   // キーで押したときはポインタが無いので、ボタンの中央に出す
   final at = _pointerAt ?? _button.currentContext!.size!.center(Offset.zero);
   _pointerAt = null;
-  if (!MediaQuery.disableAnimationsOf(context)) {
+  if (_effectReady && !MediaQuery.disableAnimationsOf(context)) {
     setState(() => _effectAt = at);
     _effect.play();
   }

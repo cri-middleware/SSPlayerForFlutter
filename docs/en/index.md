@@ -1,6 +1,6 @@
 # 📱 SpriteStudio Player for Flutter
 
-Play **SpriteStudio** animations (`.ssab`) natively in Flutter — rigged by
+Play **SpriteStudio** animations natively in Flutter — rigged by
 an artist in a dedicated editor, drawn through Flutter's own renderer, with no animation code to
 hand-write. Playback runs through `libssruntime` provided by
 [SpriteStudio-SDK](https://github.com/cri-middleware/SpriteStudio-SDK).

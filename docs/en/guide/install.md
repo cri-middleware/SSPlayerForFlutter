@@ -9,9 +9,20 @@ delivered automatically through Dart **native assets** — there is no CocoaPods
 | Item | Details |
 |---|---|
 | Flutter / Dart | **Flutter 3.47+ / Dart 3.13+** (native assets is default-on from 3.38; the flutter_gpu backend sets the 3.47 floor). `ssplayer_flutter`'s `environment:` enforces it, so `flutter pub get` tells you if yours is older |
-| Platforms | macOS · Windows · Linux · iOS · Android; Web is a developer preview |
+| Platforms | [The table below](#supported-platforms) |
 | SpriteStudio | Projects made in SpriteStudio 7.6 or later |
 | Native toolchain | None — the native runtime is downloaded prebuilt by the `ssruntime_dart` build hook |
+
+### Supported platforms
+
+| Platform | CPU |
+|---|---|
+| Android | arm64-v8a / armeabi-v7a / x86_64 |
+| iOS | arm64 (simulator: arm64 / x86_64) |
+| macOS | arm64 / x86_64 |
+| Windows | x64 / ARM64 |
+| Linux | x86_64 / aarch64 |
+| Web | WebAssembly (developer preview) |
 
 ## Add the dependency
 
@@ -42,12 +53,12 @@ What else to add depends on what you use:
 
 ## Verify
 
-Import `ssplayer_flutter` in your app and confirm `flutter pub get`
-resolves and the app builds. The native library is fetched and embedded on the first build; no extra
+Import `ssplayer_flutter` in your app (`import 'package:ssplayer_flutter/ssplayer_flutter.dart';`) and
+confirm `flutter pub get` resolves and the app builds. The native library is fetched and embedded on the first build; no extra
 setup.
 
 ## Next steps
 
-- **No `.ssab` file yet?** → [Preparing Assets (`.sspj` → `.ssab`)](conversion.md) to build
-  one from your SpriteStudio project.
-- **Already have an `.ssab`?** → [Quick Start](quickstart.md) to load and play it in a widget.
+- [Quick Start](quickstart.md) converts your SpriteStudio project (or the Ringo sample) and plays it in a
+  widget. With an `.ssab` already in hand, start at its step 2.
+- Every way to convert is on [Preparing Assets (`.sspj` → `.ssab`)](conversion.md).

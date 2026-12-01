@@ -7,7 +7,7 @@ The class-level API reference is generated from the Dart doc comments by
 ## Generate locally
 
 ```bash
-# in packages/ssplayer_flutter/ (or any package)
+# from a clone of this repository, in packages/ssplayer_flutter/ (or any package)
 dart doc --output build/api
 # output: build/api/index.html
 ```
