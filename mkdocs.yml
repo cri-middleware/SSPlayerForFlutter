@@ -35,7 +35,7 @@ plugins:
         `dart doc` and is not part of this file; pub.dev publishes it for each package.
       sections:
         Using the Player:
-          - index.md: "What the player is, with its key features, the platforms it runs on, how data flows from `.sspj` to the screen, the sample apps, the live Web demos, and related repositories."
+          - index.md: "What the player is, with its key features, the platforms it runs on, the sample apps, the live Web demos, and related repositories."
           - guide/install.md: "Adding the player to an app: the Flutter / Dart and SpriteStudio version floors, supported platforms, `flutter pub add ssplayer_flutter` and `ssconverter_dart`, the extra packages for Flame and live reload, and `loadSsRuntime()` on the web."
           - guide/quickstart.md: "Converting a `.sspj` with `ssconvert` into `assets/spritestudio/`, declaring the folder in `pubspec.yaml`, playing the `.ssab` with `SpriteStudioAnimation.asset` and its main parameters (`animation`, `width` / `height`, `loopCount`, `playing`), and `loadSsRuntime()` on the web."
           - guide/playback.md: "Every `SpriteStudioAnimation` parameter (`transition`, `fit`, `placeholder`, `onLoaded`, `onError`, event callbacks, `children`, `backend` and the rest), owning the player yourself with `SpriteStudioView`, and controlling a `SpriteStudioPlayer`: `play`, `pause`, `stop`, `seek`, `loopCount`, `speedScale`, backward and ping-pong playback, playing a section by frame or label, `flipX` / `flipY` / `offset` / `scale`, switching animations, driving the clock, and the `onUserData`, `onSignal`, `onAudio` and animation-finished events."

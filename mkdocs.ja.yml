@@ -33,7 +33,7 @@ plugins:
         コード中心の Flutter 用プレイヤーです。`SpriteStudioAnimation` ウィジェットが、アプリの実行前に `.sspj` から作った `.ssab` を再生します。クラス単位の API リファレンスは `dart doc` が生成するもので、このファイルには含まれません。pub.dev がパッケージごとに公開しています。
       sections:
         プレイヤーの使い方:
-          - index.md: "このプレイヤーの概要、主な機能、対応プラットフォーム、`.sspj` から画面に表示されるまでのデータの流れ、サンプルアプリ、ブラウザで動くライブデモ、関連リポジトリ。"
+          - index.md: "このプレイヤーの概要、主な機能、対応プラットフォーム、サンプルアプリ、ブラウザで動くライブデモ、関連リポジトリ。"
           - guide/install.md: "アプリへの導入。必要な Flutter / Dart と SpriteStudio のバージョン、対応プラットフォーム、`ssplayer_flutter` と `ssconverter_dart` の追加、Flame とライブリロードに必要な追加パッケージ、Web での `loadSsRuntime()`。"
           - guide/quickstart.md: "`ssconvert` で `.sspj` を `assets/spritestudio/` に変換し、そのフォルダを `pubspec.yaml` に宣言して、`SpriteStudioAnimation.asset` で `.ssab` を再生するまで。主な引数（`animation`・`width` / `height`・`loopCount`・`playing`）と、web での `loadSsRuntime()`。"
           - guide/playback.md: "`SpriteStudioAnimation` のすべての引数（`transition`・`fit`・`placeholder`・`onLoaded`・`onError`・イベントコールバック・`children`・`backend` など）、`SpriteStudioView` でプレイヤーを自分で持つ方法、`SpriteStudioPlayer` の再生制御。`play`・`pause`・`stop`・`seek`、`loopCount`・`speedScale`、逆再生と往復再生、フレームやラベルで区切る部分再生、`flipX`・`flipY`・`offset`・`scale`、アニメの切り替え、クロックの駆動、`onUserData`・`onSignal`・`onAudio` とアニメ終了のイベント。"

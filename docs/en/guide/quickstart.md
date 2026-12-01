@@ -2,6 +2,10 @@
 
 The shortest path from a SpriteStudio project to a playing animation in a widget.
 
+> [!NOTE]
+> SpriteStudio's own terms, such as part, cell map, animation pack and label, are explained in the
+> [glossary](https://cri-middleware.github.io/SpriteStudio-Docs/sdk/glossary/#-authoring---spritestudio-side) of the SpriteStudio Docs portal.
+
 ## 1. Convert the project
 
 Put your SpriteStudio project — the whole folder — under `SpriteStudio_Source/` in your app, and
