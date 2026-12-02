@@ -12,6 +12,8 @@ All notable changes to `ssplayer_flame` are documented here. The format is based
 
 ### Fixed
 - pub.dev lists Android, iOS, Linux, macOS, Web and Windows; it had detected Web alone.
+- The README's example shows Ringo's whole body; `position: size / 2` had put its head above the
+  top edge.
 
 ## [7.0.0-beta.1] - 2026-11-18
 

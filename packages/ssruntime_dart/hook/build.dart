@@ -43,9 +43,12 @@ void main(List<String> args) async {
     if (!input.config.buildCodeAssets) return;
 
     final target = _targetFor(input.config.code);
+    // Only libraries read from outside the hook are dependencies; a file the
+    // hook writes (the download's extraction, the macOS slice) is newer than
+    // the build's start, and declaring it reruns the hook on every build.
     var file = await _resolveLibrary(input, output, target);
     if (input.config.code.targetOS == OS.macOS) {
-      file = await _macOsSlice(input, output, file, target.outName);
+      file = await _macOsSlice(input, file, target.outName);
     }
     output.assets.code.add(
       CodeAsset(
@@ -55,8 +58,6 @@ void main(List<String> args) async {
         file: file,
       ),
     );
-    // Rebuild the code asset when the resolved library changes.
-    output.dependencies.add(file);
   });
 }
 
@@ -200,6 +201,7 @@ Future<Uri> _resolveLibrary(
   // 2) Prebuilt library shipped in the package (source checkout / build-runtime).
   final local = input.packageRoot.resolve(target.rel);
   if (File.fromUri(local).existsSync()) {
+    output.dependencies.add(local);
     return local;
   }
 
@@ -385,12 +387,7 @@ Future<void> _sign(String path) =>
 /// it back as it is gives lipo the same file twice, and it refuses ("same
 /// architectures"). This cuts the build's own slice out of it instead; a file
 /// that already holds that slice alone is used as it is.
-Future<Uri> _macOsSlice(
-  BuildInput input,
-  BuildOutputBuilder output,
-  Uri file,
-  String outName,
-) async {
+Future<Uri> _macOsSlice(BuildInput input, Uri file, String outName) async {
   final arch = switch (input.config.code.targetArchitecture) {
     Architecture.x64 => 'x86_64',
     Architecture.arm64 => 'arm64',
@@ -406,7 +403,6 @@ Future<Uri> _macOsSlice(
       'scripts/build-runtime.sh platform=macos arch=universal.',
     );
   }
-  output.dependencies.add(file);
   final out = File.fromUri(input.outputDirectory.resolve('$arch/$outName'));
   out.parent.createSync(recursive: true);
   await _run('lipo', [file.toFilePath(), '-thin', arch, '-output', out.path]);

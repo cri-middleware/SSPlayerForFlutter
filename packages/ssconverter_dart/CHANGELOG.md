@@ -9,6 +9,11 @@ All notable changes to `ssconverter_dart` are documented here. The format is bas
 ### Added
 - pub.dev shows an example on the Example tab, and links the documentation from the sidebar.
 
+### Fixed
+- On macOS, `dart run ssconverter_dart:ssconvert` no longer prints `File modified during build.
+  Build must be rerun.` on every run: the build hook runs again only when the library it reads
+  changes.
+
 ## [7.0.0-beta.1] - 2026-11-18
 
 ### Added

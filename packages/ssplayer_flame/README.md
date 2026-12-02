@@ -45,8 +45,7 @@ class MyGame extends FlameGame {
     add(SpriteStudioComponent.asset(
       'assets/spritestudio/Ringo/Ringo.ssab',
       animation: 'wait1',
-      position: size / 2,
-      anchor: Anchor.center,         // SpriteStudio origins are centered
+      position: Vector2(size.x / 2, size.y), // Ringo's origin is near its lower body
     ));
 
     // …or from bytes you already have (e.g. downloaded). With no asset key,
