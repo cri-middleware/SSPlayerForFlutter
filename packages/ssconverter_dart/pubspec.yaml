@@ -3,7 +3,7 @@ description: >-
   Converts SpriteStudio projects (.sspj) into .ssab from Dart: a CLI and
   library over the SpriteStudio converter, for desktop hosts (Windows, macOS,
   Linux).
-version: 7.0.0-beta.1
+version: 7.0.0-beta.2
 repository: https://github.com/cri-middleware/SSPlayerForFlutter
 documentation: https://cri-middleware.github.io/SSPlayerForFlutter/guide/conversion/
 topics:

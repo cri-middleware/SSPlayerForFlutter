@@ -3,7 +3,7 @@ description: >-
   dart:ffi bindings to the SpriteStudio runtime (libssruntime): loads .ssab
   and emits per-frame draw data. The renderer-agnostic core under
   ssplayer_flutter.
-version: 7.0.0-beta.1
+version: 7.0.0-beta.2
 repository: https://github.com/cri-middleware/SSPlayerForFlutter
 documentation: https://cri-middleware.github.io/SSPlayerForFlutter/
 topics:

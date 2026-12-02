@@ -2,7 +2,7 @@ name: ssgen_dart
 description: >-
   Reconverts only the SpriteStudio projects in a folder that changed, over
   ssconverter_dart: the library behind live reload. Desktop hosts, pure Dart.
-version: 7.0.0-beta.1
+version: 7.0.0-beta.2
 repository: https://github.com/cri-middleware/SSPlayerForFlutter
 documentation: https://cri-middleware.github.io/SSPlayerForFlutter/guide/live-reload/
 topics:
@@ -19,7 +19,7 @@ environment:
   sdk: ">=3.10.0 <4.0.0"
 
 dependencies:
-  ssconverter_dart: ^7.0.0-beta.1
+  ssconverter_dart: ^7.0.0-beta.2
   yaml: ^3.1.4
 
 dev_dependencies:

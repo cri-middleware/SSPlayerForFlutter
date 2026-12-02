@@ -6,6 +6,8 @@ All notable changes to `ssplayer_flutter` are documented here. The format is bas
 
 ## [Unreleased]
 
+## [7.0.0-beta.2] - 2026-12-02
+
 ### Added
 - pub.dev shows an example on the Example tab, and links the documentation from the sidebar.
 - The README opens with a link to the live Web demo.
@@ -44,4 +46,5 @@ All notable changes to `ssplayer_flutter` are documented here. The format is bas
   section a button's `WidgetStatesController` calls for, from labels named after the states, and holds
   still under reduced motion; `SpriteStudioHitRegion` lets the button take pointers on named parts only.
 
+[7.0.0-beta.2]: https://github.com/cri-middleware/SSPlayerForFlutter/releases/tag/ssplayer_flutter-v7.0.0-beta.2
 [7.0.0-beta.1]: https://github.com/cri-middleware/SSPlayerForFlutter/releases/tag/ssplayer_flutter-v7.0.0-beta.1

@@ -6,6 +6,8 @@ All notable changes to `ssruntime_dart` are documented here. The format is based
 
 ## [Unreleased]
 
+## [7.0.0-beta.2] - 2026-12-02
+
 ### Added
 - pub.dev shows an example on the Example tab, and links the documentation from the sidebar.
 - Doc comments for every member of `SsRuntime` and for the `framedata` and `effect_draw_plan`
@@ -26,4 +28,5 @@ All notable changes to `ssruntime_dart` are documented here. The format is based
 - **Native delivery via Dart native assets**: the runtime is bundled automatically, with no
   CocoaPods and no vendored framework.
 
+[7.0.0-beta.2]: https://github.com/cri-middleware/SSPlayerForFlutter/releases/tag/ssruntime_dart-v7.0.0-beta.2
 [7.0.0-beta.1]: https://github.com/cri-middleware/SSPlayerForFlutter/releases/tag/ssruntime_dart-v7.0.0-beta.1

@@ -3,7 +3,7 @@ description: >-
   Plays SpriteStudio animations as a Flame component. SpriteStudio is a 2D
   animation tool: an artist adds bones, mesh deformation and effects to their
   own illustrations.
-version: 7.0.0-beta.1
+version: 7.0.0-beta.2
 repository: https://github.com/cri-middleware/SSPlayerForFlutter
 documentation: https://cri-middleware.github.io/SSPlayerForFlutter/guide/flame/
 topics:
@@ -33,7 +33,7 @@ dependencies:
   flutter:
     sdk: flutter
   flame: ^1.38.2
-  ssplayer_flutter: ^7.0.0-beta.1
+  ssplayer_flutter: ^7.0.0-beta.2
 
 dev_dependencies:
   flutter_test:

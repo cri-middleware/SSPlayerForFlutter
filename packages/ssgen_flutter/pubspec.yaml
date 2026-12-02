@@ -3,7 +3,7 @@ description: >-
   Live reload for SpriteStudio Player for Flutter: sswatch reconverts the
   projects you save in SpriteStudio and pushes them into the running app. A
   dev dependency.
-version: 7.0.0-beta.1
+version: 7.0.0-beta.2
 repository: https://github.com/cri-middleware/SSPlayerForFlutter
 documentation: https://cri-middleware.github.io/SSPlayerForFlutter/guide/live-reload/
 topics:
@@ -23,8 +23,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  ssplayer_flutter: ^7.0.0-beta.1
-  ssgen_dart: ^7.0.0-beta.1
+  ssplayer_flutter: ^7.0.0-beta.2
+  ssgen_dart: ^7.0.0-beta.2
   watcher: ^1.2.1
   vm_service: ^15.4.0
 

@@ -6,6 +6,8 @@ All notable changes to `ssgen_dart` are documented here. The format is based on
 
 ## [Unreleased]
 
+## [7.0.0-beta.2] - 2026-12-02
+
 ### Added
 - pub.dev shows an example on the Example tab, and links the documentation from the sidebar.
 
@@ -15,4 +17,5 @@ All notable changes to `ssgen_dart` are documented here. The format is based on
 - **First release.** Host-side reconvert orchestration (`SsProjectSync`): scan a SpriteStudio
   source tree, reconvert what went stale (by mtime), and report what changed.
 
+[7.0.0-beta.2]: https://github.com/cri-middleware/SSPlayerForFlutter/releases/tag/ssgen_dart-v7.0.0-beta.2
 [7.0.0-beta.1]: https://github.com/cri-middleware/SSPlayerForFlutter/releases/tag/ssgen_dart-v7.0.0-beta.1

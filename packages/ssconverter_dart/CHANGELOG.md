@@ -6,6 +6,8 @@ All notable changes to `ssconverter_dart` are documented here. The format is bas
 
 ## [Unreleased]
 
+## [7.0.0-beta.2] - 2026-12-02
+
 ### Added
 - pub.dev shows an example on the Example tab, and links the documentation from the sidebar.
 
@@ -21,4 +23,5 @@ All notable changes to `ssconverter_dart` are documented here. The format is bas
   and the `SsConverter` library, which turn `.sspj` / `.ssae` projects into the `.ssab` pack the
   player loads. Desktop only.
 
+[7.0.0-beta.2]: https://github.com/cri-middleware/SSPlayerForFlutter/releases/tag/ssconverter_dart-v7.0.0-beta.2
 [7.0.0-beta.1]: https://github.com/cri-middleware/SSPlayerForFlutter/releases/tag/ssconverter_dart-v7.0.0-beta.1
