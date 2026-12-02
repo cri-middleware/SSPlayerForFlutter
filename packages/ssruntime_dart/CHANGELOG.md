@@ -11,6 +11,10 @@ All notable changes to `ssruntime_dart` are documented here. The format is based
 - Doc comments for every member of `SsRuntime` and for the `framedata` and `effect_draw_plan`
   libraries.
 
+### Fixed
+- On macOS, the build hook runs again only when the library it reads changes; it had rerun on every
+  build.
+
 ## [7.0.0-beta.1] - 2026-11-18
 
 ### Added
