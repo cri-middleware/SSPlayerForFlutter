@@ -8,7 +8,6 @@
 //     assets:
 //       - assets/spritestudio/Ringo/
 
-import 'package:flame/components.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ssplayer_flame/ssplayer_flame.dart';
@@ -27,8 +26,8 @@ class RingoGame extends FlameGame {
       SpriteStudioComponent.asset(
         'assets/spritestudio/Ringo/Ringo.ssab',
         animation: 'wait1',
-        position: size / 2,
-        anchor: Anchor.center,
+        // Ringo's origin is near its lower body.
+        position: Vector2(size.x / 2, size.y),
       ),
     );
   }
