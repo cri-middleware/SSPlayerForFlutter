@@ -10,7 +10,7 @@ topics:
   - spritestudio
   - animation
   - widget
-  - game-development
+  - ui
   - graphics
 
 # Declared because pub.dev cannot detect them: flutter_gpu imports
