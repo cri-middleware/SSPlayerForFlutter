@@ -12,6 +12,12 @@ topics:
   - widget
   - ui
   - graphics
+screenshots:
+  - description: >-
+      The SpriteStudio sample Ringo as Flutter widgets: crossfading between
+      animations as bones deform its meshes, beside nine instances of it in one
+      animation.
+    path: screenshots/playback.webp
 
 # Declared because pub.dev cannot detect them: flutter_gpu imports
 # dart:nativewrappers, which pana's Flutter-native rules do not list, so the
