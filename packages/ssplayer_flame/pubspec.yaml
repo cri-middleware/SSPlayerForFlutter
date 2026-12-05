@@ -12,6 +12,11 @@ topics:
   - animation
   - game-development
   - game
+screenshots:
+  - description: >-
+      A SpriteStudio sample character played as a Flame component, with
+      bone-driven meshes, masks, additive blending and particle effects.
+    path: screenshots/playback.webp
 
 # Declared for the same reason as in ssplayer_flutter's pubspec.yaml.
 platforms:
