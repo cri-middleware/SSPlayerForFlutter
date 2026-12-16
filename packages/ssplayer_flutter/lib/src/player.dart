@@ -766,15 +766,15 @@ class SpriteStudioPlayer extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Pauses playback in place — every track and every fade. An independent
-  /// instance or effect part carries on, on its own clock. The Brain's `pause` is
-  /// one-way and idempotent, and ignores a request made while nothing is playing,
-  /// so no gate is needed.
+  /// Pauses playback in place — every track, every fade, and every instance and
+  /// effect part, the independent ones included. The Brain's `pause` is one-way
+  /// and idempotent, and ignores a request made while nothing is playing, so no
+  /// gate is needed.
   void pause() {
     final internal = _internal;
     if (internal == null) return;
     internal.pause();
-    if ((_ticker?.isActive ?? false) && !internal.playsOnItsOwn) _ticker!.stop();
+    _stopTicker(internal);
     notifyListeners();
   }
 
@@ -821,9 +821,18 @@ class SpriteStudioPlayer extends ChangeNotifier {
   /// stopped on. [play] is what returns to the head; [frameNo] seeks anywhere
   /// else.
   void stop() {
-    _requireInternal().stop();
-    if (_ticker?.isActive ?? false) _ticker!.stop();
+    final internal = _requireInternal();
+    internal.stop();
+    _stopTicker(internal);
     notifyListeners();
+  }
+
+  /// Stops the [Ticker] for a [pause] or a [stop]. A [play], a track call or an
+  /// override made since the last tick was counting on the one this takes away,
+  /// so it gets its single tick instead.
+  void _stopTicker(SpriteStudioInternalPlayer internal) {
+    if (_ticker?.isActive ?? false) _ticker!.stop();
+    if (internal.isFrameInvalidated || internal.isPoseDue) _tickOnceIfStopped();
   }
 
   void _startTicker() {
@@ -1514,6 +1523,20 @@ class SpriteStudioPlayer extends ChangeNotifier {
     // never drive a null or already-disposed internal even if a stray frame
     // slips through (it would throw "used after dispose").
     if (internal == null || internal.isDisposed || _disposed) return;
+
+    // Held before the first tick of a [play]: the pose still has to be built,
+    // but an update would also report the start frame's events. With a [Ticker]
+    // and nothing else changed, this is the only call until playback resumes, so
+    // they wait for that. A host clock that keeps calling gets them on its next
+    // call while paused, and a pending override or track call needs the update
+    // and gets them with it.
+    if (internal.isPoseDue &&
+        !internal.isFrameInvalidated &&
+        (!internal.isPlaying || internal.isPausing)) {
+      internal.pose();
+      notifyListeners();
+      return;
+    }
 
     // Stopped, or finished with nothing else on the clock: an update would
     // move nothing, and a host clock (Flame) calls this every frame regardless.

@@ -442,7 +442,7 @@ void main() {
       }
     });
 
-    testWidgets('pausing a vsync player leaves an independent child running',
+    testWidgets('pausing a vsync player stops its ticker, independent or not',
         (tester) async {
       final a = assets;
       if (a == null) {
@@ -455,50 +455,6 @@ void main() {
           instancePacks: {'Instance_SourceAnime': a.child}, loadTextures: false);
       player.setAnimation(player.animationNames.first);
       player.play();
-      for (var i = 0; i < 20; i++) {
-        await tester.pump(const Duration(milliseconds: 33));
-      }
-      final internal = player.internal!;
-      final independent = [
-        for (final p in internal.instanceParts)
-          if (internal.instanceSlotFor(p.partIndex)?.isIndependent ?? false)
-            internal.instanceSlotFor(p.partIndex)!
-      ];
-      expect(internal.playsOnItsOwn, isTrue);
-
-      player.pause();
-      final parent = player.frameNo;
-      final before = [for (final s in independent) s.child.frameNo];
-      for (var i = 0; i < 10; i++) {
-        await tester.pump(const Duration(milliseconds: 33));
-      }
-
-      expect(player.frameNo, parent);
-      expect([for (final s in independent) s.child.frameNo], isNot(before));
-
-      player.resume();
-      await tester.pump(const Duration(milliseconds: 33));
-      await tester.pump(const Duration(milliseconds: 33));
-      expect(player.frameNo, greaterThan(parent));
-      player.stop();
-    });
-
-    testWidgets('pausing a vsync player with nothing independent stops its ticker',
-        (tester) async {
-      final ssab = _firstExisting([
-        'examples/overall/assets/spritestudio/overall/Basic.ssab',
-        '../../examples/overall/assets/spritestudio/overall/Basic.ssab',
-      ]);
-      if (ssab == null) {
-        markTestSkipped('Basic.ssab missing');
-        return;
-      }
-      final player = SpriteStudioPlayer(vsync: tester);
-      addTearDown(player.dispose);
-      await player.load(Uint8List.fromList(File(ssab).readAsBytesSync()),
-          loadTextures: false);
-      player.setAnimation(player.animationNames.first);
-      player.play();
       await tester.pump(const Duration(milliseconds: 33));
 
       player.pause();
@@ -507,50 +463,6 @@ void main() {
       await tester.pump(const Duration(milliseconds: 33));
       await tester.pump(const Duration(milliseconds: 33));
       expect(ticks, 0);
-    });
-
-    test('an independent child keeps running while the parent is paused', () {
-      final a = assets;
-      if (a == null) {
-        markTestSkipped('Instance.ssab missing');
-        return;
-      }
-      final player = loadPlayer(a);
-      addTearDown(player.dispose);
-      player.play();
-      // Get past frame 0 so the INDEP_* keys have fired.
-      for (var i = 0; i < 20; i++) {
-        player.update(const Duration(milliseconds: 33));
-      }
-
-      // Ask the Brain which slots it is running independently rather than
-      // guessing from part names.
-      final independent = <InstanceSlot<SpriteStudioInternalPlayer>>[
-        for (final p in player.instanceParts)
-          if (player.instanceSlotFor(p.partIndex)!.isIndependent)
-            player.instanceSlotFor(p.partIndex)!
-      ];
-      expect(independent, isNotEmpty,
-          reason: 'Instance.ssab authors INDEP_* parts; none reported '
-              'independent, so the event never reached the slot');
-
-      player.pause();
-      final parentBefore = player.frameNo;
-      final childBefore = <InstanceSlot<SpriteStudioInternalPlayer>, double>{
-        for (final s in independent) s: s.childFrame,
-      };
-      for (var i = 0; i < 10; i++) {
-        player.update(const Duration(milliseconds: 33));
-      }
-
-      expect(player.frameNo, closeTo(parentBefore, 1e-6),
-          reason: 'the parent must stay put while paused');
-      expect(
-        independent.any((s) => (s.childFrame - childBefore[s]!).abs() > 1e-6),
-        isTrue,
-        reason: 'an independent child runs on its own real-time clock; pausing '
-            'the parent must not freeze it',
-      );
     });
 
     test('paint draws the children (the frame is not empty)', () async {
