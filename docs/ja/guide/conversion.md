@@ -81,7 +81,7 @@ graph LR
 | [**ライブリロード**](#ライブリロード) | アプリの実行中に、同じ `SpriteStudio_Source/` から保存のたびに再変換 | `flutter pub add --dev ssgen_flutter`（[ライブリロード](live-reload.md)） |
 | [**ssconverter-web**](#ssconverter-webブラウザ) | ブラウザで単発、インストール不要 | [ブラウザで開く](https://cri-middleware.github.io/SSPlayerForWeb/ssconverter/) |
 | [**SSConverter GUI**](#ssconverter-guiデスクトップ-gui) | デスクトップ GUI（macOS・Windows）—— ドラッグ&ドロップ・バッチ・embedded 切替 | [バイナリをダウンロード](https://github.com/cri-middleware/SSConverterGUI/releases) |
-| [**ssconverter-cli**](#ssconverter-clisdk) | Dart 以外のパイプライン | [SDK Releases](https://github.com/cri-middleware/SpriteStudio-SDK/releases) |
+| [**ssconverter-cli**](#ssconverter-clisdk) | Dart 以外のパイプライン | [CLI の README の表からダウンロード](https://github.com/cri-middleware/SpriteStudio-SDK/blob/HEAD/cli/README.ja.md#ビルド済みバイナリ推奨) |
 
 ## ssconvert（Dart）
 
@@ -116,7 +116,7 @@ macOS と Windows 向けのシンプルなデスクトップ GUI です（Linux 
 
 SpriteStudio-SDK が配布するスタンドアロンのネイティブ CLI（同じ `libssconverter`）。Dart 以外のパイプラインに向きます。
 
-[**SpriteStudio-SDK の Release**](https://github.com/cri-middleware/SpriteStudio-SDK/releases) の **Assets** から、`ssconverter-cli-macos.zip`・`ssconverter-cli-windows.zip`（ARM64 は `ssconverter-cli-windows-arm64.zip`）・`ssconverter-cli-linux.zip`（ARM64 は `ssconverter-cli-linux-aarch64.zip`）のいずれかをダウンロードして展開します。以下のコマンドをそのまま使うには、中の `ssconverter-cli` を `PATH` に置きます。
+[**CLI の README の表**](https://github.com/cri-middleware/SpriteStudio-SDK/blob/HEAD/cli/README.ja.md#ビルド済みバイナリ推奨)から、お使いのプラットフォームの zip をダウンロードして展開します。以下のコマンドをそのまま使うには、中の `ssconverter-cli` を `PATH` に置きます。
 
 ```bash
 ssconverter-cli project.sspj -o ./assets      # 出力ディレクトリ指定で変換

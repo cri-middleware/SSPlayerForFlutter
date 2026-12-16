@@ -98,7 +98,7 @@ Every route below runs the same open-source converter and produces the same `.ss
 | [**Live Reload**](#live-reload) | Reconverting on save while the app runs, from the same `SpriteStudio_Source/` | `flutter pub add --dev ssgen_flutter` ([Live Reload](live-reload.md)) |
 | [**ssconverter-web**](#ssconverter-web-browser) | A quick one-off in the browser, no install | [Open in the browser](https://cri-middleware.github.io/SSPlayerForWeb/ssconverter/) |
 | [**SSConverter GUI**](#ssconverter-gui-desktop-gui) | A desktop GUI (macOS, Windows) — drag & drop, batch, embedded toggle | [Download a binary](https://github.com/cri-middleware/SSConverterGUI/releases) |
-| [**ssconverter-cli**](#ssconverter-cli-sdk) | Non-Dart pipelines | [SDK Releases](https://github.com/cri-middleware/SpriteStudio-SDK/releases) |
+| [**ssconverter-cli**](#ssconverter-cli-sdk) | Non-Dart pipelines | [Download from the table in its README](https://github.com/cri-middleware/SpriteStudio-SDK/blob/HEAD/cli/README.md#prebuilt-binaries-recommended) |
 
 ## ssconvert (Dart)
 
@@ -151,11 +151,9 @@ Then [deploy](#deploy-the-ssab-other-routes) the converted `.ssab`.
 The SpriteStudio-SDK distributes a standalone native CLI (the same `libssconverter`) for non-Dart
 pipelines.
 
-From the **Assets** of a
-[**SpriteStudio-SDK Release**](https://github.com/cri-middleware/SpriteStudio-SDK/releases) download
-`ssconverter-cli-macos.zip`, `ssconverter-cli-windows.zip` (`ssconverter-cli-windows-arm64.zip` on
-ARM64) or `ssconverter-cli-linux.zip` (`ssconverter-cli-linux-aarch64.zip` on ARM64), unzip it, and
-put the `ssconverter-cli` inside on your `PATH` to use the commands below as written.
+Download the zip for your platform from the
+[**table in its README**](https://github.com/cri-middleware/SpriteStudio-SDK/blob/HEAD/cli/README.md#prebuilt-binaries-recommended),
+unzip it, and put the `ssconverter-cli` inside on your `PATH` to use the commands below as written.
 
 ```bash
 ssconverter-cli project.sspj -o ./assets      # convert with an output directory
