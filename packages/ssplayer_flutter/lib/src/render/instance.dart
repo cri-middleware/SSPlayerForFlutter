@@ -169,9 +169,8 @@ class InstanceSlot<T extends InstanceChild> {
   ///
   /// Only meaningful once the slot has seen its `EventInstance` (i.e. after the
   /// first [InstanceSlots.step] that reaches the key). The Body does not need
-  /// this to *drive* the slot — we hand every slot a delta every tick regardless
-  /// — it is a query, and it is how ForGodot decides whether it may skip
-  /// ticks at all.
+  /// this to *drive* the slot — every slot is handed the same delta, zero while
+  /// the top-level player does not play — it is a query.
   ///
   /// Known SDK limitation: independent playback is undefined under reverse
   /// playback and seek (a monotonic real-time clock cannot rewind).

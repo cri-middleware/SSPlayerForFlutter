@@ -380,6 +380,11 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
     // An explicit head-out: without this the slot debounces the first key as
     // "the one I already started" and a replayed animation never re-fires.
     _resetSlots();
+    // The slots draw nothing until they are stepped again, and a [pause] or
+    // [stop] may come before any tick has. Asked for rather than built here: a
+    // frame built now would use up an `overwriteOnNextKeyframe` override set
+    // right after this call.
+    _poseDue = true;
   }
 
   /// Re-arms every slot-based kind on an explicit head-out (`play` / a new
@@ -538,23 +543,29 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
     // moved the pose getting there, and its last frame has to be built.
     final stackMoves =
         isStackInMotion && isClockPlaying && !isClockPausing;
+    // Independent effects and instances advance only while this player plays: a
+    // slot moves by whatever time it is handed and never looks at the transport.
+    // Read before the update too, so the tick playback ends on still reaches
+    // them. [isPlaying] is track 0's, so they hold once it finishes, whatever
+    // the other tracks go on doing.
+    final playing = isPlaying && !isPausing;
     final frame = ssRuntime.update(_context, deltaMs);
     final rebuild = _rebuildPending;
     _rebuildPending = false;
     // The same frame of the same pose evaluates to the same FrameData, so a
     // tick that moved nothing — paused, or between two frames with sub-frame
-    // off — keeps the one it has. Effects and instances simulate on their own
-    // and are stepped every tick regardless.
+    // off — keeps the one it has. While this player plays, effects and
+    // instances move between its frames too, and are stepped every tick.
     _keptFrame = !rebuild &&
+        !_poseDue &&
         !stackMoves &&
         _frameData != null &&
         (subFrameEnabled ? frame : frame.floorToDouble()) == _frameDataNo &&
-        _effects.isEmpty &&
-        _instances.isEmpty;
+        (!playing || (_effects.isEmpty && _instances.isEmpty));
     if (_keptFrame) return frame;
     // `just_looped` is per-update (cleared at the top of each update), so it is
     // the loop *edge* the slots want, not "looping is enabled".
-    _stepSlots(frame, deltaMs, justLooped);
+    _stepSlots(frame, playing ? deltaMs : 0.0, justLooped);
     _buildFrame();
     return frame;
   }
@@ -569,6 +580,19 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
 
   bool _rebuildPending = false;
 
+  /// Whether a [play] rewound the slots and nothing has stepped them since, so
+  /// instances and effects are missing from the pose.
+  bool get isPoseDue => _poseDue;
+  bool _poseDue = false;
+
+  /// Builds the pose at the playhead as [seek] does, without an update: the
+  /// keys of that frame stay for the first update after a [resume] to report.
+  void pose() {
+    _ensureAlive();
+    _stepSlots(frameNo, 0.0, false);
+    _buildFrame();
+  }
+
   /// Whether the last [updateMs] kept the frame it already had, so the pose it
   /// leaves is the one already drawn.
   bool get keptFrame => _keptFrame;
@@ -580,18 +604,17 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
   /// and [instanceStepSlots] (an instance child, whose clock the parent's slot
   /// advanced instead) — both need their effects and nested instances ticked,
   /// and neither should duplicate the rules for doing it.
+  ///
+  /// [deltaMs] is zero while the top-level player does not play. A child passes
+  /// on what it was handed and never consults its own transport: a synced child
+  /// has none, and a finished one's own children play on while the top does.
   void _stepSlots(double frame, double deltaMs, bool looped) {
     // Every caller has just moved the clock, or the frame `paint` samples.
     _frameData = null;
+    _poseDue = false;
     if (!_effects.isEmpty) {
       // Effects simulate themselves rather than riding the SoA, so they are
       // stepped here, where the delta is known; `paint` then draws the plans.
-      //
-      // Note this diverges from ForGodot, which steps effects inside its
-      // draw pass and therefore needs an `is_independent` probe to stop its
-      // redraw dedup from also skipping simulation ticks. Flutter's Ticker
-      // drives update→paint 1:1, so stepping here keeps the clock honest with
-      // no such workaround.
       //
       // Sample the same frame `paint` will draw, or the effect and the rest
       // of the animation disagree by up to a frame with sub-frame off.
@@ -612,9 +635,7 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
     }
     if (!_instances.isEmpty) {
       // Instances are stepped here for the same reason as effects — the delta
-      // only exists on this side of the frame. An independent child keeps
-      // running even while this player is paused, because `ss_runtime_update`
-      // not advancing our frame does not stop us handing the slot a delta.
+      // only exists on this side of the frame.
       _instances.step(
         _context,
         // NOT rounded: the Brain diffs this against the slot's own notion of the
@@ -760,12 +781,6 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
   /// The child is owned by this player and dies with it; do not dispose it.
   InstanceSlot<SpriteStudioInternalPlayer>? instanceSlotFor(int partIndex) =>
       _instances.slotFor(partIndex);
-
-  /// Whether an effect or instance part in this tree runs on its own clock, and
-  /// so has to keep getting ticks through a [pause].
-  bool get playsOnItsOwn =>
-      _effects.anyIndependent ||
-      _instances.slots.any((s) => s.isIndependent || s.child.playsOnItsOwn);
 
   // --- Events (polling) ----------------------------------------------------
 

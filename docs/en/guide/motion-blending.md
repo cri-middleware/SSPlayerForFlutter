@@ -276,7 +276,8 @@ Read the stack back with `trackCount`, `trackAlpha`, `trackBlend`, `trackSync`, 
 * **Instance children are not layered.** A part that plays another animation runs its own playback,
   driven by its slot from the character's frame; tracks apply to the character whose player you hold.
   The same goes for effect parts. Across a crossfade on track 0 they keep running, and take the incoming
-  animation's keys as the [note above](#crossfade) says.
+  animation's keys as the [note above](#crossfade) says. They hold once track 0 finishes, the
+  independent ones included, even while another track plays on.
 * A track's **alpha** is its strength. Where several animations share one track, a source's weight only
   sets proportions among them — it is not a second volume control.
 * `reload` rebuilds the player on the new bytes and keeps the transport, not the stack: lay the tracks

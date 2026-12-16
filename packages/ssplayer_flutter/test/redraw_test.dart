@@ -8,7 +8,8 @@
 // overlay, a source beside track 0's main one, a fade — keeps building.
 //
 // Ringo is the pack: `attack1` is short (20 frames at 60 fps), `wait1` and
-// `walk` are 80. It has no effect or instance parts, which build every tick.
+// `walk` are 80. It has no effect or instance parts, which build every tick
+// while the player plays.
 //
 // Requires scripts/build-runtime.sh and scripts/deploy-examples.sh.
 import 'dart:io';
