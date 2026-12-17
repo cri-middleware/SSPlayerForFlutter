@@ -626,6 +626,8 @@ class SpriteStudioPlayer extends ChangeNotifier {
   /// If the previously-selected animation is gone from the new bytes it falls
   /// back to the first one; an out-of-range playhead is left to the Brain to
   /// clamp. Like [load], it gives way to a later load.
+  ///
+  /// A [play] still waiting to fire its start frame's events goes on waiting.
   Future<void> reload(
     Uint8List ssab, {
     TextureRegistry? textures,
@@ -638,6 +640,7 @@ class SpriteStudioPlayer extends ChangeNotifier {
     // [isPlaying] is "active", which stays true across a pause — a paused
     // preview must come back paused, not force-resumed.
     final wasPaused = isPausing;
+    final startUnreported = _internal?.isStartUnreported ?? false;
     final frame = frameNo;
     final anim = _currentAnimation;
     final boxAnimation = _canvasAnimation;
@@ -676,8 +679,16 @@ class SpriteStudioPlayer extends ChangeNotifier {
     // of [reload] is that the playhead survives. The head-out itself is right
     // here: every slot belongs to the freshly loaded resource and has no prior
     // state to preserve, so it is [play] (not [resume]) that re-arms them.
-    if (wasPlaying) play();
+    if (wasPlaying && !startUnreported) play();
     seek(frame);
+    if (wasPlaying && startUnreported) {
+      // It has not got going yet. A seek reports where it lands even while
+      // paused, so this ends on a start, which waits for the clock as the one it
+      // stands in for did. From [frameNo]: the seek confined the frame to the
+      // animation, and [play] does not.
+      play(frameNo);
+      _internal?.pose();
+    }
     if (wasPaused) pause();
   }
 
@@ -757,6 +768,10 @@ class SpriteStudioPlayer extends ChangeNotifier {
   ///
   /// Only track 0 heads out; the other tracks keep their places. The clock it
   /// starts is the whole character's, so they move with it.
+  ///
+  /// The start frame's events fire once playback moves. A [pause] right after
+  /// this shows the frame and waits on it without them, and the first tick after
+  /// [resume] brings them, once. After a [stop] they do not come.
   void play([double? startFrame]) {
     final internal = _requireInternal();
     internal.play(startFrame);
@@ -1524,27 +1539,16 @@ class SpriteStudioPlayer extends ChangeNotifier {
     // slips through (it would throw "used after dispose").
     if (internal == null || internal.isDisposed || _disposed) return;
 
-    // Held before the first tick of a [play]: the pose still has to be built,
-    // but an update would also report the start frame's events. With a [Ticker]
-    // and nothing else changed, this is the only call until playback resumes, so
-    // they wait for that. A host clock that keeps calling gets them on its next
-    // call while paused, and a pending override or track call needs the update
-    // and gets them with it.
-    if (internal.isPoseDue &&
-        !internal.isFrameInvalidated &&
-        (!internal.isPlaying || internal.isPausing)) {
-      internal.pose();
-      notifyListeners();
-      return;
-    }
-
     // Stopped, or finished with nothing else on the clock: an update would
     // move nothing, and a host clock (Flame) calls this every frame regardless.
-    // A track call or an override made meanwhile still gets its one update.
+    // A track call or an override made meanwhile still gets its one update, and
+    // so does a [play] stopped before its first tick, whose pose is not built yet.
+    // The Brain keeps that start's events to itself while the clock is stopped.
     // Paused is not here: [isPlaying] holds through a pause.
     if (!internal.isPlaying &&
         !(internal.isClockPlaying && internal.isStackInMotion) &&
-        !internal.isFrameInvalidated) {
+        !internal.isFrameInvalidated &&
+        !internal.isPoseDue) {
       return;
     }
 

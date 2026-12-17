@@ -355,6 +355,7 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
       // A different animation has different effect/instance keys — drop each
       // slot's "last started key" memory so the new animation fires its own.
       _resetSlots();
+      _startUnreported = false;
       // Then resolve them *at* the frame we just rewound to. `setupAnimation`
       // poses the first frame without playing,
       // and without this the instance children are
@@ -377,13 +378,13 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
     } else {
       ssRuntime.playWithStartFrame(_context, startFrame);
     }
+    _startUnreported = true;
     // An explicit head-out: without this the slot debounces the first key as
     // "the one I already started" and a replayed animation never re-fires.
     _resetSlots();
     // The slots draw nothing until they are stepped again, and a [pause] or
-    // [stop] may come before any tick has. Asked for rather than built here: a
-    // frame built now would use up an `overwriteOnNextKeyframe` override set
-    // right after this call.
+    // [stop] may come before any tick has. Asked for rather than built here: the
+    // next tick builds this frame anyway, held or not.
     _poseDue = true;
   }
 
@@ -483,6 +484,7 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
   void seek(double frame) {
     _ensureAlive();
     ssRuntime.seek(_context, frame);
+    _startUnreported = false;
     // Read the frame back rather than reusing the argument: the Brain confines a
     // seek to the animation section, and the slots must see where it landed.
     _stepSlots(frameNo, 0.0, false);
@@ -505,6 +507,7 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
     if (!ssRuntime.setAnimationSection(_context, startFrame, endFrame)) {
       return false;
     }
+    _startUnreported = false;
     _stepSlots(frameNo, 0.0, false);
     _buildFrame();
     return true;
@@ -541,8 +544,8 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
     _ensureAlive();
     // Read before the update: a fade or an overlay that ends on this one still
     // moved the pose getting there, and its last frame has to be built.
-    final stackMoves =
-        isStackInMotion && isClockPlaying && !isClockPausing;
+    final clockRuns = isClockPlaying && !isClockPausing;
+    final stackMoves = clockRuns && isStackInMotion;
     // Independent effects and instances advance only while this player plays: a
     // slot moves by whatever time it is handed and never looks at the transport.
     // Read before the update too, so the tick playback ends on still reaches
@@ -550,6 +553,7 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
     // the other tracks go on doing.
     final playing = isPlaying && !isPausing;
     final frame = ssRuntime.update(_context, deltaMs);
+    if (clockRuns) _startUnreported = false;
     final rebuild = _rebuildPending;
     _rebuildPending = false;
     // The same frame of the same pose evaluates to the same FrameData, so a
@@ -585,8 +589,18 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
   bool get isPoseDue => _poseDue;
   bool _poseDue = false;
 
-  /// Builds the pose at the playhead as [seek] does, without an update: the
-  /// keys of that frame stay for the first update after a [resume] to report.
+  /// Whether track 0 has started and no update has reported its start frame yet,
+  /// which a [pause] puts off until [resume]. A seek or a section drops it, as
+  /// it does in the Brain.
+  ///
+  /// Tracked here because the Brain does not say, and
+  /// [SpriteStudioPlayer.reload], which starts the animation again, has to know
+  /// whether those events are still to come.
+  bool get isStartUnreported => _startUnreported;
+  bool _startUnreported = false;
+
+  /// Builds the pose at the playhead without an update, for a [play] whose
+  /// picture must not wait for a tick: a host clock may not run one while paused.
   void pose() {
     _ensureAlive();
     _stepSlots(frameNo, 0.0, false);
@@ -675,8 +689,8 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
   /// of their own. An override therefore shows from the next of them, as in
   /// every sibling. A read
   /// that built a frame would also change what the next update builds: an
-  /// `overwriteOnNextKeyframe` override set right after [play] or [seek] goes
-  /// back to the animation if any frame is built before that update.
+  /// `overwriteOnNextKeyframe` override set right after a [seek] goes back to
+  /// the animation if any frame is built before that update.
   void _buildFrame() =>
       getFrameData(subFrameEnabled ? frameNo : frameNo.floorToDouble());
 
@@ -834,6 +848,13 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
     return ok;
   }
 
+  /// [_posed] for a call that laid an animation on [track]. On track 0 the
+  /// animation starts, and its start waits for the clock as [play]'s does.
+  bool _laid(int track, bool ok) {
+    if (ok && track == 0) _startUnreported = true;
+    return _posed(ok);
+  }
+
   /// [_posed] for a call that returns the new source, or null when refused.
   int? _posedSource(int? source) {
     if (source != null) _rebuildPending = true;
@@ -843,7 +864,7 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
   /// See [SpriteStudioPlayer.setTrackAnimation].
   bool setTrackAnimation(int track, String name) {
     _ensureAlive();
-    return _posed(ssRuntime.setTrackAnimation(_context, track, name));
+    return _laid(track, ssRuntime.setTrackAnimation(_context, track, name));
   }
 
   /// See [SpriteStudioPlayer.trackCount].
@@ -891,8 +912,10 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
   /// See [SpriteStudioPlayer.crossfade].
   bool crossfade(int track, String name, Duration duration) {
     _ensureAlive();
-    return _posed(ssRuntime.crossfade(
-        _context, track, name, duration.inMicroseconds / 1000.0));
+    return _laid(
+        track,
+        ssRuntime.crossfade(
+            _context, track, name, duration.inMicroseconds / 1000.0));
   }
 
   /// See [SpriteStudioPlayer.fadeTrack].
@@ -915,7 +938,9 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
   /// See [SpriteStudioPlayer.setTrackFrame].
   bool setTrackFrame(int track, double frame) {
     _ensureAlive();
-    return _posed(ssRuntime.setTrackFrame(_context, track, frame));
+    final ok = ssRuntime.setTrackFrame(_context, track, frame);
+    if (ok && track == 0) _startUnreported = false;
+    return _posed(ok);
   }
 
   /// See [SpriteStudioPlayer.trackFrame].
@@ -1016,7 +1041,9 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
   /// See [SpriteStudioPlayer.setSourceFrame].
   bool setSourceFrame(int source, double frame) {
     _ensureAlive();
-    return _posed(ssRuntime.setSourceFrame(_context, source, frame));
+    final ok = ssRuntime.setSourceFrame(_context, source, frame);
+    if (ok && source == trackMainSource(0)) _startUnreported = false;
+    return _posed(ok);
   }
 
   /// See [SpriteStudioPlayer.sourceFrame].

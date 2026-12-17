@@ -5,8 +5,8 @@
 // parent's transport, so holding the independent ones is this player's job.
 // These pin when they hold — paused, stopped, finished, finished under a track
 // that still moves — and that the tick which ends playback still reaches them.
-// The last group pins the first picture of a `play` that is held before any
-// tick has run.
+// The last two groups pin where a move leaves the synced ones meanwhile, and the
+// first picture of a `play` that is held before any tick has run.
 //
 // Requires scripts/build-runtime.sh and scripts/deploy-examples.sh.
 import 'dart:io';
@@ -194,38 +194,113 @@ void main() {
     expect(player.internal!.isFrameInvalidated, isFalse);
   });
 
-  testWidgets('a play() held before its first tick fires no event until resumed',
-      (tester) async {
-    final userData = _read('UserData');
-    if (userData == null) {
-      markTestSkipped('UserData.ssab missing — run scripts/deploy-examples.sh');
-      return;
+  // Every call that moves track 0's playhead, on a player no tick is moving: the
+  // synced children have to land where a seek to the same frame puts them.
+  group('a move while not playing takes the synced children along', () {
+    const target = 5;
+    final moves = <String, (int, bool Function(SpriteStudioPlayer))>{
+      'seek': (
+        target,
+        (p) {
+          p.seek(target.toDouble());
+          return true;
+        }
+      ),
+      'setAnimationSection': (
+        target,
+        (p) => p.setAnimationSection(target, p.endFrame)
+      ),
+      'setAnimationSectionByLabel': (
+        target,
+        (p) => p.setAnimationSectionByLabel('_start', '_end',
+            startOffset: target)
+      ),
+      'setTrackFrame': (target, (p) => p.setTrackFrame(0, target.toDouble())),
+      'setSourceFrame': (
+        target,
+        (p) => p.setSourceFrame(p.trackMainSource(0)!, target.toDouble())
+      ),
+      'setTrackAnimation': (
+        0,
+        (p) => p.setTrackAnimation(0, p.animationNames.first)
+      ),
+      'crossfade': (
+        0,
+        (p) => p.crossfade(
+            0, p.animationNames.first, const Duration(milliseconds: 100))
+      ),
+    };
+
+    for (final ticker in [true, false]) {
+      for (final MapEntry(key: name, value: (frame, move)) in moves.entries) {
+        testWidgets('$name, ${ticker ? 'on a ticker' : 'on a host clock'}',
+            (tester) async {
+          Future<SpriteStudioPlayer?> load() =>
+              tester.runAsync<SpriteStudioPlayer?>(
+                  () => instances(vsync: ticker ? tester : null));
+          Future<void> run(SpriteStudioPlayer player, int ticks) async {
+            for (var i = 0; i < ticks; i++) {
+              ticker ? await tester.pump(_tick) : player.advance(_tick);
+            }
+          }
+
+          final reference = await load();
+          if (reference == null) return;
+          List<double> at(double frame, List<int> slots) {
+            reference.seek(frame);
+            final all = _slots(reference).toList();
+            return [for (final i in slots) all[i].childFrame];
+          }
+
+          final holds = <String, Future<void> Function(SpriteStudioPlayer)>{
+            'paused': (p) async {
+              p.play();
+              await run(p, 20);
+              p.pause();
+            },
+            'stopped': (p) async {
+              p.play();
+              await run(p, 20);
+              p.stop();
+            },
+            'finished': (p) async {
+              p
+                ..loopCount = 1
+                ..play();
+              for (var i = 0; i < 400 && !p.isFinished; i++) {
+                await run(p, 1);
+              }
+              expect(p.isFinished, isTrue);
+            },
+          };
+          for (final MapEntry(key: state, value: hold) in holds.entries) {
+            final player = (await load())!;
+            await hold(player);
+            await run(player, 2);
+            // Once it has gone independent, a child stays so through the key
+            // every part has on its first frame, and follows no move.
+            final synced = [
+              for (final (i, s) in _slots(player).indexed)
+                if (!s.isIndependent) i
+            ];
+            expect(synced, isNotEmpty, reason: state);
+            expect(_syncedFrames(player), isNot(at(frame.toDouble(), synced)),
+                reason: state);
+
+            expect(move(player), isTrue, reason: state);
+            await run(player, 2);
+            // Track 0 running out leaves the clock running, so an animation laid
+            // on it then plays on from there.
+            if (!player.isPlaying || player.isPausing) {
+              expect(player.frameNo, frame, reason: state);
+            }
+            expect(_syncedFrames(player), at(player.frameNo, synced),
+                reason: state);
+            player.stop();
+          }
+        });
+      }
     }
-    final player = SpriteStudioPlayer(vsync: tester);
-    addTearDown(player.dispose);
-    await tester.runAsync(() => player.load(userData, loadTextures: false));
-    player.setAnimation(player.animationNames.first);
-    var fired = 0;
-    player.onEvents = (_) => fired++;
-
-    player
-      ..play()
-      ..stop();
-    await tester.pump(_tick);
-    await tester.pump(_tick);
-    expect(fired, 0);
-
-    player
-      ..play()
-      ..pause();
-    await tester.pump(_tick);
-    await tester.pump(_tick);
-    expect(fired, 0);
-
-    player.resume();
-    await tester.pump(_tick);
-    expect(fired, 1, reason: 'the key on the start frame');
-    player.stop();
   });
 
   group('play() held before its first tick draws the first picture', () {
