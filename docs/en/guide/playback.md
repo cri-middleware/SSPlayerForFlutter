@@ -273,6 +273,21 @@ across several frames and fires every key in between, so `frameNo` is not the pl
 0's animation fires, so it is `trackMainSource(0)` unless you let an overlay or the outgoing side of a
 crossfade fire too.
 
+### The start frame's events wait until playback moves
+
+`pause()` right after `play()` shows the start frame and waits on it. That frame's events, audio
+included, do not come meanwhile: they come once, on the first tick after `resume()`. After a `stop()`
+right after `play()` they do not come at all, and the next `play()` brings its own start frame's.
+`onAnimationStarted` does not wait; it fires at the `play()`.
+
+To wait on a frame of your choice, use `play(frame)`. A `seek` is no substitute: the next update brings
+the events of the frame it lands on, paused or not. Moving the playhead while the start waits, with a
+`seek`, a section or `setTrackFrame(0, …)`, drops the start frame's events for those of the frame it
+lands on.
+
+Nothing else made meanwhile lets the events out early: not a part override, not an overlay, not a
+[live reload](live-reload.md). An animation laid on track 0 while paused waits the same way.
+
 ### Example: react to a user-data marker
 
 ```dart
@@ -316,9 +331,9 @@ still reads `forward`. It is `true` before anything has played, so the gate does
 frame.
 
 **Nor for where a seek landed.** A `seek` makes the next update report the audio keys of the frame
-it landed on: at once while playing, and on the first tick after `resume()` for a seek made while
-paused. The playhead crossed none of them, so to keep a seek silent, skip the keys on the landing
-frame that the first update after it reports. The first frame after `play()` is meant to sound.
+it landed on. While paused, a host clock's next `advance` is that update; a `Ticker` usually runs none
+until `resume()`. The playhead crossed none of them, so to keep a seek silent, skip the keys on the
+landing frame that the first update after it reports. The start frame of a `play()` is meant to sound.
 
 ### Example: chain animations
 

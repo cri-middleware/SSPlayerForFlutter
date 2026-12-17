@@ -133,17 +133,20 @@ void main() {
       expect(p.partHidden(apple), isFalse);
     });
 
-    test('a read before the first update keeps an override set after play', () {
-      // Apple's cell is keyed at frame 0, and the first update after play
-      // passes frame 0. An overwrite-on-next-keyframe override set there holds
-      // only if that update is the first to evaluate it, so a read that built
-      // a frame before the update would hand it back to the animation.
+    test('a read before the next update keeps an override set after a seek',
+        () {
+      // Apple's cell is keyed at frame 0, and the first update after a seek
+      // there passes frame 0. An overwrite-on-next-keyframe override set there
+      // holds only if that update is the first to evaluate it, so a read that
+      // built a frame before the update would hand it back to the animation.
       if (_ringo() == null) return;
       Float32List firstFrameUvs({required bool read, bool override = true}) {
         final p = _load()!;
         addTearDown(p.dispose);
         final apple = p.findPartIndex('apple');
-        p.play();
+        p
+          ..play()
+          ..seek(0);
         if (override) {
           expect(
               p.setPartCellOverrideByIndex(apple, 'Ringo', 'effect3',
