@@ -79,7 +79,7 @@ jobs:
 
       - name: Setup Rust toolchain
         if: github.event_name != 'pull_request' && steps.brain-cache.outputs.cache-hit != 'true'
-        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           # Pinned by SHA, so the channel must be named explicitly here.
           toolchain: stable
@@ -94,7 +94,7 @@ jobs:
 
       - name: Install wasm-pack
         if: github.event_name != 'pull_request' && steps.brain-cache.outputs.cache-hit != 'true'
-        uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2.90.12
+        uses: taiki-e/install-action@9f78f439ff4ba5688fff80825994fe9316579347 # v2.90.17
         with:
           tool: wasm-pack
 
