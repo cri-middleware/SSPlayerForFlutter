@@ -13,8 +13,7 @@ void main() {
     '../../examples/overall/assets/spritestudio/overall/Basic.ssab',
   ]);
 
-  testWidgets('getAnimations lists the loaded pack animations',
-      (tester) async {
+  testWidgets('getAnimations lists the loaded pack animations', (tester) async {
     if (ssabPath == null) {
       markTestSkipped('Basic.ssab missing — run deploy-examples.sh');
       return;

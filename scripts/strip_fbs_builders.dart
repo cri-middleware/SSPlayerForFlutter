@@ -34,10 +34,14 @@ import 'dart:io';
 const _marker = 'scripts/strip_fbs_builders.dart';
 
 /// Start of any top-level declaration in flatc's Dart output.
-final _declStart = RegExp(r'^(?:abstract )?(?:class|enum|mixin|extension) (\w+)');
+final _declStart = RegExp(
+  r'^(?:abstract )?(?:class|enum|mixin|extension) (\w+)',
+);
 
 /// `class FooObjectBuilder extends fb.ObjectBuilder {` — the object API.
-final _objectBuilder = RegExp(r'^class \w+ObjectBuilder extends fb\.ObjectBuilder \{$');
+final _objectBuilder = RegExp(
+  r'^class \w+ObjectBuilder extends fb\.ObjectBuilder \{$',
+);
 
 /// `class FooBuilder {` — only write-side when it holds the builder handle
 /// below, so a schema type that happens to end in `Builder` is left alone.
@@ -79,7 +83,9 @@ void main(List<String> args) {
     exit(64);
   }
   if (buildersOut != null && paths.length > 1) {
-    stderr.writeln('strip_fbs_builders: --builders-out takes a single input file');
+    stderr.writeln(
+      'strip_fbs_builders: --builders-out takes a single input file',
+    );
     exit(64);
   }
 
@@ -180,7 +186,9 @@ StripResult strip(String source) {
       end++;
     }
     if (end == lines.length) {
-      throw FormatException('unterminated top-level declaration at line ${i + 1}: $line');
+      throw FormatException(
+        'unterminated top-level declaration at line ${i + 1}: $line',
+      );
     }
     final block = lines.sublist(i, end + 1);
     if (_isWriteSide(block)) {
@@ -197,7 +205,9 @@ StripResult strip(String source) {
     i = end + 1;
   }
   if (removed.isEmpty && !source.contains(_marker)) {
-    throw FormatException('no write-side classes found — is this flatc --dart output?');
+    throw FormatException(
+      'no write-side classes found — is this flatc --dart output?',
+    );
   }
 
   var reader = _tidy(kept, eol);
@@ -228,7 +238,8 @@ bool _isWriteSide(List<String> block) {
 String _tidy(List<String> lines, String eol) {
   final out = <String>[];
   for (final line in lines) {
-    if (line.trim().isEmpty && (out.isEmpty || out.last.trim().isEmpty)) continue;
+    if (line.trim().isEmpty && (out.isEmpty || out.last.trim().isEmpty))
+      continue;
     out.add(line);
   }
   while (out.isNotEmpty && out.last.trim().isEmpty) {
@@ -249,7 +260,9 @@ String _pruneShowImports(String text, String eol) {
           .group(2)!
           .split(',')
           .map((name) => name.trim())
-          .where((name) => RegExp('\\b${RegExp.escape(name)}\\b').hasMatch(body));
+          .where(
+            (name) => RegExp('\\b${RegExp.escape(name)}\\b').hasMatch(body),
+          );
       if (names.isEmpty) continue;
       out.add("import '${import.group(1)}' show ${names.join(', ')};");
       continue;

@@ -34,8 +34,11 @@ void main() {
     }
     final player = SpriteStudioPlayer(vsync: vsync);
     addTearDown(player.dispose);
-    await player.load(instance,
-        instancePacks: {'Instance_SourceAnime': source}, loadTextures: false);
+    await player.load(
+      instance,
+      instancePacks: {'Instance_SourceAnime': source},
+      loadTextures: false,
+    );
     player.setAnimation(player.animationNames.first);
     return player;
   }
@@ -73,85 +76,96 @@ void main() {
         expect(state(player), isNot(held));
       });
 
-      test('holds once stopped, through the tick an override asks for',
-          () async {
-        final player = await load();
-        if (player == null) return;
-        player.play();
-        _advance(player, 20);
+      test(
+        'holds once stopped, through the tick an override asks for',
+        () async {
+          final player = await load();
+          if (player == null) return;
+          player.play();
+          _advance(player, 20);
 
-        player.stop();
-        final held = state(player);
-        expect(player.setTrackAlpha(0, 0.5), isTrue);
-        expect(player.internal!.isFrameInvalidated, isTrue);
-        _advance(player, 10);
-        expect(state(player), held);
-      });
+          player.stop();
+          final held = state(player);
+          expect(player.setTrackAlpha(0, 0.5), isTrue);
+          expect(player.internal!.isFrameInvalidated, isTrue);
+          _advance(player, 10);
+          expect(state(player), held);
+        },
+      );
 
-      test('gets the time of the tick the player finishes on, then holds',
-          () async {
-        final player = await load();
-        if (player == null) return;
-        // A second track that loops keeps the clock going after track 0 ends.
-        player
-          ..loopCount = 1
-          ..play()
-          ..setTrackAnimation(1, player.animationNames.first);
-        var before = state(player);
-        for (var i = 0; i < 400 && !player.isFinished; i++) {
-          before = state(player);
-          player.advance(_tick);
-        }
-        expect(player.isFinished, isTrue);
-        final held = state(player);
-        expect(held, isNot(before));
+      test(
+        'gets the time of the tick the player finishes on, then holds',
+        () async {
+          final player = await load();
+          if (player == null) return;
+          // A second track that loops keeps the clock going after track 0 ends.
+          player
+            ..loopCount = 1
+            ..play()
+            ..setTrackAnimation(1, player.animationNames.first);
+          var before = state(player);
+          for (var i = 0; i < 400 && !player.isFinished; i++) {
+            before = state(player);
+            player.advance(_tick);
+          }
+          expect(player.isFinished, isTrue);
+          final held = state(player);
+          expect(held, isNot(before));
 
-        final overlay = player.trackMainSource(1)!;
-        final overlayAt = player.sourceFrame(overlay);
-        _advance(player, 10);
-        expect(player.sourceFrame(overlay), isNot(overlayAt),
-            reason: 'the other track has to be moving for this to say anything');
-        expect(state(player), held);
-      });
+          final overlay = player.trackMainSource(1)!;
+          final overlayAt = player.sourceFrame(overlay);
+          _advance(player, 10);
+          expect(
+            player.sourceFrame(overlay),
+            isNot(overlayAt),
+            reason: 'the other track has to be moving for this to say anything',
+          );
+          expect(state(player), held);
+        },
+      );
     });
   }
 
   group('while paused', () {
-    test('a seek and the sub-frame switch still move synced children',
-        () async {
-      final player = await instances();
-      if (player == null) return;
-      player.play();
-      _advance(player, 20);
-      player.pause();
-      _advance(player, 1);
+    test(
+      'a seek and the sub-frame switch still move synced children',
+      () async {
+        final player = await instances();
+        if (player == null) return;
+        player.play();
+        _advance(player, 20);
+        player.pause();
+        _advance(player, 1);
 
-      final synced = _syncedFrames(player);
-      player.seek(40);
-      expect(_syncedFrames(player), isNot(synced));
+        final synced = _syncedFrames(player);
+        player.seek(40);
+        expect(_syncedFrames(player), isNot(synced));
 
-      final built = player.internal!.debugEvaluations;
-      player.subFrameEnabled = false;
-      expect(player.internal!.debugEvaluations, greaterThan(built));
-    });
+        final built = player.internal!.debugEvaluations;
+        player.subFrameEnabled = false;
+        expect(player.internal!.debugEvaluations, greaterThan(built));
+      },
+    );
 
-    test('a tick builds nothing, until an override asks for one frame',
-        () async {
-      final player = await instances();
-      if (player == null) return;
-      player.play();
-      _advance(player, 20);
-      player.pause();
+    test(
+      'a tick builds nothing, until an override asks for one frame',
+      () async {
+        final player = await instances();
+        if (player == null) return;
+        player.play();
+        _advance(player, 20);
+        player.pause();
 
-      var built = player.internal!.debugEvaluations;
-      _advance(player, 10);
-      expect(player.internal!.debugEvaluations, built);
+        var built = player.internal!.debugEvaluations;
+        _advance(player, 10);
+        expect(player.internal!.debugEvaluations, built);
 
-      expect(player.setTrackAlpha(0, 0.5), isTrue);
-      built = player.internal!.debugEvaluations;
-      _advance(player, 10);
-      expect(player.internal!.debugEvaluations, built + 1);
-    });
+        expect(player.setTrackAlpha(0, 0.5), isTrue);
+        built = player.internal!.debugEvaluations;
+        _advance(player, 10);
+        expect(player.internal!.debugEvaluations, built + 1);
+      },
+    );
   });
 
   test('zero elapsed time reaches the slots inside a child', () async {
@@ -159,17 +173,23 @@ void main() {
     if (player == null) return;
     final internal = player.internal!;
     final children = <_RecordingChild>[];
-    final slots = InstanceSlots<_RecordingChild>.build(
-        internal.instanceParts, (part) {
+    final slots = InstanceSlots<_RecordingChild>.build(internal.instanceParts, (
+      part,
+    ) {
       final child = _RecordingChild(
-          internal.instanceSlotFor(part.partIndex)!.child);
+        internal.instanceSlotFor(part.partIndex)!.child,
+      );
       children.add(child);
       return child;
     });
 
     for (final ms in [16.0, 0.0]) {
-      slots.step(internal.instanceContext,
-          parentFrame: 0, deltaMs: ms, parentLooped: false);
+      slots.step(
+        internal.instanceContext,
+        parentFrame: 0,
+        deltaMs: ms,
+        parentLooped: false,
+      );
     }
     expect(children, isNotEmpty);
     for (final child in children) {
@@ -179,8 +199,9 @@ void main() {
     expect(children.any((c) => c.deltas.first > 0), isTrue);
   });
 
-  testWidgets('a track call right before a pause still gets its frame',
-      (tester) async {
+  testWidgets('a track call right before a pause still gets its frame', (
+    tester,
+  ) async {
     final player = await tester.runAsync(() => instances(vsync: tester));
     if (player == null) return;
     player.play();
@@ -204,40 +225,45 @@ void main() {
         (p) {
           p.seek(target.toDouble());
           return true;
-        }
+        },
       ),
       'setAnimationSection': (
         target,
-        (p) => p.setAnimationSection(target, p.endFrame)
+        (p) => p.setAnimationSection(target, p.endFrame),
       ),
       'setAnimationSectionByLabel': (
         target,
-        (p) => p.setAnimationSectionByLabel('_start', '_end',
-            startOffset: target)
+        (p) =>
+            p.setAnimationSectionByLabel('_start', '_end', startOffset: target),
       ),
       'setTrackFrame': (target, (p) => p.setTrackFrame(0, target.toDouble())),
       'setSourceFrame': (
         target,
-        (p) => p.setSourceFrame(p.trackMainSource(0)!, target.toDouble())
+        (p) => p.setSourceFrame(p.trackMainSource(0)!, target.toDouble()),
       ),
       'setTrackAnimation': (
         0,
-        (p) => p.setTrackAnimation(0, p.animationNames.first)
+        (p) => p.setTrackAnimation(0, p.animationNames.first),
       ),
       'crossfade': (
         0,
         (p) => p.crossfade(
-            0, p.animationNames.first, const Duration(milliseconds: 100))
+          0,
+          p.animationNames.first,
+          const Duration(milliseconds: 100),
+        ),
       ),
     };
 
     for (final ticker in [true, false]) {
       for (final MapEntry(key: name, value: (frame, move)) in moves.entries) {
-        testWidgets('$name, ${ticker ? 'on a ticker' : 'on a host clock'}',
-            (tester) async {
+        testWidgets('$name, ${ticker ? 'on a ticker' : 'on a host clock'}', (
+          tester,
+        ) async {
           Future<SpriteStudioPlayer?> load() =>
               tester.runAsync<SpriteStudioPlayer?>(
-                  () => instances(vsync: ticker ? tester : null));
+                () => instances(vsync: ticker ? tester : null),
+              );
           Future<void> run(SpriteStudioPlayer player, int ticks) async {
             for (var i = 0; i < ticks; i++) {
               ticker ? await tester.pump(_tick) : player.advance(_tick);
@@ -281,11 +307,14 @@ void main() {
             // every part has on its first frame, and follows no move.
             final synced = [
               for (final (i, s) in _slots(player).indexed)
-                if (!s.isIndependent) i
+                if (!s.isIndependent) i,
             ];
             expect(synced, isNotEmpty, reason: state);
-            expect(_syncedFrames(player), isNot(at(frame.toDouble(), synced)),
-                reason: state);
+            expect(
+              _syncedFrames(player),
+              isNot(at(frame.toDouble(), synced)),
+              reason: state,
+            );
 
             expect(move(player), isTrue, reason: state);
             await run(player, 2);
@@ -294,8 +323,11 @@ void main() {
             if (!player.isPlaying || player.isPausing) {
               expect(player.frameNo, frame, reason: state);
             }
-            expect(_syncedFrames(player), at(player.frameNo, synced),
-                reason: state);
+            expect(
+              _syncedFrames(player),
+              at(player.frameNo, synced),
+              reason: state,
+            );
             player.stop();
           }
         });
@@ -313,7 +345,10 @@ void main() {
         final where = midway ? 'partway through' : 'on the start frame';
 
         void expectFirstPicture(
-            SpriteStudioPlayer player, List<bool> posed, double head) {
+          SpriteStudioPlayer player,
+          List<bool> posed,
+          double head,
+        ) {
           expect(player.frameNo, head);
           expect(_visible(player), posed);
           // A built frame is what the part reads report; a paint would
@@ -324,8 +359,7 @@ void main() {
         }
 
         testWidgets('$name(), $where, on a ticker', (tester) async {
-          final player =
-              await tester.runAsync(() => instances(vsync: tester));
+          final player = await tester.runAsync(() => instances(vsync: tester));
           if (player == null) return;
           final posed = _visible(player);
           final head = player.frameNo;
@@ -343,8 +377,11 @@ void main() {
           await tester.pump(_tick);
           expectFirstPicture(player, posed, head);
           await tester.pump(_tick);
-          expect(tester.binding.hasScheduledFrame, isFalse,
-              reason: 'one tick, not a ticker left running');
+          expect(
+            tester.binding.hasScheduledFrame,
+            isFalse,
+            reason: 'one tick, not a ticker left running',
+          );
         });
 
         test('$name(), $where, on a host clock', () async {
@@ -374,29 +411,31 @@ void _advance(SpriteStudioPlayer player, int ticks) {
 }
 
 Iterable<InstanceSlot<SpriteStudioInternalPlayer>> _slots(
-        SpriteStudioPlayer player) =>
-    player.internal!.instanceParts
-        .map((p) => player.internal!.instanceSlotFor(p.partIndex)!);
+  SpriteStudioPlayer player,
+) => player.internal!.instanceParts.map(
+  (p) => player.internal!.instanceSlotFor(p.partIndex)!,
+);
 
-List<bool> _visible(SpriteStudioPlayer player) =>
-    [for (final s in _slots(player)) s.visible];
+List<bool> _visible(SpriteStudioPlayer player) => [
+  for (final s in _slots(player)) s.visible,
+];
 
 List<double> _independentFrames(SpriteStudioPlayer player) => [
-      for (final s in _slots(player))
-        if (s.isIndependent) s.childFrame
-    ];
+  for (final s in _slots(player))
+    if (s.isIndependent) s.childFrame,
+];
 
 List<double> _syncedFrames(SpriteStudioPlayer player) => [
-      for (final s in _slots(player))
-        if (!s.isIndependent) s.childFrame
-    ];
+  for (final s in _slots(player))
+    if (!s.isIndependent) s.childFrame,
+];
 
 /// Every particle vertex the effects draw, copied out: the plans alias memory
 /// the next step rewrites.
 List<double> _particles(SpriteStudioPlayer player) => [
-      for (final p in player.internal!.effectParts)
-        ...?player.internal!.effectPlanFor(p.partIndex)?.verts
-    ];
+  for (final p in player.internal!.effectParts)
+    ...?player.internal!.effectPlanFor(p.partIndex)?.verts,
+];
 
 /// Passes a real child's Context to the slot, and records the elapsed time the
 /// slots inside that child would be stepped with.
@@ -428,8 +467,9 @@ class _RecordingChild implements InstanceChild {
 
 Uint8List? _read(String pack) {
   for (final root in ['', '../../']) {
-    final file =
-        File('${root}examples/overall/assets/spritestudio/overall/$pack.ssab');
+    final file = File(
+      '${root}examples/overall/assets/spritestudio/overall/$pack.ssab',
+    );
     if (file.existsSync()) return file.readAsBytesSync();
   }
   return null;

@@ -21,69 +21,86 @@ void main() {
 
   Uint8List readSsab() => File(ssabPath!).readAsBytesSync();
 
-  test('load() with a name the pack lacks does not claim it is selected',
-      () async {
-    if (ssabPath == null) {
-      markTestSkipped('overall assets missing — run scripts/deploy-examples.sh');
-      return;
-    }
-    final player = SpriteStudioPlayer();
-    addTearDown(player.dispose);
+  test(
+    'load() with a name the pack lacks does not claim it is selected',
+    () async {
+      if (ssabPath == null) {
+        markTestSkipped(
+          'overall assets missing — run scripts/deploy-examples.sh',
+        );
+        return;
+      }
+      final player = SpriteStudioPlayer();
+      addTearDown(player.dispose);
 
-    await player.load(readSsab(),
-        animationName: 'no_such_animation', loadTextures: false);
+      await player.load(
+        readSsab(),
+        animationName: 'no_such_animation',
+        loadTextures: false,
+      );
 
-    // Not 'no_such_animation': nothing was set up, so nothing is current.
-    expect(player.currentAnimation, isNull);
+      // Not 'no_such_animation': nothing was set up, so nothing is current.
+      expect(player.currentAnimation, isNull);
 
-    // `setAnimation` early-returns on `currentAnimation == name`, so a stale
-    // assignment would make a second attempt at the same bad name report success.
-    expect(player.setAnimation('no_such_animation'), isFalse);
-  });
+      // `setAnimation` early-returns on `currentAnimation == name`, so a stale
+      // assignment would make a second attempt at the same bad name report success.
+      expect(player.setAnimation('no_such_animation'), isFalse);
+    },
+  );
 
-  test('setAnimation returns false for a name the pack lacks, and reports once',
-      () async {
-    if (ssabPath == null) {
-      markTestSkipped('overall assets missing — run scripts/deploy-examples.sh');
-      return;
-    }
-    final player = SpriteStudioPlayer();
-    addTearDown(player.dispose);
-    await player.load(readSsab(), loadTextures: false);
+  test(
+    'setAnimation returns false for a name the pack lacks, and reports once',
+    () async {
+      if (ssabPath == null) {
+        markTestSkipped(
+          'overall assets missing — run scripts/deploy-examples.sh',
+        );
+        return;
+      }
+      final player = SpriteStudioPlayer();
+      addTearDown(player.dispose);
+      await player.load(readSsab(), loadTextures: false);
 
-    final lines = <String>[];
-    final previous = debugPrint;
-    debugPrint = (String? message, {int? wrapWidth}) {
-      if (message != null) lines.add(message);
-    };
-    addTearDown(() => debugPrint = previous);
+      final lines = <String>[];
+      final previous = debugPrint;
+      debugPrint = (String? message, {int? wrapWidth}) {
+        if (message != null) lines.add(message);
+      };
+      addTearDown(() => debugPrint = previous);
 
-    expect(player.setAnimation('wakl'), isFalse);
-    expect(player.setAnimation('wakl'), isFalse,
-        reason: 'still false the second time — nothing was selected');
+      expect(player.setAnimation('wakl'), isFalse);
+      expect(
+        player.setAnimation('wakl'),
+        isFalse,
+        reason: 'still false the second time — nothing was selected',
+      );
 
-    // Once per wrong name: `setAnimation` leaves `currentAnimation` alone on
-    // failure, so its own early return cannot absorb the repeat. A state machine
-    // asserting a typo every frame must not fill the console.
-    final missing = lines.where((l) => l.contains('wakl')).toList();
-    expect(missing, hasLength(1), reason: lines.join('\n'));
-    expect(missing.single, contains('could not select animation "wakl"'));
-    // The Brain's own wording, carried through `ss_runtime_get_last_error` and
-    // `ss_runtime_error_message`. Asserting it is what pins the whole chain:
-    // the C ABI, the generated bindings, L2's accessor and L3's report.
-    expect(missing.single, contains('Animation not found'),
-        reason: 'the reason should come from the runtime, not be assumed');
+      // Once per wrong name: `setAnimation` leaves `currentAnimation` alone on
+      // failure, so its own early return cannot absorb the repeat. A state machine
+      // asserting a typo every frame must not fill the console.
+      final missing = lines.where((l) => l.contains('wakl')).toList();
+      expect(missing, hasLength(1), reason: lines.join('\n'));
+      expect(missing.single, contains('could not select animation "wakl"'));
+      // The Brain's own wording, carried through `ss_runtime_get_last_error` and
+      // `ss_runtime_error_message`. Asserting it is what pins the whole chain:
+      // the C ABI, the generated bindings, L2's accessor and L3's report.
+      expect(
+        missing.single,
+        contains('Animation not found'),
+        reason: 'the reason should come from the runtime, not be assumed',
+      );
 
-    // A different wrong name is a different report.
-    expect(player.setAnimation('also_wrong'), isFalse);
-    expect(lines.where((l) => l.contains('also_wrong')), hasLength(1));
+      // A different wrong name is a different report.
+      expect(player.setAnimation('also_wrong'), isFalse);
+      expect(lines.where((l) => l.contains('also_wrong')), hasLength(1));
 
-    // And a real one still works, with nothing reported.
-    final real = player.animationNames.first;
-    expect(player.setAnimation(real), isTrue);
-    expect(player.currentAnimation, real);
-    expect(lines.where((l) => l.contains('"$real"')), isEmpty);
-  });
+      // And a real one still works, with nothing reported.
+      final real = player.animationNames.first;
+      expect(player.setAnimation(real), isTrue);
+      expect(player.currentAnimation, real);
+      expect(lines.where((l) => l.contains('"$real"')), isEmpty);
+    },
+  );
 }
 
 String? _firstExisting(List<String> paths) {

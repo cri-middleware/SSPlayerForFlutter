@@ -27,19 +27,32 @@ enum BlendType {
 
   factory BlendType.fromValue(int value) {
     switch (value) {
-      case 0: return BlendType.Mix;
-      case 1: return BlendType.Mul;
-      case 2: return BlendType.Add;
-      case 3: return BlendType.Sub;
-      case 4: return BlendType.Mulalpha;
-      case 5: return BlendType.Screen;
-      case 6: return BlendType.Exclusion;
-      case 7: return BlendType.Invert;
-      case 8: return BlendType.Mul2;
-      case 9: return BlendType.Div2;
-      case 10: return BlendType.Screen2;
-      case 11: return BlendType.Overlay2;
-      default: throw StateError('Invalid value $value for bit flag enum');
+      case 0:
+        return BlendType.Mix;
+      case 1:
+        return BlendType.Mul;
+      case 2:
+        return BlendType.Add;
+      case 3:
+        return BlendType.Sub;
+      case 4:
+        return BlendType.Mulalpha;
+      case 5:
+        return BlendType.Screen;
+      case 6:
+        return BlendType.Exclusion;
+      case 7:
+        return BlendType.Invert;
+      case 8:
+        return BlendType.Mul2;
+      case 9:
+        return BlendType.Div2;
+      case 10:
+        return BlendType.Screen2;
+      case 11:
+        return BlendType.Overlay2;
+      default:
+        throw StateError('Invalid value $value for bit flag enum');
     }
   }
 
@@ -108,53 +121,94 @@ enum UpdateAttributeFlags {
 
   factory UpdateAttributeFlags.fromValue(int value) {
     switch (value) {
-      case 1: return UpdateAttributeFlags.AttributeCell;
-      case 2: return UpdateAttributeFlags.AttributePosX;
-      case 4: return UpdateAttributeFlags.AttributePosY;
-      case 8: return UpdateAttributeFlags.AttributePosZ;
-      case 16: return UpdateAttributeFlags.AttributeRotX;
-      case 32: return UpdateAttributeFlags.AttributeRotY;
-      case 64: return UpdateAttributeFlags.AttributeRotZ;
-      case 128: return UpdateAttributeFlags.AttributeSclX;
-      case 256: return UpdateAttributeFlags.AttributeSclY;
-      case 512: return UpdateAttributeFlags.AttributeLosclX;
-      case 1024: return UpdateAttributeFlags.AttributeLosclY;
-      case 2048: return UpdateAttributeFlags.AttributeAlpha;
-      case 4096: return UpdateAttributeFlags.AttributeLoAlpha;
-      case 8192: return UpdateAttributeFlags.AttributePrio;
-      case 16384: return UpdateAttributeFlags.AttributeFlipH;
-      case 32768: return UpdateAttributeFlags.AttributeFlipV;
-      case 65536: return UpdateAttributeFlags.AttributeHide;
-      case 131072: return UpdateAttributeFlags.AttributePartColor;
-      case 262144: return UpdateAttributeFlags.AttributeShader;
-      case 524288: return UpdateAttributeFlags.AttributeVertex;
-      case 1048576: return UpdateAttributeFlags.AttributePivotX;
-      case 2097152: return UpdateAttributeFlags.AttributePivotY;
-      case 4194304: return UpdateAttributeFlags.AttributeAnchorX;
-      case 8388608: return UpdateAttributeFlags.AttributeAnchorY;
-      case 16777216: return UpdateAttributeFlags.AttributeSizeX;
-      case 33554432: return UpdateAttributeFlags.AttributeSizeY;
-      case 67108864: return UpdateAttributeFlags.AttributeImgFlipH;
-      case 134217728: return UpdateAttributeFlags.AttributeImgFlipV;
-      case 268435456: return UpdateAttributeFlags.AttributeUvtX;
-      case 536870912: return UpdateAttributeFlags.AttributeUvtY;
-      case 1073741824: return UpdateAttributeFlags.AttributeUvrZ;
-      case 2147483648: return UpdateAttributeFlags.AttributeUvsX;
-      case 4294967296: return UpdateAttributeFlags.AttributeUvsY;
-      case 8589934592: return UpdateAttributeFlags.AttributeBoundr;
-      case 17179869184: return UpdateAttributeFlags.AttributeMask;
-      case 34359738368: return UpdateAttributeFlags.AttributeSkew;
-      case 68719476736: return UpdateAttributeFlags.AttributeDeform;
-      case 137438953472: return UpdateAttributeFlags.AttributeTexture;
-      case 0: return UpdateAttributeFlags._default;
-      default: throw StateError('Invalid value $value for bit flag enum');
+      case 1:
+        return UpdateAttributeFlags.AttributeCell;
+      case 2:
+        return UpdateAttributeFlags.AttributePosX;
+      case 4:
+        return UpdateAttributeFlags.AttributePosY;
+      case 8:
+        return UpdateAttributeFlags.AttributePosZ;
+      case 16:
+        return UpdateAttributeFlags.AttributeRotX;
+      case 32:
+        return UpdateAttributeFlags.AttributeRotY;
+      case 64:
+        return UpdateAttributeFlags.AttributeRotZ;
+      case 128:
+        return UpdateAttributeFlags.AttributeSclX;
+      case 256:
+        return UpdateAttributeFlags.AttributeSclY;
+      case 512:
+        return UpdateAttributeFlags.AttributeLosclX;
+      case 1024:
+        return UpdateAttributeFlags.AttributeLosclY;
+      case 2048:
+        return UpdateAttributeFlags.AttributeAlpha;
+      case 4096:
+        return UpdateAttributeFlags.AttributeLoAlpha;
+      case 8192:
+        return UpdateAttributeFlags.AttributePrio;
+      case 16384:
+        return UpdateAttributeFlags.AttributeFlipH;
+      case 32768:
+        return UpdateAttributeFlags.AttributeFlipV;
+      case 65536:
+        return UpdateAttributeFlags.AttributeHide;
+      case 131072:
+        return UpdateAttributeFlags.AttributePartColor;
+      case 262144:
+        return UpdateAttributeFlags.AttributeShader;
+      case 524288:
+        return UpdateAttributeFlags.AttributeVertex;
+      case 1048576:
+        return UpdateAttributeFlags.AttributePivotX;
+      case 2097152:
+        return UpdateAttributeFlags.AttributePivotY;
+      case 4194304:
+        return UpdateAttributeFlags.AttributeAnchorX;
+      case 8388608:
+        return UpdateAttributeFlags.AttributeAnchorY;
+      case 16777216:
+        return UpdateAttributeFlags.AttributeSizeX;
+      case 33554432:
+        return UpdateAttributeFlags.AttributeSizeY;
+      case 67108864:
+        return UpdateAttributeFlags.AttributeImgFlipH;
+      case 134217728:
+        return UpdateAttributeFlags.AttributeImgFlipV;
+      case 268435456:
+        return UpdateAttributeFlags.AttributeUvtX;
+      case 536870912:
+        return UpdateAttributeFlags.AttributeUvtY;
+      case 1073741824:
+        return UpdateAttributeFlags.AttributeUvrZ;
+      case 2147483648:
+        return UpdateAttributeFlags.AttributeUvsX;
+      case 4294967296:
+        return UpdateAttributeFlags.AttributeUvsY;
+      case 8589934592:
+        return UpdateAttributeFlags.AttributeBoundr;
+      case 17179869184:
+        return UpdateAttributeFlags.AttributeMask;
+      case 34359738368:
+        return UpdateAttributeFlags.AttributeSkew;
+      case 68719476736:
+        return UpdateAttributeFlags.AttributeDeform;
+      case 137438953472:
+        return UpdateAttributeFlags.AttributeTexture;
+      case 0:
+        return UpdateAttributeFlags._default;
+      default:
+        throw StateError('Invalid value $value for bit flag enum');
     }
   }
 
   static UpdateAttributeFlags? _createOrNull(int? value) =>
       value == null ? null : UpdateAttributeFlags.fromValue(value);
 
-  static const fb.Reader<UpdateAttributeFlags> reader = _UpdateAttributeFlagsReader();
+  static const fb.Reader<UpdateAttributeFlags> reader =
+      _UpdateAttributeFlagsReader();
 }
 
 class _UpdateAttributeFlagsReader extends fb.Reader<UpdateAttributeFlags> {
@@ -183,15 +237,24 @@ enum DrawBatchKind {
 
   factory DrawBatchKind.fromValue(int value) {
     switch (value) {
-      case 0: return DrawBatchKind.Normal;
-      case 1: return DrawBatchKind.Shape;
-      case 2: return DrawBatchKind.Instance;
-      case 3: return DrawBatchKind.Effect;
-      case 4: return DrawBatchKind.Mesh;
-      case 5: return DrawBatchKind.Text;
-      case 6: return DrawBatchKind.Nines;
-      case 7: return DrawBatchKind.Mask;
-      default: throw StateError('Invalid value $value for bit flag enum');
+      case 0:
+        return DrawBatchKind.Normal;
+      case 1:
+        return DrawBatchKind.Shape;
+      case 2:
+        return DrawBatchKind.Instance;
+      case 3:
+        return DrawBatchKind.Effect;
+      case 4:
+        return DrawBatchKind.Mesh;
+      case 5:
+        return DrawBatchKind.Text;
+      case 6:
+        return DrawBatchKind.Nines;
+      case 7:
+        return DrawBatchKind.Mask;
+      default:
+        throw StateError('Invalid value $value for bit flag enum');
     }
   }
 
@@ -238,8 +301,8 @@ class _PartAttributeCellReader extends fb.StructReader<PartAttributeCell> {
   int get size => 8;
 
   @override
-  PartAttributeCell createObject(fb.BufferContext bc, int offset) => 
-    PartAttributeCell._(bc, offset);
+  PartAttributeCell createObject(fb.BufferContext bc, int offset) =>
+      PartAttributeCell._(bc, offset);
 }
 
 class Vec2 {
@@ -266,8 +329,7 @@ class _Vec2Reader extends fb.StructReader<Vec2> {
   int get size => 8;
 
   @override
-  Vec2 createObject(fb.BufferContext bc, int offset) => 
-    Vec2._(bc, offset);
+  Vec2 createObject(fb.BufferContext bc, int offset) => Vec2._(bc, offset);
 }
 
 class U8Color {
@@ -296,14 +358,15 @@ class _U8ColorReader extends fb.StructReader<U8Color> {
   int get size => 4;
 
   @override
-  U8Color createObject(fb.BufferContext bc, int offset) => 
-    U8Color._(bc, offset);
+  U8Color createObject(fb.BufferContext bc, int offset) =>
+      U8Color._(bc, offset);
 }
 
 class SsAttributePartColorKeyValueColor {
   SsAttributePartColorKeyValueColor._(this._bc, this._bcOffset);
 
-  static const fb.Reader<SsAttributePartColorKeyValueColor> reader = _SsAttributePartColorKeyValueColorReader();
+  static const fb.Reader<SsAttributePartColorKeyValueColor> reader =
+      _SsAttributePartColorKeyValueColorReader();
 
   final fb.BufferContext _bc;
   final int _bcOffset;
@@ -317,30 +380,39 @@ class SsAttributePartColorKeyValueColor {
   }
 }
 
-class _SsAttributePartColorKeyValueColorReader extends fb.StructReader<SsAttributePartColorKeyValueColor> {
+class _SsAttributePartColorKeyValueColorReader
+    extends fb.StructReader<SsAttributePartColorKeyValueColor> {
   const _SsAttributePartColorKeyValueColorReader();
 
   @override
   int get size => 8;
 
   @override
-  SsAttributePartColorKeyValueColor createObject(fb.BufferContext bc, int offset) => 
-    SsAttributePartColorKeyValueColor._(bc, offset);
+  SsAttributePartColorKeyValueColor createObject(
+    fb.BufferContext bc,
+    int offset,
+  ) => SsAttributePartColorKeyValueColor._(bc, offset);
 }
 
 class PartAttributePartColor {
   PartAttributePartColor._(this._bc, this._bcOffset);
 
-  static const fb.Reader<PartAttributePartColor> reader = _PartAttributePartColorReader();
+  static const fb.Reader<PartAttributePartColor> reader =
+      _PartAttributePartColorReader();
 
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  BlendType get blendType => BlendType.fromValue(const fb.Uint8Reader().read(_bc, _bcOffset + 0));
-  SsAttributePartColorKeyValueColor get lt => SsAttributePartColorKeyValueColor.reader.read(_bc, _bcOffset + 4);
-  SsAttributePartColorKeyValueColor get rt => SsAttributePartColorKeyValueColor.reader.read(_bc, _bcOffset + 12);
-  SsAttributePartColorKeyValueColor get lb => SsAttributePartColorKeyValueColor.reader.read(_bc, _bcOffset + 20);
-  SsAttributePartColorKeyValueColor get rb => SsAttributePartColorKeyValueColor.reader.read(_bc, _bcOffset + 28);
+  BlendType get blendType =>
+      BlendType.fromValue(const fb.Uint8Reader().read(_bc, _bcOffset + 0));
+  SsAttributePartColorKeyValueColor get lt =>
+      SsAttributePartColorKeyValueColor.reader.read(_bc, _bcOffset + 4);
+  SsAttributePartColorKeyValueColor get rt =>
+      SsAttributePartColorKeyValueColor.reader.read(_bc, _bcOffset + 12);
+  SsAttributePartColorKeyValueColor get lb =>
+      SsAttributePartColorKeyValueColor.reader.read(_bc, _bcOffset + 20);
+  SsAttributePartColorKeyValueColor get rb =>
+      SsAttributePartColorKeyValueColor.reader.read(_bc, _bcOffset + 28);
 
   @override
   String toString() {
@@ -348,21 +420,23 @@ class PartAttributePartColor {
   }
 }
 
-class _PartAttributePartColorReader extends fb.StructReader<PartAttributePartColor> {
+class _PartAttributePartColorReader
+    extends fb.StructReader<PartAttributePartColor> {
   const _PartAttributePartColorReader();
 
   @override
   int get size => 36;
 
   @override
-  PartAttributePartColor createObject(fb.BufferContext bc, int offset) => 
-    PartAttributePartColor._(bc, offset);
+  PartAttributePartColor createObject(fb.BufferContext bc, int offset) =>
+      PartAttributePartColor._(bc, offset);
 }
 
 class PartAttributeVertex {
   PartAttributeVertex._(this._bc, this._bcOffset);
 
-  static const fb.Reader<PartAttributeVertex> reader = _PartAttributeVertexReader();
+  static const fb.Reader<PartAttributeVertex> reader =
+      _PartAttributeVertexReader();
 
   final fb.BufferContext _bc;
   final int _bcOffset;
@@ -386,8 +460,8 @@ class _PartAttributeVertexReader extends fb.StructReader<PartAttributeVertex> {
   int get size => 40;
 
   @override
-  PartAttributeVertex createObject(fb.BufferContext bc, int offset) => 
-    PartAttributeVertex._(bc, offset);
+  PartAttributeVertex createObject(fb.BufferContext bc, int offset) =>
+      PartAttributeVertex._(bc, offset);
 }
 
 class PartAttributeDeform {
@@ -397,13 +471,18 @@ class PartAttributeDeform {
     return reader.read(rootRef, 0);
   }
 
-  static const fb.Reader<PartAttributeDeform> reader = _PartAttributeDeformReader();
+  static const fb.Reader<PartAttributeDeform> reader =
+      _PartAttributeDeformReader();
 
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  List<Vec2>? get coordinate => const fb.ListReader<Vec2>(Vec2.reader).vTableGetNullable(_bc, _bcOffset, 4);
-  List<int>? get index => const fb.ListReader<int>(fb.Int16Reader()).vTableGetNullable(_bc, _bcOffset, 6);
+  List<Vec2>? get coordinate => const fb.ListReader<Vec2>(
+    Vec2.reader,
+  ).vTableGetNullable(_bc, _bcOffset, 4);
+  List<int>? get index => const fb.ListReader<int>(
+    fb.Int16Reader(),
+  ).vTableGetNullable(_bc, _bcOffset, 6);
 
   @override
   String toString() {
@@ -415,14 +494,15 @@ class _PartAttributeDeformReader extends fb.TableReader<PartAttributeDeform> {
   const _PartAttributeDeformReader();
 
   @override
-  PartAttributeDeform createObject(fb.BufferContext bc, int offset) => 
-    PartAttributeDeform._(bc, offset);
+  PartAttributeDeform createObject(fb.BufferContext bc, int offset) =>
+      PartAttributeDeform._(bc, offset);
 }
 
 class PartAttributeShader {
   PartAttributeShader._(this._bc, this._bcOffset);
 
-  static const fb.Reader<PartAttributeShader> reader = _PartAttributeShaderReader();
+  static const fb.Reader<PartAttributeShader> reader =
+      _PartAttributeShaderReader();
 
   final fb.BufferContext _bc;
   final int _bcOffset;
@@ -436,9 +516,11 @@ class PartAttributeShader {
   double get param5 => const fb.Float32Reader().read(_bc, _bcOffset + 24);
   double get param6 => const fb.Float32Reader().read(_bc, _bcOffset + 28);
   double get param7 => const fb.Float32Reader().read(_bc, _bcOffset + 32);
-  int get map0CellmapNameHash => const fb.Uint32Reader().read(_bc, _bcOffset + 36);
+  int get map0CellmapNameHash =>
+      const fb.Uint32Reader().read(_bc, _bcOffset + 36);
   int get map0NameHash => const fb.Uint32Reader().read(_bc, _bcOffset + 40);
-  int get map1CellmapNameHash => const fb.Uint32Reader().read(_bc, _bcOffset + 44);
+  int get map1CellmapNameHash =>
+      const fb.Uint32Reader().read(_bc, _bcOffset + 44);
   int get map1NameHash => const fb.Uint32Reader().read(_bc, _bcOffset + 48);
 
   @override
@@ -454,8 +536,8 @@ class _PartAttributeShaderReader extends fb.StructReader<PartAttributeShader> {
   int get size => 52;
 
   @override
-  PartAttributeShader createObject(fb.BufferContext bc, int offset) => 
-    PartAttributeShader._(bc, offset);
+  PartAttributeShader createObject(fb.BufferContext bc, int offset) =>
+      PartAttributeShader._(bc, offset);
 }
 
 class PartState {
@@ -466,7 +548,9 @@ class PartState {
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  UpdateAttributeFlags get updateFlag => UpdateAttributeFlags.fromValue(const fb.Uint64Reader().read(_bc, _bcOffset + 0));
+  UpdateAttributeFlags get updateFlag => UpdateAttributeFlags.fromValue(
+    const fb.Uint64Reader().read(_bc, _bcOffset + 0),
+  );
   double get positionX => const fb.Float32Reader().read(_bc, _bcOffset + 8);
   double get positionY => const fb.Float32Reader().read(_bc, _bcOffset + 12);
   double get positionZ => const fb.Float32Reader().read(_bc, _bcOffset + 16);
@@ -486,12 +570,15 @@ class PartState {
   double get anchorY => const fb.Float32Reader().read(_bc, _bcOffset + 72);
   double get sizeX => const fb.Float32Reader().read(_bc, _bcOffset + 76);
   double get sizeY => const fb.Float32Reader().read(_bc, _bcOffset + 80);
-  double get uvTranslationX => const fb.Float32Reader().read(_bc, _bcOffset + 84);
-  double get uvTranslationY => const fb.Float32Reader().read(_bc, _bcOffset + 88);
+  double get uvTranslationX =>
+      const fb.Float32Reader().read(_bc, _bcOffset + 84);
+  double get uvTranslationY =>
+      const fb.Float32Reader().read(_bc, _bcOffset + 88);
   double get uvRotationZ => const fb.Float32Reader().read(_bc, _bcOffset + 92);
   double get uvScaleX => const fb.Float32Reader().read(_bc, _bcOffset + 96);
   double get uvScaleY => const fb.Float32Reader().read(_bc, _bcOffset + 100);
-  double get boundingRadius => const fb.Float32Reader().read(_bc, _bcOffset + 104);
+  double get boundingRadius =>
+      const fb.Float32Reader().read(_bc, _bcOffset + 104);
   double get mask => const fb.Float32Reader().read(_bc, _bcOffset + 108);
   double get skewX => const fb.Float32Reader().read(_bc, _bcOffset + 112);
   double get skewY => const fb.Float32Reader().read(_bc, _bcOffset + 116);
@@ -521,8 +608,8 @@ class _PartStateReader extends fb.StructReader<PartState> {
   int get size => 144;
 
   @override
-  PartState createObject(fb.BufferContext bc, int offset) => 
-    PartState._(bc, offset);
+  PartState createObject(fb.BufferContext bc, int offset) =>
+      PartState._(bc, offset);
 }
 
 class DrawBatch {
@@ -538,8 +625,10 @@ class DrawBatch {
   int get textureHash => const fb.Uint32Reader().read(_bc, _bcOffset + 4);
   int get vertexCount => const fb.Uint16Reader().read(_bc, _bcOffset + 8);
   int get indexCount => const fb.Uint16Reader().read(_bc, _bcOffset + 10);
-  BlendType get blendType => BlendType.fromValue(const fb.Uint8Reader().read(_bc, _bcOffset + 12));
-  DrawBatchKind get kind => DrawBatchKind.fromValue(const fb.Uint8Reader().read(_bc, _bcOffset + 13));
+  BlendType get blendType =>
+      BlendType.fromValue(const fb.Uint8Reader().read(_bc, _bcOffset + 12));
+  DrawBatchKind get kind =>
+      DrawBatchKind.fromValue(const fb.Uint8Reader().read(_bc, _bcOffset + 13));
   int get flags => const fb.Uint8Reader().read(_bc, _bcOffset + 14);
 
   @override
@@ -555,8 +644,8 @@ class _DrawBatchReader extends fb.StructReader<DrawBatch> {
   int get size => 16;
 
   @override
-  DrawBatch createObject(fb.BufferContext bc, int offset) => 
-    DrawBatch._(bc, offset);
+  DrawBatch createObject(fb.BufferContext bc, int offset) =>
+      DrawBatch._(bc, offset);
 }
 
 class FrameData {
@@ -571,15 +660,37 @@ class FrameData {
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  List<PartState>? get parts => const fb.ListReader<PartState>(PartState.reader).vTableGetNullable(_bc, _bcOffset, 4);
-  List<PartAttributeCell>? get cells => const fb.ListReader<PartAttributeCell>(PartAttributeCell.reader).vTableGetNullable(_bc, _bcOffset, 6);
-  List<PartAttributePartColor>? get partsColor => const fb.ListReader<PartAttributePartColor>(PartAttributePartColor.reader).vTableGetNullable(_bc, _bcOffset, 8);
-  List<PartAttributeShader>? get shaders => const fb.ListReader<PartAttributeShader>(PartAttributeShader.reader).vTableGetNullable(_bc, _bcOffset, 10);
-  List<PartAttributeVertex>? get vertices => const fb.ListReader<PartAttributeVertex>(PartAttributeVertex.reader).vTableGetNullable(_bc, _bcOffset, 12);
-  List<PartAttributeDeform>? get deforms => const fb.ListReader<PartAttributeDeform>(PartAttributeDeform.reader).vTableGetNullable(_bc, _bcOffset, 14);
-  List<int>? get drawOrder => const fb.ListReader<int>(fb.Uint16Reader()).vTableGetNullable(_bc, _bcOffset, 16);
-  List<DrawBatch>? get drawBatches => const fb.ListReader<DrawBatch>(DrawBatch.reader).vTableGetNullable(_bc, _bcOffset, 18);
-  List<int>? get maskIndices => const fb.ListReader<int>(fb.Uint16Reader()).vTableGetNullable(_bc, _bcOffset, 20);
+  List<PartState>? get parts => const fb.ListReader<PartState>(
+    PartState.reader,
+  ).vTableGetNullable(_bc, _bcOffset, 4);
+  List<PartAttributeCell>? get cells => const fb.ListReader<PartAttributeCell>(
+    PartAttributeCell.reader,
+  ).vTableGetNullable(_bc, _bcOffset, 6);
+  List<PartAttributePartColor>? get partsColor =>
+      const fb.ListReader<PartAttributePartColor>(
+        PartAttributePartColor.reader,
+      ).vTableGetNullable(_bc, _bcOffset, 8);
+  List<PartAttributeShader>? get shaders =>
+      const fb.ListReader<PartAttributeShader>(
+        PartAttributeShader.reader,
+      ).vTableGetNullable(_bc, _bcOffset, 10);
+  List<PartAttributeVertex>? get vertices =>
+      const fb.ListReader<PartAttributeVertex>(
+        PartAttributeVertex.reader,
+      ).vTableGetNullable(_bc, _bcOffset, 12);
+  List<PartAttributeDeform>? get deforms =>
+      const fb.ListReader<PartAttributeDeform>(
+        PartAttributeDeform.reader,
+      ).vTableGetNullable(_bc, _bcOffset, 14);
+  List<int>? get drawOrder => const fb.ListReader<int>(
+    fb.Uint16Reader(),
+  ).vTableGetNullable(_bc, _bcOffset, 16);
+  List<DrawBatch>? get drawBatches => const fb.ListReader<DrawBatch>(
+    DrawBatch.reader,
+  ).vTableGetNullable(_bc, _bcOffset, 18);
+  List<int>? get maskIndices => const fb.ListReader<int>(
+    fb.Uint16Reader(),
+  ).vTableGetNullable(_bc, _bcOffset, 20);
 
   @override
   String toString() {
@@ -591,6 +702,6 @@ class _FrameDataReader extends fb.TableReader<FrameData> {
   const _FrameDataReader();
 
   @override
-  FrameData createObject(fb.BufferContext bc, int offset) => 
-    FrameData._(bc, offset);
+  FrameData createObject(fb.BufferContext bc, int offset) =>
+      FrameData._(bc, offset);
 }

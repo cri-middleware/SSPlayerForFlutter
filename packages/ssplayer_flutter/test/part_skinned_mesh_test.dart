@@ -46,8 +46,9 @@ Uint8List _buildSsab() {
       ssab.PartDataObjectBuilder(
         name: 'skinned',
         partTypeType: ssab.PartTypeTypeId.PartTypeMesh,
-        meshBinding:
-            ssab.PartMeshBindingObjectBuilder(influenceBone: <int>[0, 1]),
+        meshBinding: ssab.PartMeshBindingObjectBuilder(
+          influenceBone: <int>[0, 1],
+        ),
       ),
     ],
   ).toBytes();

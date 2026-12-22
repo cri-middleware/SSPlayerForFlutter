@@ -26,10 +26,10 @@ import 'package:ssruntime_dart/framedata.dart' as fbs;
 typedef _Row = (gpu.BlendFactor, gpu.BlendFactor, gpu.BlendOperation);
 
 _Row _rgbOf(gpu.ColorBlendEquation e) => (
-      e.sourceColorBlendFactor,
-      e.destinationColorBlendFactor,
-      e.colorBlendOperation,
-    );
+  e.sourceColorBlendFactor,
+  e.destinationColorBlendFactor,
+  e.colorBlendOperation,
+);
 
 void main() {
   const one = gpu.BlendFactor.one;
@@ -59,8 +59,11 @@ void main() {
 
   test('every BlendType maps to its reference GL RGB state', () {
     for (final entry in reference.entries) {
-      expect(_rgbOf(FlutterGpuBackend.blendEquationFor(entry.key)), entry.value,
-          reason: '${entry.key.name} RGB state');
+      expect(
+        _rgbOf(FlutterGpuBackend.blendEquationFor(entry.key)),
+        entry.value,
+        reason: '${entry.key.name} RGB state',
+      );
     }
   });
 
@@ -75,11 +78,17 @@ void main() {
     // punched through the offscreen — instead of darkening it.
     for (final type in fbs.BlendType.values) {
       final e = FlutterGpuBackend.blendEquationFor(type);
-      expect(e.alphaBlendOperation, gpu.BlendOperation.add,
-          reason: '${type.name} alpha op');
+      expect(
+        e.alphaBlendOperation,
+        gpu.BlendOperation.add,
+        reason: '${type.name} alpha op',
+      );
       expect(e.sourceAlphaBlendFactor, one, reason: '${type.name} src alpha');
-      expect(e.destinationAlphaBlendFactor, oneMinusSrcAlpha,
-          reason: '${type.name} dst alpha');
+      expect(
+        e.destinationAlphaBlendFactor,
+        oneMinusSrcAlpha,
+        reason: '${type.name} dst alpha',
+      );
     }
   });
 
@@ -90,13 +99,15 @@ void main() {
         .where((t) => _rgbOf(FlutterGpuBackend.blendEquationFor(t)) == mix)
         .toSet();
     expect(
-        fellBack,
-        <fbs.BlendType>{
-          fbs.BlendType.Mix,
-          fbs.BlendType.Div2,
-          fbs.BlendType.Overlay2,
-        },
-        reason: 'Exclusion / Invert are fixed-function expressible; '
-            'they must not fall back to source-over');
+      fellBack,
+      <fbs.BlendType>{
+        fbs.BlendType.Mix,
+        fbs.BlendType.Div2,
+        fbs.BlendType.Overlay2,
+      },
+      reason:
+          'Exclusion / Invert are fixed-function expressible; '
+          'they must not fall back to source-over',
+    );
   });
 }

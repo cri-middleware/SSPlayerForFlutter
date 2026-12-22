@@ -56,21 +56,26 @@ void main() {
     );
   }
 
-  Map<int, Uint8List> packs(Uint8List child) =>
-      <int, Uint8List>{InstancePart.packHashOf(child): child};
+  Map<int, Uint8List> packs(Uint8List child) => <int, Uint8List>{
+    InstancePart.packHashOf(child): child,
+  };
 
   test('an instance child\'s clipping mask carries up to the parent\'s later '
       'parts', () {
     final a = assets;
     if (a == null) {
       markTestSkipped(
-          'InstancePropagation.ssab missing — run deploy-examples.sh');
+        'InstancePropagation.ssab missing — run deploy-examples.sh',
+      );
       return;
     }
     // Guard the guard: the fixture must actually mount its instance child, or
     // there is nothing to carry up and the test would assert nothing.
-    expect(InstancePart.readAll(a.parent), isNotEmpty,
-        reason: 'InstancePropagation must host an instance part');
+    expect(
+      InstancePart.readAll(a.parent),
+      isNotEmpty,
+      reason: 'InstancePropagation must host an instance part',
+    );
 
     final names = SsAnimeInfo(a.parent).animationNames;
     expect(names, isNotEmpty);
@@ -92,8 +97,10 @@ void main() {
       for (var i = 0; i < 60; i++) {
         player.update(const Duration(milliseconds: 33));
         final recorder = ui.PictureRecorder();
-        player.paint(ui.Canvas(recorder),
-            dst: const ui.Rect.fromLTWH(0, 0, 256, 256));
+        player.paint(
+          ui.Canvas(recorder),
+          dst: const ui.Rect.fromLTWH(0, 0, 256, 256),
+        );
         recorder.endRecording().dispose();
       }
 
@@ -105,8 +112,11 @@ void main() {
         // bake by bit.
         for (final w in plan.writers) {
           if (w.partIndex != kBubbledWriterPart) continue;
-          expect(plan.bubbled.any((b) => b.bit == w.bit), isTrue,
-              reason: 'the sentinel must pair a BubbledWriter by bit');
+          expect(
+            plan.bubbled.any((b) => b.bit == w.bit),
+            isTrue,
+            reason: 'the sentinel must pair a BubbledWriter by bit',
+          );
           if (!w.isClipping) continue;
           // A clipping writer's interval runs to the end of the tree, so its
           // bit reaches whatever the caller draws after the instance.
@@ -119,16 +129,23 @@ void main() {
       }
     }
 
-    expect(sawBubbled, isTrue,
-        reason: 'no frame carried a child clipping writer up into the parent '
-            'coverage — the InstancePropagation carry-over never fired');
-    expect(sawBitReachLaterPart, isTrue,
-        reason: "a carried-up clipping writer's bit must reach a parent part "
-            'drawn after the instance');
+    expect(
+      sawBubbled,
+      isTrue,
+      reason:
+          'no frame carried a child clipping writer up into the parent '
+          'coverage — the InstancePropagation carry-over never fired',
+    );
+    expect(
+      sawBitReachLaterPart,
+      isTrue,
+      reason:
+          "a carried-up clipping writer's bit must reach a parent part "
+          'drawn after the instance',
+    );
   });
 
-  test('the real CanvasBackend bakes the carried-up writers without throwing',
-      () {
+  test('the real CanvasBackend bakes the carried-up writers without throwing', () {
     final a = assets;
     if (a == null) {
       markTestSkipped('InstancePropagation.ssab missing');
@@ -143,16 +160,20 @@ void main() {
       instancePacks: packs(a.child),
     );
     addTearDown(player.dispose);
-    expect(player.setupAnimation(SsAnimeInfo(a.parent).animationNames.first),
-        isTrue);
+    expect(
+      player.setupAnimation(SsAnimeInfo(a.parent).animationNames.first),
+      isTrue,
+    );
     player.play();
 
     expect(() {
       for (var i = 0; i < 60; i++) {
         player.update(const Duration(milliseconds: 33));
         final recorder = ui.PictureRecorder();
-        player.paint(ui.Canvas(recorder),
-            dst: const ui.Rect.fromLTWH(0, 0, 256, 256));
+        player.paint(
+          ui.Canvas(recorder),
+          dst: const ui.Rect.fromLTWH(0, 0, 256, 256),
+        );
         recorder.endRecording().dispose();
       }
     }, returnsNormally);
@@ -165,29 +186,53 @@ class _CoveragePlanSpy implements RenderBackend {
   final List<MaskPlan> plans = <MaskPlan>[];
 
   @override
-  MaskContext? renderCoverage(DrawFrame frame, RenderHost host, MaskPlan plan,
-      Map<int, int> textureByRank) {
+  MaskContext? renderCoverage(
+    DrawFrame frame,
+    RenderHost host,
+    MaskPlan plan,
+    Map<int, int> textureByRank,
+  ) {
     plans.add(plan);
     return MaskContext(plan, null);
   }
 
   @override
-  void beginFrame(ui.Canvas canvas,
-      {ui.Rect? dst,
-      ui.Size? sourceSize,
-      SsRootTransform root = SsRootTransform.identity}) {}
+  void beginFrame(
+    ui.Canvas canvas, {
+    ui.Rect? dst,
+    ui.Size? sourceSize,
+    SsRootTransform root = SsRootTransform.identity,
+  }) {}
 
   @override
-  void emitTextured(ui.Canvas canvas, List<fbs.DrawBatch> batches, int from,
-      int to, DrawFrame frame, RenderHost host, PlayerMask masking) {}
+  void emitTextured(
+    ui.Canvas canvas,
+    List<fbs.DrawBatch> batches,
+    int from,
+    int to,
+    DrawFrame frame,
+    RenderHost host,
+    PlayerMask masking,
+  ) {}
 
   @override
-  void emitShape(ui.Canvas canvas, fbs.DrawBatch batch, DrawFrame frame,
-      RenderHost host, PlayerMask masking) {}
+  void emitShape(
+    ui.Canvas canvas,
+    fbs.DrawBatch batch,
+    DrawFrame frame,
+    RenderHost host,
+    PlayerMask masking,
+  ) {}
 
   @override
-  void emitEffect(ui.Canvas canvas, List<fbs.DrawBatch> batches, int from,
-      int to, DrawFrame frame, RenderHost host) {}
+  void emitEffect(
+    ui.Canvas canvas,
+    List<fbs.DrawBatch> batches,
+    int from,
+    int to,
+    DrawFrame frame,
+    RenderHost host,
+  ) {}
 
   @override
   set onResourcesReady(ui.VoidCallback? callback) {}
@@ -206,8 +251,6 @@ class _CoveragePlanSpy implements RenderBackend {
 
   @override
   void popTransform(ui.Canvas canvas) {}
-
-
 
   @override
   void dispose() {}

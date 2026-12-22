@@ -40,8 +40,11 @@ void main() {
 
     test('--wasm, --release and --profile are refused up front', () {
       for (final mode in ['--wasm', '--release', '--profile']) {
-        expect(noLiveReloadReason(['-d', 'chrome', mode]), isNotNull,
-            reason: mode);
+        expect(
+          noLiveReloadReason(['-d', 'chrome', mode]),
+          isNotNull,
+          reason: mode,
+        );
       }
     });
   });
@@ -109,10 +112,7 @@ void main() {
       expect(off.device, isFalse);
       expect(off.embeddedDir, isNull);
 
-      final on = SsWatchOptions.parse([
-        '--device',
-        '--embedded-dir=/tmp/emb',
-      ]);
+      final on = SsWatchOptions.parse(['--device', '--embedded-dir=/tmp/emb']);
       expect(on.device, isTrue);
       expect(on.embeddedDir, '/tmp/emb');
     });
@@ -146,10 +146,7 @@ void main() {
     });
 
     test('trims surrounding whitespace (a URI file may carry a newline)', () {
-      expect(
-        normalizeVmServiceUri('  ws://h:1/t/ws\n'),
-        'ws://h:1/t/ws',
-      );
+      expect(normalizeVmServiceUri('  ws://h:1/t/ws\n'), 'ws://h:1/t/ws');
     });
   });
 
@@ -163,10 +160,12 @@ void main() {
       expect(ssProjectStem('bare'), 'bare');
     });
 
-    test('a project whose name holds a dot keeps everything before the last',
-        () {
-      expect(ssProjectStem('src/My.Project/My.Project.sspj'), 'My.Project');
-    });
+    test(
+      'a project whose name holds a dot keeps everything before the last',
+      () {
+        expect(ssProjectStem('src/My.Project/My.Project.sspj'), 'My.Project');
+      },
+    );
 
     test('an asset dir keeps its last segment verbatim — it is a directory', () {
       expect(ssAssetDirStem('assets/spritestudio/Ringo'), 'Ringo');
@@ -184,21 +183,19 @@ void main() {
       Set<String> converted = const {'Ringo'},
       Set<String> projects = const {'Ringo', 'Doll'},
       bool packExists = true,
-    }) =>
-        routeEmbeddedPush(
-          assetDir: assetDir,
-          convertedStems: converted,
-          projectStems: projects,
-          packExists: () => packExists,
-        );
+    }) => routeEmbeddedPush(
+      assetDir: assetDir,
+      convertedStems: converted,
+      projectStems: projects,
+      packExists: () => packExists,
+    );
 
     test('pushes when the project reconverted and holds the pack', () {
       expect(route('assets/spritestudio/Ringo'), SsPushRouting.push);
     });
 
     test('an untouched project is an ordinary no-op, not a mismatch', () {
-      expect(route('assets/spritestudio/Doll'),
-          SsPushRouting.projectUnchanged);
+      expect(route('assets/spritestudio/Doll'), SsPushRouting.projectUnchanged);
     });
 
     test('an asset dir matching no project is reported, never silent', () {
@@ -206,8 +203,10 @@ void main() {
     });
 
     test('a reconverted project that emits no such pack is reported', () {
-      expect(route('assets/spritestudio/Ringo', packExists: false),
-          SsPushRouting.packMissing);
+      expect(
+        route('assets/spritestudio/Ringo', packExists: false),
+        SsPushRouting.packMissing,
+      );
     });
 
     test('the pack is only looked for once the names agree', () {

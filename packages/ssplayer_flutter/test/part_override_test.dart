@@ -89,8 +89,11 @@ void main() {
       final cells = info.cellNames('Ringo');
       expect(cells, contains('apple'));
       expect(cells, contains('effect3'));
-      expect(info.cellNames('Ringo.ssce'), isEmpty,
-          reason: 'the cellmap name carries no .ssce extension');
+      expect(
+        info.cellNames('Ringo.ssce'),
+        isEmpty,
+        reason: 'the cellmap name carries no .ssce extension',
+      );
       expect(info.cellNames('nope'), isEmpty);
     });
   });
@@ -107,15 +110,24 @@ void main() {
       // is precisely how a caller ends up holding a valid index and a failing
       // set, and why this is asserted.
       final apple = p.findPartIndex('apple');
-      expect(apple, greaterThanOrEqualTo(0),
-          reason: 'the name table does not depend on setup');
-      expect(p.setPartColorOverrideByIndex(apple, _blue, blendOp: SsBlendOp.mix), isFalse);
+      expect(
+        apple,
+        greaterThanOrEqualTo(0),
+        reason: 'the name table does not depend on setup',
+      );
+      expect(
+        p.setPartColorOverrideByIndex(apple, _blue, blendOp: SsBlendOp.mix),
+        isFalse,
+      );
       expect(p.setPartVisibilityOverrideByIndex(apple, true), isFalse);
       expect(p.setPartCellOverrideByIndex(apple, 'Ringo', 'effect3'), isFalse);
 
       // ...and start working the moment an animation is selected.
       expect(p.setupAnimation(_animations().first), isTrue);
-      expect(p.setPartColorOverrideByIndex(apple, _blue, blendOp: SsBlendOp.mix), isTrue);
+      expect(
+        p.setPartColorOverrideByIndex(apple, _blue, blendOp: SsBlendOp.mix),
+        isTrue,
+      );
     });
 
     test('rejects a negative part index without touching the Brain', () {
@@ -127,7 +139,10 @@ void main() {
       // absorb it rather than pass it to the Brain as a huge uint32.
       expect(p.setPartVisibilityOverrideByIndex(-1, true), isFalse);
       expect(p.clearPartVisibilityOverrideByIndex(-1), isFalse);
-      expect(p.setPartColorOverrideByIndex(-1, _blue, blendOp: SsBlendOp.mix), isFalse);
+      expect(
+        p.setPartColorOverrideByIndex(-1, _blue, blendOp: SsBlendOp.mix),
+        isFalse,
+      );
       expect(p.clearPartColorOverrideByIndex(-1), isFalse);
       expect(p.setPartCellOverrideByIndex(-1, 'Ringo', 'effect3'), isFalse);
       expect(p.clearPartCellOverrideByIndex(-1), isFalse);
@@ -140,10 +155,14 @@ void main() {
 
       expect(p.findPartIndex('no-such-part'), -1);
       expect(p.setPartVisibilityOverride('no-such-part', true), isFalse);
-      expect(p.setPartColorOverride('no-such-part', _blue, blendOp: SsBlendOp.mix),
-          isFalse);
-      expect(p.setPartCellOverride('no-such-part', 'Ringo', 'effect3'),
-          isFalse);
+      expect(
+        p.setPartColorOverride('no-such-part', _blue, blendOp: SsBlendOp.mix),
+        isFalse,
+      );
+      expect(
+        p.setPartCellOverride('no-such-part', 'Ringo', 'effect3'),
+        isFalse,
+      );
       expect(p.clearPartColorOverride('no-such-part'), isFalse);
     });
 
@@ -154,14 +173,23 @@ void main() {
       final apple = p.findPartIndex('apple');
 
       for (final priority in SsOverridePriority.values) {
-        expect(p.setPartColorOverrideByIndex(apple, _blue, blendOp: SsBlendOp.mul,
-                priority: priority),
-            isTrue,
-            reason: 'priority $priority should be accepted');
+        expect(
+          p.setPartColorOverrideByIndex(
+            apple,
+            _blue,
+            blendOp: SsBlendOp.mul,
+            priority: priority,
+          ),
+          isTrue,
+          reason: 'priority $priority should be accepted',
+        );
       }
       for (final op in SsBlendOp.values) {
-        expect(p.setPartColorOverrideByIndex(apple, _blue, blendOp: op), isTrue,
-            reason: 'blend op $op should be accepted');
+        expect(
+          p.setPartColorOverrideByIndex(apple, _blue, blendOp: op),
+          isTrue,
+          reason: 'blend op $op should be accepted',
+        );
       }
       expect(p.clearPartColorOverrideByIndex(apple), isTrue);
     });
@@ -177,7 +205,10 @@ void main() {
       // "this will be visible". `root` is a Null part.
       final root = p.findPartIndex('root');
       expect(root, greaterThanOrEqualTo(0));
-      expect(p.setPartColorOverrideByIndex(root, _blue, blendOp: SsBlendOp.mix), isTrue);
+      expect(
+        p.setPartColorOverrideByIndex(root, _blue, blendOp: SsBlendOp.mix),
+        isTrue,
+      );
     });
 
     test('four-corner colour override takes exactly four corners', () {
@@ -187,11 +218,14 @@ void main() {
       final apple = p.findPartIndex('apple');
 
       expect(
-          p.setPartColorOverrideCornersByIndex(
-              apple,
-              (leftTop: _blue, rightTop: _red, leftBottom: _red, rightBottom: _blue),
-              blendOp: SsBlendOp.mix),
-          isTrue);
+        p.setPartColorOverrideCornersByIndex(apple, (
+          leftTop: _blue,
+          rightTop: _red,
+          leftBottom: _red,
+          rightBottom: _blue,
+        ), blendOp: SsBlendOp.mix),
+        isTrue,
+      );
       expect(p.clearPartColorOverrideByIndex(apple), isTrue);
     });
 
@@ -205,10 +239,19 @@ void main() {
       // Resolution happens once, in `set`, so a bad name is caught
       // immediately rather than costing a lookup every frame.
       expect(p.setPartCellOverrideByIndex(apple, 'Ringo', 'effect3'), isTrue);
-      expect(p.setPartCellOverrideByIndex(apple, 'Ringo', 'no-such-cell'), isFalse);
-      expect(p.setPartCellOverrideByIndex(apple, 'no-such-cellmap', 'effect3'), isFalse);
+      expect(
+        p.setPartCellOverrideByIndex(apple, 'Ringo', 'no-such-cell'),
+        isFalse,
+      );
+      expect(
+        p.setPartCellOverrideByIndex(apple, 'no-such-cellmap', 'effect3'),
+        isFalse,
+      );
       // The `.ssce` extension is NOT part of the cellmap name.
-      expect(p.setPartCellOverrideByIndex(apple, 'Ringo.ssce', 'effect3'), isFalse);
+      expect(
+        p.setPartCellOverrideByIndex(apple, 'Ringo.ssce', 'effect3'),
+        isFalse,
+      );
     });
 
     test('cell override changes the UVs the Body reads', () {
@@ -228,36 +271,47 @@ void main() {
       p.update(const Duration(milliseconds: 16));
       final after = _uvsOf(p, apple);
 
-      expect(after, isNot(equals(before)),
-          reason: 'swapping to another cell must move the UVs');
+      expect(
+        after,
+        isNot(equals(before)),
+        reason: 'swapping to another cell must move the UVs',
+      );
 
       // (0, 0) — two empty names — is the documented revert sentinel.
       expect(p.setPartCellOverrideByIndex(apple, '', ''), isTrue);
       p.update(const Duration(milliseconds: 16));
-      expect(_uvsOf(p, apple), equals(before),
-          reason: 'reverting must restore the animation\'s own cell');
+      expect(
+        _uvsOf(p, apple),
+        equals(before),
+        reason: 'reverting must restore the animation\'s own cell',
+      );
     });
 
-    test('force-hide drops the part from draw_order; clearing brings it back',
-        () {
-      final p = _load();
-      if (p == null) return;
-      addTearDown(p.dispose);
-      final apple = p.findPartIndex('apple');
+    test(
+      'force-hide drops the part from draw_order; clearing brings it back',
+      () {
+        final p = _load();
+        if (p == null) return;
+        addTearDown(p.dispose);
+        final apple = p.findPartIndex('apple');
 
-      p.setupAnimation(_animations().first);
-      p.update(const Duration(milliseconds: 16));
-      expect(_drawnParts(p), contains(apple),
-          reason: 'the body should draw before anything is overridden');
+        p.setupAnimation(_animations().first);
+        p.update(const Duration(milliseconds: 16));
+        expect(
+          _drawnParts(p),
+          contains(apple),
+          reason: 'the body should draw before anything is overridden',
+        );
 
-      expect(p.setPartVisibilityOverrideByIndex(apple, true), isTrue);
-      p.update(const Duration(milliseconds: 16));
-      expect(_drawnParts(p), isNot(contains(apple)));
+        expect(p.setPartVisibilityOverrideByIndex(apple, true), isTrue);
+        p.update(const Duration(milliseconds: 16));
+        expect(_drawnParts(p), isNot(contains(apple)));
 
-      expect(p.clearPartVisibilityOverrideByIndex(apple), isTrue);
-      p.update(const Duration(milliseconds: 16));
-      expect(_drawnParts(p), contains(apple));
-    });
+        expect(p.clearPartVisibilityOverrideByIndex(apple), isTrue);
+        p.update(const Duration(milliseconds: 16));
+        expect(_drawnParts(p), contains(apple));
+      },
+    );
 
     // NB: `force = 2` (force-visible) is reserved by the Brain and always
     // fails. L2 takes a `bool hide`, so it is unreachable from this API by
@@ -281,12 +335,18 @@ void main() {
       p.update(const Duration(milliseconds: 16));
       expect(_drawnParts(p), containsAll(<int>[head, nose]));
 
-      expect(p.setPartVisibilityOverrideByIndex(head, true, cascade: true), isTrue);
+      expect(
+        p.setPartVisibilityOverrideByIndex(head, true, cascade: true),
+        isTrue,
+      );
       p.update(const Duration(milliseconds: 16));
       final drawn = _drawnParts(p);
       expect(drawn, isNot(contains(head)));
-      expect(drawn, isNot(contains(nose)),
-          reason: 'cascade must reach the descendant');
+      expect(
+        drawn,
+        isNot(contains(nose)),
+        reason: 'cascade must reach the descendant',
+      );
     });
 
     test('without cascade only the named part hides', () {
@@ -301,8 +361,11 @@ void main() {
       p.update(const Duration(milliseconds: 16));
       final drawn = _drawnParts(p);
       expect(drawn, isNot(contains(head)));
-      expect(drawn, contains(nose),
-          reason: 'a non-cascading hide must leave descendants alone');
+      expect(
+        drawn,
+        contains(nose),
+        reason: 'a non-cascading hide must leave descendants alone',
+      );
     });
 
     test('clearAllPartOverrides wipes every attribute at once', () {
@@ -345,27 +408,41 @@ void main() {
       p.update(const Duration(milliseconds: 16));
       final animCell = _uvsOf(p, apple);
 
-      p.setPartCellOverrideByIndex(apple, 'Ringo', 'effect3',
-          priority: SsOverridePriority.holdUntilNextAnimation);
+      p.setPartCellOverrideByIndex(
+        apple,
+        'Ringo',
+        'effect3',
+        priority: SsOverridePriority.holdUntilNextAnimation,
+      );
       p.update(const Duration(milliseconds: 16));
       final overridden = _uvsOf(p, apple);
       expect(overridden, isNot(equals(animCell)));
 
       p.setupAnimation(anims[1]);
       p.update(const Duration(milliseconds: 16));
-      expect(_uvsOf(p, apple), isNot(equals(overridden)),
-          reason: 'holdUntilNextAnimation must not survive setAnimation');
+      expect(
+        _uvsOf(p, apple),
+        isNot(equals(overridden)),
+        reason: 'holdUntilNextAnimation must not survive setAnimation',
+      );
 
       // Permanent survives the same transition.
       p.setupAnimation(anims[0]);
-      p.setPartCellOverrideByIndex(apple, 'Ringo', 'effect3',
-          priority: SsOverridePriority.permanent);
+      p.setPartCellOverrideByIndex(
+        apple,
+        'Ringo',
+        'effect3',
+        priority: SsOverridePriority.permanent,
+      );
       p.update(const Duration(milliseconds: 16));
       final permanent = _uvsOf(p, apple);
       p.setupAnimation(anims[1]);
       p.update(const Duration(milliseconds: 16));
-      expect(_uvsOf(p, apple), equals(permanent),
-          reason: 'permanent must survive setAnimation');
+      expect(
+        _uvsOf(p, apple),
+        equals(permanent),
+        reason: 'permanent must survive setAnimation',
+      );
     });
 
     test('a permanent COLOUR override survives setupAnimation, a '
@@ -391,32 +468,49 @@ void main() {
       }
 
       p.setupAnimation(anims[0]);
-      p.setPartColorOverrideByIndex(apple, _blue,
-          blendOp: SsBlendOp.mix, priority: SsOverridePriority.permanent);
+      p.setPartColorOverrideByIndex(
+        apple,
+        _blue,
+        blendOp: SsBlendOp.mix,
+        priority: SsOverridePriority.permanent,
+      );
       p.update(const Duration(milliseconds: 16));
       // Overriding a part the animation gave no PartColor makes the Brain emit
       // one — so its mere presence, with the override's RGB, is the proof.
-      expect(_colorRgbOf(p, apple), _isColor(_blue),
-          reason: 'the override must reach FrameData.parts_color');
+      expect(
+        _colorRgbOf(p, apple),
+        _isColor(_blue),
+        reason: 'the override must reach FrameData.parts_color',
+      );
 
       p.setupAnimation(anims[1]);
       p.update(const Duration(milliseconds: 16));
-      expect(_colorRgbOf(p, apple), _isColor(_blue),
-          reason: 'a permanent colour override must survive setupAnimation');
+      expect(
+        _colorRgbOf(p, apple),
+        _isColor(_blue),
+        reason: 'a permanent colour override must survive setupAnimation',
+      );
 
       // The other priority clears on the same transition, so the assertion
       // above is about the priority and not about colour overrides at large.
       p.setupAnimation(anims[0]);
       p.clearAllPartOverrides();
-      p.setPartColorOverrideByIndex(apple, _red,
-          blendOp: SsBlendOp.mix, priority: SsOverridePriority.holdUntilNextAnimation);
+      p.setPartColorOverrideByIndex(
+        apple,
+        _red,
+        blendOp: SsBlendOp.mix,
+        priority: SsOverridePriority.holdUntilNextAnimation,
+      );
       p.update(const Duration(milliseconds: 16));
       expect(_colorRgbOf(p, apple), _isColor(_red));
 
       p.setupAnimation(anims[1]);
       p.update(const Duration(milliseconds: 16));
-      expect(_colorRgbOf(p, apple), isNot(_isColor(_red)),
-          reason: 'holdUntilNextAnimation must not survive setupAnimation');
+      expect(
+        _colorRgbOf(p, apple),
+        isNot(_isColor(_red)),
+        reason: 'holdUntilNextAnimation must not survive setupAnimation',
+      );
     });
   });
 
@@ -438,7 +532,8 @@ void main() {
       setUp(() {
         said = <String>[];
         final previous = debugPrint;
-        debugPrint = (String? message, {int? wrapWidth}) => said.add(message ?? '');
+        debugPrint = (String? message, {int? wrapWidth}) =>
+            said.add(message ?? '');
         addTearDown(() => debugPrint = previous);
       });
 
@@ -466,8 +561,10 @@ void main() {
         addTearDown(player.dispose);
         await player.load(bytes, animationName: 'wait1', loadTextures: false);
 
-        expect(player.setPartCellOverride('apple', 'no_such_cellmap', 'no_cell'),
-            isFalse);
+        expect(
+          player.setPartCellOverride('apple', 'no_such_cellmap', 'no_cell'),
+          isFalse,
+        );
         expect(said.single, contains('"no_such_cellmap/no_cell"'));
         expect(said.single, isNot(contains('no such part')));
       });
@@ -490,8 +587,11 @@ void main() {
       if (bytes == null) return;
       final player = SpriteStudioPlayer();
       addTearDown(player.dispose);
-      await player.load(bytes,
-          animationName: _animations().first, loadTextures: false);
+      await player.load(
+        bytes,
+        animationName: _animations().first,
+        loadTextures: false,
+      );
 
       // An override changes the pose without changing
       // the frame number, so nothing would redraw unless L3 says so.
@@ -510,18 +610,25 @@ void main() {
       if (bytes == null) return;
       final player = SpriteStudioPlayer();
       addTearDown(player.dispose);
-      await player.load(bytes,
-          animationName: _animations().first, loadTextures: false);
+      await player.load(
+        bytes,
+        animationName: _animations().first,
+        loadTextures: false,
+      );
 
       var notifications = 0;
       player.addListener(() => notifications++);
 
-      expect(player.setPartVisibilityOverride('no-such-part', true),
-          isFalse);
-      expect(player.setPartCellOverride('apple', 'Ringo', 'no-such-cell'),
-          isFalse);
-      expect(notifications, 0,
-          reason: 'nothing changed, so nothing should repaint');
+      expect(player.setPartVisibilityOverride('no-such-part', true), isFalse);
+      expect(
+        player.setPartCellOverride('apple', 'Ringo', 'no-such-cell'),
+        isFalse,
+      );
+      expect(
+        notifications,
+        0,
+        reason: 'nothing changed, so nothing should repaint',
+      );
     });
 
     test('delegates by index and by name to the same part', () async {
@@ -529,15 +636,27 @@ void main() {
       if (bytes == null) return;
       final player = SpriteStudioPlayer();
       addTearDown(player.dispose);
-      await player.load(bytes,
-          animationName: _animations().first, loadTextures: false);
+      await player.load(
+        bytes,
+        animationName: _animations().first,
+        loadTextures: false,
+      );
 
       final apple = player.findPartIndex('apple');
       expect(apple, greaterThanOrEqualTo(0));
       expect(player.partNames.nameAt(apple), 'apple');
-      expect(player.setPartColorOverrideByIndex(apple, _blue, blendOp: SsBlendOp.mul), isTrue);
-      expect(player.setPartColorOverride('apple', _blue, blendOp: SsBlendOp.mul),
-          isTrue);
+      expect(
+        player.setPartColorOverrideByIndex(
+          apple,
+          _blue,
+          blendOp: SsBlendOp.mul,
+        ),
+        isTrue,
+      );
+      expect(
+        player.setPartColorOverride('apple', _blue, blendOp: SsBlendOp.mul),
+        isTrue,
+      );
       expect(player.clearPartColorOverride('apple'), isTrue);
     });
   });
@@ -566,8 +685,10 @@ Uint8List? _ringo() {
 SpriteStudioInternalPlayer? _load({bool setup = true}) {
   final bytes = _ringo();
   if (bytes == null) return null;
-  final p = SpriteStudioInternalPlayer.load(bytes,
-      backend: SpriteStudioBackend.canvas);
+  final p = SpriteStudioInternalPlayer.load(
+    bytes,
+    backend: SpriteStudioBackend.canvas,
+  );
   if (setup) p.setupAnimation(SsAnimeInfo(bytes).animationNames.first);
   return p;
 }
@@ -596,7 +717,10 @@ Set<int> _drawnParts(SpriteStudioInternalPlayer p) {
 List<double>? _colorRgbOf(SpriteStudioInternalPlayer p, int partIndex) {
   final fd = p.getFrameData(p.frameNo);
   final parts = fd?.parts;
-  if (fd == null || parts == null || partIndex < 0 || partIndex >= parts.length) {
+  if (fd == null ||
+      parts == null ||
+      partIndex < 0 ||
+      partIndex >= parts.length) {
     return null;
   }
   final pc = PartColor.read(fd.partsColor, parts[partIndex]);
@@ -606,10 +730,10 @@ List<double>? _colorRgbOf(SpriteStudioInternalPlayer p, int partIndex) {
 
 /// Matches [_colorRgbOf] against an 8-bit sRGB [ui.Color] (1/255 tolerance).
 Matcher _isColor(ui.Color c) => pairwiseCompare<double, double>(
-      <double>[c.r, c.g, c.b],
-      (expected, actual) => (expected - actual).abs() <= 1 / 255,
-      'matches the override colour',
-    );
+  <double>[c.r, c.g, c.b],
+  (expected, actual) => (expected - actual).abs() <= 1 / 255,
+  'matches the override colour',
+);
 
 /// The 10-float UV slice (lt, rt, lb, rb, center — texture PIXELS) of one part.
 List<double> _uvsOf(SpriteStudioInternalPlayer p, int partIndex) {

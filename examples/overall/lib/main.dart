@@ -22,10 +22,13 @@ import 'package:ssplayer_flutter/src/render/backend/gpu_capability.dart'
 /// the flutter_gpu backend (Impeller; mobile/desktop) instead of the Canvas
 /// default, or `scripts/run.sh --gpu`, which adds the engine switches that go
 /// with it. `gpu` falls back to Canvas where flutter_gpu is unavailable.
-const String _backendName =
-    String.fromEnvironment('SS_BACKEND', defaultValue: 'canvas');
-SpriteStudioBackend get _selectedBackend =>
-    _backendName == 'gpu' ? SpriteStudioBackend.gpu : SpriteStudioBackend.canvas;
+const String _backendName = String.fromEnvironment(
+  'SS_BACKEND',
+  defaultValue: 'canvas',
+);
+SpriteStudioBackend get _selectedBackend => _backendName == 'gpu'
+    ? SpriteStudioBackend.gpu
+    : SpriteStudioBackend.canvas;
 
 /// What the request actually resolved to — `gpu` is a *preference*, and an
 /// unavailable flutter_gpu downgrades it to Canvas without raising anything, so
@@ -126,7 +129,11 @@ class _PlayerPageState extends State<PlayerPage>
     // `Wait` out of a different animation pack, and Action02_Body authors EFCT
     // keys beside them. `Eye` is listed too — it is the pack the instance parts
     // reach into, and playing it alone is how to see what they mount.
-    'assets/spritestudio/Doll': <String>['Action01_Body', 'Action02_Body', 'Eye'],
+    'assets/spritestudio/Doll': <String>[
+      'Action01_Body',
+      'Action02_Body',
+      'Eye',
+    ],
   };
   static const _defaultSource = 'assets/spritestudio/Ringo';
   // Ringo's idle loop, which the demo opens on. A pack without it starts on its
@@ -177,8 +184,12 @@ class _PlayerPageState extends State<PlayerPage>
         .min(viewport.width / box.width, viewport.height / box.height)
         .clamp(_minScale, _maxScale);
     _view.value = Matrix4.identity()
-      ..translateByDouble((viewport.width - box.width * scale) / 2,
-          (viewport.height - box.height * scale) / 2, 0, 1)
+      ..translateByDouble(
+        (viewport.width - box.width * scale) / 2,
+        (viewport.height - box.height * scale) / 2,
+        0,
+        1,
+      )
       ..scaleByDouble(scale, scale, 1, 1);
   }
 
@@ -355,8 +366,9 @@ class _PlayerPageState extends State<PlayerPage>
   Future<void> _openDropped(String path) async {
     setState(() => _dragging = false);
     try {
-      final dir =
-          FileSystemEntity.isDirectorySync(path) ? path : File(path).parent.path;
+      final dir = FileSystemEntity.isDirectorySync(path)
+          ? path
+          : File(path).parent.path;
       final base = path.split(Platform.pathSeparator).last;
       final selected = base.toLowerCase().endsWith('.ssab')
           ? base.substring(0, base.length - '.ssab'.length)
@@ -367,8 +379,9 @@ class _PlayerPageState extends State<PlayerPage>
         setState(() => _status = 'no .ssab found in $dir');
         return;
       }
-      final chosen =
-          (selected != null && packs.contains(selected)) ? selected : packs.first;
+      final chosen = (selected != null && packs.contains(selected))
+          ? selected
+          : packs.first;
       setState(() {
         _bundle = _FileBundle();
         _assetDir = dir;
@@ -418,8 +431,9 @@ class _PlayerPageState extends State<PlayerPage>
         setState(() => _status = 'no .ssab found in $dir');
         return;
       }
-      final chosen =
-          (selected != null && packs.contains(selected)) ? selected : packs.first;
+      final chosen = (selected != null && packs.contains(selected))
+          ? selected
+          : packs.first;
       setState(() {
         _bundle = _MemoryBundle(files);
         _assetDir = dir;
@@ -455,14 +469,15 @@ class _PlayerPageState extends State<PlayerPage>
     }
   }
 
-  static List<String> _scanPacks(String dir) => Directory(dir)
-      .listSync()
-      .whereType<File>()
-      .map((f) => f.path.split(Platform.pathSeparator).last)
-      .where((n) => n.toLowerCase().endsWith('.ssab'))
-      .map((n) => n.substring(0, n.length - '.ssab'.length))
-      .toList()
-    ..sort();
+  static List<String> _scanPacks(String dir) =>
+      Directory(dir)
+          .listSync()
+          .whereType<File>()
+          .map((f) => f.path.split(Platform.pathSeparator).last)
+          .where((n) => n.toLowerCase().endsWith('.ssab'))
+          .map((n) => n.substring(0, n.length - '.ssab'.length))
+          .toList()
+        ..sort();
 
   // --- Dev live-reload (the SsLiveReload mixin) --------------------------
   // Hot-swaps the SpriteStudio art in place, playhead preserved — no `r`. The
@@ -624,17 +639,20 @@ class _PlayerPageState extends State<PlayerPage>
         onLeave: () => setState(() => _dragging = false),
         onDrop: (details) async {
           final path = details.items
-              .map((item) => switch (item) {
-                    DropFileItem() => item.localPath,
-                    DropDirectoryItem() => item.localPath,
-                    DropStringItem() => null,
-                  })
+              .map(
+                (item) => switch (item) {
+                  DropFileItem() => item.localPath,
+                  DropDirectoryItem() => item.localPath,
+                  DropStringItem() => null,
+                },
+              )
               .nonNulls
               .firstOrNull;
           if (path != null) return _openDropped(path);
           // A browser's drop has no filesystem path: read the item itself.
-          final item =
-              details.items.where((i) => i is! DropStringItem).firstOrNull;
+          final item = details.items
+              .where((i) => i is! DropStringItem)
+              .firstOrNull;
           if (item != null) return _openDroppedItem(item);
         },
         child: Column(
@@ -677,39 +695,41 @@ class _PlayerPageState extends State<PlayerPage>
                 // anchored top-left — a corner of anything bigger than the
                 // window. [LayoutBuilder] supplies the viewport so [_fitView] can
                 // set that starting transform itself.
-                child: LayoutBuilder(builder: (context, constraints) {
-                  final viewport = constraints.biggest;
-                  _viewport = viewport;
-                  if (viewBox != null && _fittedFor != viewBox) {
-                    _fittedFor = viewBox;
-                    // After this frame: the controller is a ValueNotifier, and
-                    // setting it mid-build would notify listeners during build.
-                    // Deliberately keyed on the box, not the viewport, so a window
-                    // resize leaves the framing the user chose alone.
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      if (mounted) _fitView(viewBox, viewport);
-                    });
-                  }
-                  return InteractiveViewer(
-                    transformationController: _view,
-                    minScale: _minScale,
-                    maxScale: _maxScale,
-                    // Before the first animation is selected there is no canvas to
-                    // size from; stay constrained until there is, since a null
-                    // width/height under unbounded constraints resolves to
-                    // infinity.
-                    constrained: viewBox == null,
-                    boundaryMargin: const EdgeInsets.all(double.infinity),
-                    // Unfitted: the 2x box is sized around an origin at its
-                    // centre, and the art is drawn at 1:1 inside it.
-                    child: SpriteStudioView(
-                      player: _player,
-                      width: viewBox?.width,
-                      height: viewBox?.height,
-                      fit: BoxFit.none,
-                    ),
-                  );
-                }),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final viewport = constraints.biggest;
+                    _viewport = viewport;
+                    if (viewBox != null && _fittedFor != viewBox) {
+                      _fittedFor = viewBox;
+                      // After this frame: the controller is a ValueNotifier, and
+                      // setting it mid-build would notify listeners during build.
+                      // Deliberately keyed on the box, not the viewport, so a window
+                      // resize leaves the framing the user chose alone.
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (mounted) _fitView(viewBox, viewport);
+                      });
+                    }
+                    return InteractiveViewer(
+                      transformationController: _view,
+                      minScale: _minScale,
+                      maxScale: _maxScale,
+                      // Before the first animation is selected there is no canvas to
+                      // size from; stay constrained until there is, since a null
+                      // width/height under unbounded constraints resolves to
+                      // infinity.
+                      constrained: viewBox == null,
+                      boundaryMargin: const EdgeInsets.all(double.infinity),
+                      // Unfitted: the 2x box is sized around an origin at its
+                      // centre, and the art is drawn at 1:1 inside it.
+                      child: SpriteStudioView(
+                        player: _player,
+                        width: viewBox?.width,
+                        height: viewBox?.height,
+                        fit: BoxFit.none,
+                      ),
+                    );
+                  },
+                ),
               ),
             ),
             Padding(
@@ -725,10 +745,9 @@ class _PlayerPageState extends State<PlayerPage>
                     height: 20,
                     child: Text(
                       _lastEvent,
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodyMedium
-                          ?.copyWith(color: Theme.of(context).colorScheme.primary),
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -743,11 +762,11 @@ class _PlayerPageState extends State<PlayerPage>
                   Text(
                     _backendReport,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: resolveBackend(_selectedBackend) !=
-                                  _selectedBackend
-                              ? Theme.of(context).colorScheme.error
-                              : null,
-                        ),
+                      color:
+                          resolveBackend(_selectedBackend) != _selectedBackend
+                          ? Theme.of(context).colorScheme.error
+                          : null,
+                    ),
                     textAlign: TextAlign.center,
                   ),
                 ],
@@ -760,9 +779,11 @@ class _PlayerPageState extends State<PlayerPage>
         // One-tap transport: pause when advancing, else resume (head-out when
         // stopped/finished). setState refreshes the icon to match.
         onPressed: () => setState(_player.togglePlayPause),
-        child: Icon((_player.isPlaying && !_player.isPausing)
-            ? Icons.pause
-            : Icons.play_arrow),
+        child: Icon(
+          (_player.isPlaying && !_player.isPausing)
+              ? Icons.pause
+              : Icons.play_arrow,
+        ),
       ),
     );
   }
@@ -770,16 +791,16 @@ class _PlayerPageState extends State<PlayerPage>
   // A dropdown with a small inline role label (sspj / ssab / anime), kept on one
   // row so it fits the AppBar's toolbar height.
   Widget _labeledMenu(String label, Widget menu) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('$label:', style: Theme.of(context).textTheme.labelSmall),
-            const SizedBox(width: 4),
-            menu,
-          ],
-        ),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 6),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('$label:', style: Theme.of(context).textTheme.labelSmall),
+        const SizedBox(width: 4),
+        menu,
+      ],
+    ),
+  );
 }
 
 /// AssetBundle whose keys are absolute filesystem paths, so a dropped folder's

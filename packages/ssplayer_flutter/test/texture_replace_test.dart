@@ -42,8 +42,10 @@ Future<Uint8List> _png(int w, int h, ui.Color color) async {
 Future<ui.Image> _image(int w, int h, ui.Color color) async {
   final recorder = ui.PictureRecorder();
   final canvas = ui.Canvas(recorder);
-  canvas.drawRect(ui.Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()),
-      ui.Paint()..color = color);
+  canvas.drawRect(
+    ui.Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()),
+    ui.Paint()..color = color,
+  );
   return recorder.endRecording().toImage(w, h);
 }
 
@@ -64,15 +66,23 @@ Future<Uint8List> _buildSsab() async {
     ],
     externalTextures: [
       ssab.ExternalTextureObjectBuilder(
-          nameHash: _extNameHash, name: 'costume.png'),
+        nameHash: _extNameHash,
+        name: 'costume.png',
+      ),
     ],
     embeddedAssets: [
       // Cellmap image: keyed by imagePathHash (same as the reader's lookup).
       ssab.EmbeddedAssetObjectBuilder(
-          nameHash: _commonImgHash, name: 'common.png', data: cellPng),
+        nameHash: _commonImgHash,
+        name: 'common.png',
+        data: cellPng,
+      ),
       // External texture: keyed by its own name_hash.
       ssab.EmbeddedAssetObjectBuilder(
-          nameHash: _extNameHash, name: 'costume.png', data: extPng),
+        nameHash: _extNameHash,
+        name: 'costume.png',
+        data: extPng,
+      ),
     ],
   ).toBytes();
 }
@@ -125,24 +135,26 @@ void main() {
       expect(original.debugDisposed, isTrue);
     });
 
-    test('a swap rebuilds the shader; retired shaders survive to flushRetired',
-        () {
-      final s0 = registry.shaderFor(_commonNameHash);
-      expect(s0, isNotNull);
+    test(
+      'a swap rebuilds the shader; retired shaders survive to flushRetired',
+      () {
+        final s0 = registry.shaderFor(_commonNameHash);
+        expect(s0, isNotNull);
 
-      registry.setOverride(_commonNameHash, replacement);
-      final s1 = registry.shaderFor(_commonNameHash);
-      expect(s1, isNotNull);
-      expect(identical(s0, s1), isFalse, reason: 'override must rebuild');
+        registry.setOverride(_commonNameHash, replacement);
+        final s1 = registry.shaderFor(_commonNameHash);
+        expect(s1, isNotNull);
+        expect(identical(s0, s1), isFalse, reason: 'override must rebuild');
 
-      registry.clearOverride(_commonNameHash);
-      final s2 = registry.shaderFor(_commonNameHash);
-      expect(identical(s1, s2), isFalse, reason: 'restore must rebuild');
+        registry.clearOverride(_commonNameHash);
+        final s2 = registry.shaderFor(_commonNameHash);
+        expect(identical(s1, s2), isFalse, reason: 'restore must rebuild');
 
-      // Frees the shaders retired by the two swaps; the live one keeps working.
-      registry.flushRetired();
-      expect(registry.shaderFor(_commonNameHash), isNotNull);
-    });
+        // Frees the shaders retired by the two swaps; the live one keeps working.
+        registry.flushRetired();
+        expect(registry.shaderFor(_commonNameHash), isNotNull);
+      },
+    );
   });
 
   group('SsTextureLoader loads both hash spaces', () {
@@ -196,7 +208,8 @@ void main() {
 
       final player = SpriteStudioInternalPlayer.load(
         bytes,
-        backend: SpriteStudioBackend.canvas, // no Impeller device in `flutter test`
+        backend:
+            SpriteStudioBackend.canvas, // no Impeller device in `flutter test`
       );
       addTearDown(player.dispose);
 
@@ -206,8 +219,12 @@ void main() {
         if (p == null) continue;
         final f = File('$assetDir/$p');
         if (!f.existsSync()) continue;
-        player.textures.register(cm.nameHash,
-            await SsTextureLoader.decodeImage(Uint8List.fromList(f.readAsBytesSync())));
+        player.textures.register(
+          cm.nameHash,
+          await SsTextureLoader.decodeImage(
+            Uint8List.fromList(f.readAsBytesSync()),
+          ),
+        );
       }
 
       final info = SsAnimeInfo(bytes);
@@ -235,7 +252,11 @@ void main() {
       // Restore: null reverts to the loaded original, pixel-for-pixel.
       expect(player.setCellmapTexture(hash, null), isTrue);
       final restored = await _snapshot(player);
-      expect(restored, base, reason: 'restore must reproduce the original frame');
+      expect(
+        restored,
+        base,
+        reason: 'restore must reproduce the original frame',
+      );
     });
   });
 }
@@ -244,9 +265,11 @@ void main() {
 Future<Uint8List> _snapshot(SpriteStudioInternalPlayer player) async {
   const w = 256, h = 256;
   final recorder = ui.PictureRecorder();
-  player.paint(ui.Canvas(recorder),
-      dst: const ui.Rect.fromLTWH(0, 0, w * 1.0, h * 1.0),
-      sourceSize: const ui.Size(w * 1.0, h * 1.0));
+  player.paint(
+    ui.Canvas(recorder),
+    dst: const ui.Rect.fromLTWH(0, 0, w * 1.0, h * 1.0),
+    sourceSize: const ui.Size(w * 1.0, h * 1.0),
+  );
   final image = await recorder.endRecording().toImage(w, h);
   final data = await image.toByteData();
   image.dispose();

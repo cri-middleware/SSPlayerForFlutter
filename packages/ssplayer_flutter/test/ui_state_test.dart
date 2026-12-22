@@ -244,22 +244,24 @@ void main() {
       );
     });
 
-    test('plays reduced_motion where normal falls back to the whole animation',
-        () {
-      expect(
-        _flat(_resolve(SsUiState.normal, 'calm_only', reducedMotion: true)),
-        ('calm_only', 40, 59, false),
-      );
-      expect(
-        _flat(_resolve(SsUiState.hover, 'calm_only', reducedMotion: true)),
-        ('calm_only', 40, 59, false),
-      );
-      // A state with a label of its own still holds it.
-      expect(
-        _flat(_resolve(SsUiState.pressed, 'calm_only', reducedMotion: true)),
-        ('calm_only', 20, 39, true),
-      );
-    });
+    test(
+      'plays reduced_motion where normal falls back to the whole animation',
+      () {
+        expect(
+          _flat(_resolve(SsUiState.normal, 'calm_only', reducedMotion: true)),
+          ('calm_only', 40, 59, false),
+        );
+        expect(
+          _flat(_resolve(SsUiState.hover, 'calm_only', reducedMotion: true)),
+          ('calm_only', 40, 59, false),
+        );
+        // A state with a label of its own still holds it.
+        expect(
+          _flat(_resolve(SsUiState.pressed, 'calm_only', reducedMotion: true)),
+          ('calm_only', 20, 39, true),
+        );
+      },
+    );
 
     test('holds normal where there is none', () {
       expect(

@@ -112,8 +112,11 @@ void main() {
     player.update(const Duration(milliseconds: 16));
     player.stop();
     expect(player.isPlaying, isFalse);
-    expect(player.isFinished, isFalse,
-        reason: 'a commanded stop is not a completion');
+    expect(
+      player.isFinished,
+      isFalse,
+      reason: 'a commanded stop is not a completion',
+    );
   });
 }
 

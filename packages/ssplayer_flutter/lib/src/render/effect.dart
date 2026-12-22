@@ -242,16 +242,18 @@ class EffectSlots {
     return state.partIndex != partIndex || !state.$hide;
   }
 
-  SsEffectSlot? _slotFor(EffectPart part) =>
-      _slots.putIfAbsent(part.partIndex, () {
-        // Seed = part_index ^ effect_name_hash, ForGodot's exact formula:
-        // deterministic (no clock, no RNG) yet different per part, so two parts
-        // playing the SAME effect don't emit in visual lockstep. The runtime
-        // overrides it entirely for effects authored with `is_lock_rand_seed`.
-        final seed = (part.partIndex ^ part.effectNameHash) & 0xFFFFFFFF;
-        // A null return (bad effect data) is cached too — do not retry per frame.
-        return ssRuntime.createEffectSlot(_resource, part.effectNameHash, seed);
-      });
+  SsEffectSlot? _slotFor(EffectPart part) => _slots.putIfAbsent(
+    part.partIndex,
+    () {
+      // Seed = part_index ^ effect_name_hash, ForGodot's exact formula:
+      // deterministic (no clock, no RNG) yet different per part, so two parts
+      // playing the SAME effect don't emit in visual lockstep. The runtime
+      // overrides it entirely for effects authored with `is_lock_rand_seed`.
+      final seed = (part.partIndex ^ part.effectNameHash) & 0xFFFFFFFF;
+      // A null return (bad effect data) is cached too — do not retry per frame.
+      return ssRuntime.createEffectSlot(_resource, part.effectNameHash, seed);
+    },
+  );
 
   void dispose() {
     for (final slot in _slots.values) {

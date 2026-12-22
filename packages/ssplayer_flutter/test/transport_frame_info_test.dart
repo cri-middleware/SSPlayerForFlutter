@@ -80,11 +80,18 @@ void main() {
     // Clear it by setting 0 (or any negative), which hands playback back to the
     // authored rate.
     player.setAnimation(player.animationNames.first);
-    expect(player.frameRate, authored * 2,
-        reason: 'a host override outlives the transition');
+    expect(
+      player.frameRate,
+      authored * 2,
+      reason: 'a host override outlives the transition',
+    );
 
     player.frameRate = 0;
-    expect(player.frameRate, authored, reason: 'clearing restores the pack rate');
+    expect(
+      player.frameRate,
+      authored,
+      reason: 'clearing restores the pack rate',
+    );
   });
 
   test('a frameRate override set before load reaches the player', () async {
@@ -100,7 +107,11 @@ void main() {
 
     player.frameRate = 48;
     player.loopCount = 3;
-    expect(player.frameRate, 48, reason: 'readable back before there is a pack');
+    expect(
+      player.frameRate,
+      48,
+      reason: 'readable back before there is a pack',
+    );
 
     await player.load(bytes, loadTextures: false);
     player.setAnimation(player.animationNames.first);
@@ -126,97 +137,128 @@ void main() {
     player.speedScale = 2.0;
 
     await player.reload(bytes, loadTextures: false);
-    expect(player.frameRate, authored * 2,
-        reason: 'the override outlives the swap, like speed does');
+    expect(
+      player.frameRate,
+      authored * 2,
+      reason: 'the override outlives the swap, like speed does',
+    );
     expect(player.speedScale, 2.0);
   });
 
-  test('isFinished latches on completion; justLooped marks the crossing tick',
-      () async {
-    final player = await loadedPlayer();
-    if (player == null) {
-      markTestSkipped('Basic.ssab missing — run deploy-examples.sh');
-      return;
-    }
+  test(
+    'isFinished latches on completion; justLooped marks the crossing tick',
+    () async {
+      final player = await loadedPlayer();
+      if (player == null) {
+        markTestSkipped('Basic.ssab missing — run deploy-examples.sh');
+        return;
+      }
 
-    // loop AFTER setup — setAnimation resets the Brain's loop counter.
-    player.loopCount = 1;
-    player.play();
-    expect(player.isFinished, isFalse, reason: 'a fresh play is not finished');
+      // loop AFTER setup — setAnimation resets the Brain's loop counter.
+      player.loopCount = 1;
+      player.play();
+      expect(
+        player.isFinished,
+        isFalse,
+        reason: 'a fresh play is not finished',
+      );
 
-    // Budget matches external_clock_test's proven-generous 2000x16ms.
-    for (var i = 0; i < 2000 && !player.isFinished; i++) {
+      // Budget matches external_clock_test's proven-generous 2000x16ms.
+      for (var i = 0; i < 2000 && !player.isFinished; i++) {
+        player.advance(const Duration(milliseconds: 16));
+      }
+      expect(player.isFinished, isTrue, reason: 'one loop should complete');
+      // Sticky: it stays true once set, which is why onAnimationFinished exists for the
+      // one-shot edge.
       player.advance(const Duration(milliseconds: 16));
-    }
-    expect(player.isFinished, isTrue, reason: 'one loop should complete');
-    // Sticky: it stays true once set, which is why onAnimationFinished exists for the
-    // one-shot edge.
-    player.advance(const Duration(milliseconds: 16));
-    expect(player.isFinished, isTrue);
+      expect(player.isFinished, isTrue);
 
-    // justLooped is the opposite shape — an edge cleared at the top of every
-    // update — so it only reads true inside the tick that crossed.
-    player.setAnimation(player.animationNames.first);
-    player.loopCount = -1;
-    player.play();
-    var sawLoopEdge = false;
-    for (var i = 0; i < 2000 && !sawLoopEdge; i++) {
+      // justLooped is the opposite shape — an edge cleared at the top of every
+      // update — so it only reads true inside the tick that crossed.
+      player.setAnimation(player.animationNames.first);
+      player.loopCount = -1;
+      player.play();
+      var sawLoopEdge = false;
+      for (var i = 0; i < 2000 && !sawLoopEdge; i++) {
+        player.advance(const Duration(milliseconds: 16));
+        sawLoopEdge = player.justLooped;
+      }
+      expect(
+        sawLoopEdge,
+        isTrue,
+        reason: 'an infinite loop must cross a boundary',
+      );
+      expect(
+        player.isFinished,
+        isFalse,
+        reason: 'an infinite loop never finishes',
+      );
+    },
+  );
+
+  test(
+    'isPlayingForward is the instantaneous heading, not the configured one',
+    () async {
+      final player = await loadedPlayer();
+      if (player == null) {
+        markTestSkipped('Basic.ssab missing — run deploy-examples.sh');
+        return;
+      }
+
+      player.loopCount = -1;
+      player.play();
       player.advance(const Duration(milliseconds: 16));
-      sawLoopEdge = player.justLooped;
-    }
-    expect(sawLoopEdge, isTrue, reason: 'an infinite loop must cross a boundary');
-    expect(player.isFinished, isFalse, reason: 'an infinite loop never finishes');
-  });
+      expect(player.isPlayingForward, isTrue);
 
-  test('isPlayingForward is the instantaneous heading, not the configured one',
-      () async {
-    final player = await loadedPlayer();
-    if (player == null) {
-      markTestSkipped('Basic.ssab missing — run deploy-examples.sh');
-      return;
-    }
-
-    player.loopCount = -1;
-    player.play();
-    player.advance(const Duration(milliseconds: 16));
-    expect(player.isPlayingForward, isTrue);
-
-    // A configured reverse flips it, and the two agree here.
-    player.setPlaybackDirection(
-        SsPlaybackDirection.backward, SsPlaybackStyle.normal);
-    player.advance(const Duration(milliseconds: 16));
-    expect(player.isPlayingForward, isFalse);
-    expect(player.playbackDirection, SsPlaybackDirection.backward);
-
-    // A negative speed is a *stop*, not a reversal, so it must not flip the
-    // heading — the trap the sibling players document.
-    player.setPlaybackDirection(
-        SsPlaybackDirection.forward, SsPlaybackStyle.normal);
-    player.advance(const Duration(milliseconds: 16));
-    player.speedScale = -2.0;
-    player.advance(const Duration(milliseconds: 16));
-    expect(player.isPlayingForward, isTrue,
-        reason: 'a negative speed stops the playhead rather than reversing it');
-    player.speedScale = 1.0;
-
-    // Ping-pong is where the two part company: the return leg runs backward
-    // while the *configured* heading still reads forward. This is the case a
-    // host gating audio has to be able to see, and the only way to see it.
-    player.setAnimation(player.animationNames.first);
-    player.loopCount = -1;
-    player.setPlaybackDirection(
-        SsPlaybackDirection.forward, SsPlaybackStyle.pingPong);
-    player.play();
-
-    var sawReturnLeg = false;
-    for (var i = 0; i < 2000 && !sawReturnLeg; i++) {
+      // A configured reverse flips it, and the two agree here.
+      player.setPlaybackDirection(
+        SsPlaybackDirection.backward,
+        SsPlaybackStyle.normal,
+      );
       player.advance(const Duration(milliseconds: 16));
-      sawReturnLeg = !player.isPlayingForward;
-    }
-    expect(sawReturnLeg, isTrue, reason: 'a ping-pong must turn around');
-    expect(player.playbackDirection, SsPlaybackDirection.forward,
-        reason: 'the configured heading is unchanged by the turn');
-  });
+      expect(player.isPlayingForward, isFalse);
+      expect(player.playbackDirection, SsPlaybackDirection.backward);
+
+      // A negative speed is a *stop*, not a reversal, so it must not flip the
+      // heading — the trap the sibling players document.
+      player.setPlaybackDirection(
+        SsPlaybackDirection.forward,
+        SsPlaybackStyle.normal,
+      );
+      player.advance(const Duration(milliseconds: 16));
+      player.speedScale = -2.0;
+      player.advance(const Duration(milliseconds: 16));
+      expect(
+        player.isPlayingForward,
+        isTrue,
+        reason: 'a negative speed stops the playhead rather than reversing it',
+      );
+      player.speedScale = 1.0;
+
+      // Ping-pong is where the two part company: the return leg runs backward
+      // while the *configured* heading still reads forward. This is the case a
+      // host gating audio has to be able to see, and the only way to see it.
+      player.setAnimation(player.animationNames.first);
+      player.loopCount = -1;
+      player.setPlaybackDirection(
+        SsPlaybackDirection.forward,
+        SsPlaybackStyle.pingPong,
+      );
+      player.play();
+
+      var sawReturnLeg = false;
+      for (var i = 0; i < 2000 && !sawReturnLeg; i++) {
+        player.advance(const Duration(milliseconds: 16));
+        sawReturnLeg = !player.isPlayingForward;
+      }
+      expect(sawReturnLeg, isTrue, reason: 'a ping-pong must turn around');
+      expect(
+        player.playbackDirection,
+        SsPlaybackDirection.forward,
+        reason: 'the configured heading is unchanged by the turn',
+      );
+    },
+  );
 }
 
 String? _firstExisting(List<String> paths) {

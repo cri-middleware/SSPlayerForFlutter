@@ -39,7 +39,8 @@ void main() {
       final f = File('$assetDir/$p');
       if (!f.existsSync()) continue;
       final img = await SsTextureLoader.decodeImage(
-          Uint8List.fromList(f.readAsBytesSync()));
+        Uint8List.fromList(f.readAsBytesSync()),
+      );
       player.textures.register(cm.nameHash, img);
     }
 
@@ -53,9 +54,11 @@ void main() {
     const w = 512, h = 512;
     final recorder = ui.PictureRecorder();
     final canvas = ui.Canvas(recorder);
-    player.paint(canvas,
-        dst: const ui.Rect.fromLTWH(0, 0, w * 1.0, h * 1.0),
-        sourceSize: const ui.Size(w * 1.0, h * 1.0));
+    player.paint(
+      canvas,
+      dst: const ui.Rect.fromLTWH(0, 0, w * 1.0, h * 1.0),
+      sourceSize: const ui.Size(w * 1.0, h * 1.0),
+    );
     final picture = recorder.endRecording();
     final image = await picture.toImage(w, h);
     final data = await image.toByteData(); // RGBA8888
@@ -69,10 +72,16 @@ void main() {
       }
     }
 
-    expect(nonTransparent, greaterThan(100),
-        reason: 'expected visible drawn pixels');
-    expect(distinct.length, greaterThan(2),
-        reason: 'expected textured (non-uniform) content, not a flat fill');
+    expect(
+      nonTransparent,
+      greaterThan(100),
+      reason: 'expected visible drawn pixels',
+    );
+    expect(
+      distinct.length,
+      greaterThan(2),
+      reason: 'expected textured (non-uniform) content, not a flat fill',
+    );
   });
 }
 

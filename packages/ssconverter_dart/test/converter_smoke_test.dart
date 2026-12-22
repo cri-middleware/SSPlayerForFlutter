@@ -26,22 +26,31 @@ void main() {
       final outEmbedded = '${tmp.path}/embedded';
 
       final retNormal = await conv.convert(sspj.path, outputDir: outNormal);
-      final retEmbedded =
-          await conv.convert(sspj.path, outputDir: outEmbedded, embedded: true);
+      final retEmbedded = await conv.convert(
+        sspj.path,
+        outputDir: outEmbedded,
+        embedded: true,
+      );
       expect(retNormal, outNormal);
       expect(retEmbedded, outEmbedded);
 
       final basic = File('$outNormal/Basic.ssab');
       final basicEmbedded = File('$outEmbedded/Basic.ssab');
       expect(basic.existsSync(), isTrue, reason: 'normal Basic.ssab written');
-      expect(basicEmbedded.existsSync(), isTrue,
-          reason: 'embedded Basic.ssab written');
+      expect(
+        basicEmbedded.existsSync(),
+        isTrue,
+        reason: 'embedded Basic.ssab written',
+      );
       expect(basic.lengthSync(), greaterThan(0));
       // Embedded inlines the textures, so it is strictly larger than the
       // reference (non-embedded) form — proves the `embedded` flag reaches the
       // Brain through the full FFI stack.
-      expect(basicEmbedded.lengthSync(), greaterThan(basic.lengthSync()),
-          reason: 'embedded .ssab inlines textures');
+      expect(
+        basicEmbedded.lengthSync(),
+        greaterThan(basic.lengthSync()),
+        reason: 'embedded .ssab inlines textures',
+      );
     } finally {
       await tmp.delete(recursive: true);
     }
@@ -49,8 +58,10 @@ void main() {
 
   test('throws SsConverterException for a missing .sspj', () async {
     await expectLater(
-      conv.convert('/no/such/project.sspj',
-          outputDir: '${Directory.systemTemp.path}/ssconvert_missing'),
+      conv.convert(
+        '/no/such/project.sspj',
+        outputDir: '${Directory.systemTemp.path}/ssconvert_missing',
+      ),
       throwsA(isA<SsConverterException>()),
     );
   });

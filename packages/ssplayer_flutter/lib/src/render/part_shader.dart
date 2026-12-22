@@ -126,7 +126,9 @@ class PartShader {
   /// index alone is an equivalent, simpler signal — exactly how the Body already
   /// tests PartColor.
   static PartShader? read(
-      List<fbs.PartAttributeShader>? shaders, fbs.PartState part) {
+    List<fbs.PartAttributeShader>? shaders,
+    fbs.PartState part,
+  ) {
     final idx = part.shader;
     if (idx < 0) return null;
     if (shaders == null || idx >= shaders.length) return null;

@@ -107,8 +107,9 @@ class SsProjectSync {
     bool? embedded,
     SsConverter converter = const SsConverter(),
   }) async {
-    final cfg =
-        SsProjectSyncConfig.resolve(projectRoot ?? Directory.current.path);
+    final cfg = SsProjectSyncConfig.resolve(
+      projectRoot ?? Directory.current.path,
+    );
     final srcDir = sourceDir ?? cfg.sourceDir;
     final outBase = outputDir ?? cfg.outputDir;
     final emb = embedded ?? cfg.embedded;

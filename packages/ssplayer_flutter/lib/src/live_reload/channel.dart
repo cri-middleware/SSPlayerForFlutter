@@ -161,18 +161,27 @@ class SsDevChannel {
     for (final t in _targets) {
       claimed.add(t.ssPlayer);
       if (!t.ssLiveReloadEnabled) continue;
-      out.add(_Reloadable(t.ssPlayer, t.ssAssetDir, t.ssPack,
-          onReloaded: t.ssOnLiveReloaded, onError: t.ssOnLiveReloadError));
+      out.add(
+        _Reloadable(
+          t.ssPlayer,
+          t.ssAssetDir,
+          t.ssPack,
+          onReloaded: t.ssOnLiveReloaded,
+          onError: t.ssOnLiveReloadError,
+        ),
+      );
     }
     for (final MapEntry(key: player, value: assetKey) in _assets.entries) {
       if (claimed.contains(player)) continue;
       final slash = assetKey.lastIndexOf('/');
       final file = assetKey.substring(slash + 1);
-      out.add(_Reloadable(
-        player,
-        slash < 0 ? '' : assetKey.substring(0, slash),
-        file.endsWith('.ssab') ? file.substring(0, file.length - 5) : file,
-      ));
+      out.add(
+        _Reloadable(
+          player,
+          slash < 0 ? '' : assetKey.substring(0, slash),
+          file.endsWith('.ssab') ? file.substring(0, file.length - 5) : file,
+        ),
+      );
     }
     return out;
   }
@@ -194,9 +203,9 @@ class SsDevChannel {
   Future<developer.ServiceExtensionResponse> _onReload(
     String method,
     Map<String, String> params,
-  ) async =>
-      developer.ServiceExtensionResponse.result(
-          jsonEncode(await handleReload(params)));
+  ) async => developer.ServiceExtensionResponse.result(
+    jsonEncode(await handleReload(params)),
+  );
 
   /// Applies one `ext.ssgen.reload` call and returns its result, the body of
   /// the service extension.
@@ -206,7 +215,8 @@ class SsDevChannel {
       final dir = params['dir'];
       final pack = params['pack'];
       final source =
-          params['source'] ?? (dir != null && dir.isNotEmpty ? 'file' : 'bytes');
+          params['source'] ??
+          (dir != null && dir.isNotEmpty ? 'file' : 'bytes');
 
       var reloaded = 0;
       int? animations;
@@ -238,8 +248,11 @@ class SsDevChannel {
         }
 
         try {
-          await target.player
-              .reload(bytes, bundle: bundle, baseAssetDir: baseDir);
+          await target.player.reload(
+            bytes,
+            bundle: bundle,
+            baseAssetDir: baseDir,
+          );
           animations = target.player.animationNames.length;
           target.onReloaded?.call();
           reloaded++;
@@ -263,8 +276,13 @@ class SsDevChannel {
 
 /// One player a push can reach, and where its pack lives.
 class _Reloadable {
-  _Reloadable(this.player, this.assetDir, this.pack,
-      {this.onReloaded, this.onError});
+  _Reloadable(
+    this.player,
+    this.assetDir,
+    this.pack, {
+    this.onReloaded,
+    this.onError,
+  });
 
   final SpriteStudioPlayer player;
   final String assetDir;

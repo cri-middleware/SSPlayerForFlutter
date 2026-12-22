@@ -14,9 +14,14 @@ import 'package:ssplayer_flutter/src/render/backend/gpu_capability.dart';
 // the GPU path.
 void main() {
   test('SpriteStudioBackend has the three expected kinds', () {
-    expect(SpriteStudioBackend.values,
-        containsAll([SpriteStudioBackend.auto, SpriteStudioBackend.canvas,
-          SpriteStudioBackend.gpu]));
+    expect(
+      SpriteStudioBackend.values,
+      containsAll([
+        SpriteStudioBackend.auto,
+        SpriteStudioBackend.canvas,
+        SpriteStudioBackend.gpu,
+      ]),
+    );
   });
 
   test('capability probe returns a bool without throwing', () {
@@ -28,8 +33,10 @@ void main() {
   });
 
   test('canvas is always resolved to canvas', () {
-    expect(resolveBackend(SpriteStudioBackend.canvas),
-        SpriteStudioBackend.canvas);
+    expect(
+      resolveBackend(SpriteStudioBackend.canvas),
+      SpriteStudioBackend.canvas,
+    );
   });
 
   test('auto/gpu resolve to gpu iff flutter_gpu is available', () {
@@ -44,7 +51,10 @@ void main() {
     // If this ever fails because the tester gained a GPU context, it is not a
     // bug — relax this expectation. It documents the current headless reality.
     expect(isFlutterGpuAvailable(), isFalse);
-    expect(resolveBackend(SpriteStudioBackend.auto), SpriteStudioBackend.canvas);
+    expect(
+      resolveBackend(SpriteStudioBackend.auto),
+      SpriteStudioBackend.canvas,
+    );
   });
 
   // A source-level guard, because nothing here can run a real draw: a
@@ -67,16 +77,26 @@ void main() {
       if (lines[i].contains('bindPipeline(')) direct.add(i + 1);
     }
     // Exactly one, and it is the one inside _beginDraw.
-    expect(direct, hasLength(1),
-        reason: 'bindPipeline must only be called from _beginDraw; found at '
-            'lines $direct');
+    expect(
+      direct,
+      hasLength(1),
+      reason:
+          'bindPipeline must only be called from _beginDraw; found at '
+          'lines $direct',
+    );
     final helper = source.indexOf('static void _beginDraw(');
     expect(helper, isNonNegative, reason: '_beginDraw helper is missing');
     final body = source.substring(helper, source.indexOf('}', helper));
-    expect(body.indexOf('clearBindings()'), isNonNegative,
-        reason: '_beginDraw must clear the pass bindings');
-    expect(body.indexOf('clearBindings()'), lessThan(body.indexOf('bindPipeline(')),
-        reason: 'bindings must be cleared BEFORE the pipeline is bound');
+    expect(
+      body.indexOf('clearBindings()'),
+      isNonNegative,
+      reason: '_beginDraw must clear the pass bindings',
+    );
+    expect(
+      body.indexOf('clearBindings()'),
+      lessThan(body.indexOf('bindPipeline(')),
+      reason: 'bindings must be cleared BEFORE the pipeline is bound',
+    );
   });
 }
 

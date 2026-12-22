@@ -60,8 +60,11 @@ void main() {
       final target = ring.acquire(64, 32);
       final previous = lastSeen[target];
       if (previous != null) {
-        expect(frame - previous, 3,
-            reason: 'target $target reused ${frame - previous} frames apart');
+        expect(
+          frame - previous,
+          3,
+          reason: 'target $target reused ${frame - previous} frames apart',
+        );
       }
       lastSeen[target] = frame;
     }

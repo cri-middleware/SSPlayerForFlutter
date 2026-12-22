@@ -60,9 +60,12 @@ void main() {
       if (image == null) continue;
       final file = File('$dir/$image');
       if (!file.existsSync()) continue;
-      player.textures.register(cellmap.nameHash,
-          await SsTextureLoader.decodeImage(
-              Uint8List.fromList(file.readAsBytesSync())));
+      player.textures.register(
+        cellmap.nameHash,
+        await SsTextureLoader.decodeImage(
+          Uint8List.fromList(file.readAsBytesSync()),
+        ),
+      );
     }
     expect(player.setupAnimation(anime.animations!.first.name!), isTrue);
   });
@@ -93,17 +96,32 @@ void main() {
       // Sub is `max(0, Cb - Cs)`: every channel is ≤ the backdrop, and the
       // backdrop's own coverage survives (a mode that ate alpha would punch a
       // transparent hole here instead of darkening).
-      expect(withSub.getUint8(i + 3), 255,
-          reason: 'SUB must not punch a hole in the opaque BG (byte $i)');
+      expect(
+        withSub.getUint8(i + 3),
+        255,
+        reason: 'SUB must not punch a hole in the opaque BG (byte $i)',
+      );
       for (var c = 0; c < 3; c++) {
-        expect(withSub.getUint8(i + c), lessThanOrEqualTo(backdrop.getUint8(i + c)),
-            reason: 'SUB brightened the BG at byte ${i + c} — the hallmark of '
-                'the single-pass `difference` approximation');
+        expect(
+          withSub.getUint8(i + c),
+          lessThanOrEqualTo(backdrop.getUint8(i + c)),
+          reason:
+              'SUB brightened the BG at byte ${i + c} — the hallmark of '
+              'the single-pass `difference` approximation',
+        );
       }
       if (withSub.getUint32(i) != backdrop.getUint32(i)) changed++;
     }
-    expect(covered, greaterThan(1000), reason: 'expected an opaque BG to compare against');
-    expect(changed, greaterThan(100), reason: 'the SUB part must actually draw');
+    expect(
+      covered,
+      greaterThan(1000),
+      reason: 'expected an opaque BG to compare against',
+    );
+    expect(
+      changed,
+      greaterThan(100),
+      reason: 'the SUB part must actually draw',
+    );
   });
 
   test('every mode draws something and leaves the opaque BG opaque', () async {
@@ -126,8 +144,10 @@ void main() {
 /// Renders one frame with every test part hidden except [only] (all of them when
 /// [only] is null), so the difference against the BG-only render isolates that
 /// one part's blend.
-Future<ByteData> _render(SpriteStudioInternalPlayer player,
-    {required String? only}) async {
+Future<ByteData> _render(
+  SpriteStudioInternalPlayer player, {
+  required String? only,
+}) async {
   for (final name in _testParts.keys) {
     player.setPartVisibilityOverride(name, name != only);
   }
@@ -136,9 +156,11 @@ Future<ByteData> _render(SpriteStudioInternalPlayer player,
   player.seek(5);
   player.update(Duration.zero);
   final recorder = ui.PictureRecorder();
-  player.paint(ui.Canvas(recorder),
-      dst: const ui.Rect.fromLTWH(0, 0, _w * 1.0, _h * 1.0),
-      sourceSize: const ui.Size(_w * 1.0, _h * 1.0));
+  player.paint(
+    ui.Canvas(recorder),
+    dst: const ui.Rect.fromLTWH(0, 0, _w * 1.0, _h * 1.0),
+    sourceSize: const ui.Size(_w * 1.0, _h * 1.0),
+  );
   final picture = recorder.endRecording();
   final image = await picture.toImage(_w, _h);
   final bytes = await image.toByteData(); // premultiplied RGBA8888

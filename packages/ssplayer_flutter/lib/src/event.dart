@@ -59,7 +59,8 @@ class SsUserData {
   final int? source;
 
   @override
-  String toString() => 'SsUserData(part: $partIndex, int: $integer, '
+  String toString() =>
+      'SsUserData(part: $partIndex, int: $integer, '
       'rect: $rect, point: $point, str: $string)';
 }
 
@@ -171,7 +172,8 @@ class SsAudioEvent {
   final int? source;
 
   @override
-  String toString() => 'SsAudioEvent(part: $partIndex, sound: "$soundName" '
+  String toString() =>
+      'SsAudioEvent(part: $partIndex, sound: "$soundName" '
       '(#$soundNameHash), loop: $loopNum)';
 }
 

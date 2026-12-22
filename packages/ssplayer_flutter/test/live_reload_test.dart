@@ -36,7 +36,9 @@ void main() {
       final player = await joined();
       final before = player.internal;
 
-      final result = await channel.handleReload({'dir': File(dir).absolute.path});
+      final result = await channel.handleReload({
+        'dir': File(dir).absolute.path,
+      });
       expect(result['ok'], isTrue);
       expect(result['reloaded'], 1);
       expect(player.internal, isNot(same(before)), reason: 'a new resource');
@@ -60,7 +62,9 @@ void main() {
       channel.register(target);
       addTearDown(() => channel.unregister(target));
 
-      final result = await channel.handleReload({'dir': File(dir).absolute.path});
+      final result = await channel.handleReload({
+        'dir': File(dir).absolute.path,
+      });
       expect(result['reloaded'], 1, reason: 'once, not once per registration');
       expect(target.reloaded, 1, reason: "the target's callback ran");
     });
@@ -72,9 +76,14 @@ void main() {
       channel.register(target);
       addTearDown(() => channel.unregister(target));
 
-      final result = await channel.handleReload({'dir': File(dir).absolute.path});
-      expect(result['reloaded'], 0,
-          reason: "the player's own registration does not go around it");
+      final result = await channel.handleReload({
+        'dir': File(dir).absolute.path,
+      });
+      expect(
+        result['reloaded'],
+        0,
+        reason: "the player's own registration does not go around it",
+      );
     });
   });
 

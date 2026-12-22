@@ -78,27 +78,27 @@ class SpriteStudioComponent extends PositionComponent {
     ComponentKey? key,
     Iterable<Component>? children,
   }) : this._(
-          bytes: ssab,
-          animation: animation,
-          baseAssetDir: baseAssetDir,
-          bundle: bundle,
-          loopCount: loopCount,
-          speedScale: speed,
-          subFrameEnabled: subFrame,
-          autoStart: autoStart,
-          onEvents: onEvents,
-          onAnimationStarted: onAnimationStarted,
-          onAnimationFinished: onAnimationFinished,
-          onAnimationLooped: onAnimationLooped,
-          position: position,
-          size: size,
-          scale: scale,
-          angle: angle,
-          anchor: anchor,
-          priority: priority,
-          key: key,
-          children: children,
-        );
+         bytes: ssab,
+         animation: animation,
+         baseAssetDir: baseAssetDir,
+         bundle: bundle,
+         loopCount: loopCount,
+         speedScale: speed,
+         subFrameEnabled: subFrame,
+         autoStart: autoStart,
+         onEvents: onEvents,
+         onAnimationStarted: onAnimationStarted,
+         onAnimationFinished: onAnimationFinished,
+         onAnimationLooped: onAnimationLooped,
+         position: position,
+         size: size,
+         scale: scale,
+         angle: angle,
+         anchor: anchor,
+         priority: priority,
+         key: key,
+         children: children,
+       );
 
   /// Plays a bundled `.ssab` resolved by asset key in [onLoad] (via [bundle],
   /// else the root bundle). Sibling reference textures and instance packs
@@ -125,26 +125,26 @@ class SpriteStudioComponent extends PositionComponent {
     ComponentKey? key,
     Iterable<Component>? children,
   }) : this._(
-          assetPath: assetPath,
-          animation: animation,
-          bundle: bundle,
-          loopCount: loopCount,
-          speedScale: speed,
-          subFrameEnabled: subFrame,
-          autoStart: autoStart,
-          onEvents: onEvents,
-          onAnimationStarted: onAnimationStarted,
-          onAnimationFinished: onAnimationFinished,
-          onAnimationLooped: onAnimationLooped,
-          position: position,
-          size: size,
-          scale: scale,
-          angle: angle,
-          anchor: anchor,
-          priority: priority,
-          key: key,
-          children: children,
-        );
+         assetPath: assetPath,
+         animation: animation,
+         bundle: bundle,
+         loopCount: loopCount,
+         speedScale: speed,
+         subFrameEnabled: subFrame,
+         autoStart: autoStart,
+         onEvents: onEvents,
+         onAnimationStarted: onAnimationStarted,
+         onAnimationFinished: onAnimationFinished,
+         onAnimationLooped: onAnimationLooped,
+         position: position,
+         size: size,
+         scale: scale,
+         angle: angle,
+         anchor: anchor,
+         priority: priority,
+         key: key,
+         children: children,
+       );
 
   SpriteStudioComponent._({
     Uint8List? bytes,
@@ -168,8 +168,8 @@ class SpriteStudioComponent extends PositionComponent {
     super.priority,
     super.key,
     super.children,
-  })  : _bytes = bytes,
-        _assetPath = assetPath;
+  }) : _bytes = bytes,
+       _assetPath = assetPath;
 
   final Uint8List? _bytes;
   final String? _assetPath;
@@ -269,11 +269,12 @@ class SpriteStudioComponent extends PositionComponent {
   Future<void> loadPlayer() async {
     final serial = ++_loadSerial;
     _loadError = null;
-    final player = SpriteStudioPlayer() // no vsync → Flame drives the clock
-      ..onEvents = onEvents
-      ..onAnimationStarted = onAnimationStarted
-      ..onAnimationFinished = onAnimationFinished
-      ..onAnimationLooped = onAnimationLooped;
+    final player =
+        SpriteStudioPlayer() // no vsync → Flame drives the clock
+          ..onEvents = onEvents
+          ..onAnimationStarted = onAnimationStarted
+          ..onAnimationFinished = onAnimationFinished
+          ..onAnimationLooped = onAnimationLooped;
 
     try {
       // Route by ctor: in-memory bytes keep the explicit baseAssetDir; an asset
@@ -320,13 +321,16 @@ class SpriteStudioComponent extends PositionComponent {
       // A load that was superseded, or outlived its component, is nobody's.
       if (serial != _loadSerial || isRemoving || isRemoved) return;
       _loadError = error;
-      FlutterError.reportError(FlutterErrorDetails(
-        exception: error,
-        stack: stack,
-        library: 'ssplayer_flame',
-        context: ErrorDescription(
-            'while loading ${_assetPath ?? 'a SpriteStudio pack from bytes'}'),
-      ));
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'ssplayer_flame',
+          context: ErrorDescription(
+            'while loading ${_assetPath ?? 'a SpriteStudio pack from bytes'}',
+          ),
+        ),
+      );
     }
   }
 
@@ -335,7 +339,8 @@ class SpriteStudioComponent extends PositionComponent {
     // Flame hands `dt` in seconds; L3 wants a Duration. Microsecond rounding is
     // well below one 60fps frame, so no visible drift.
     _player?.advance(
-        Duration(microseconds: (dt * Duration.microsecondsPerSecond).round()));
+      Duration(microseconds: (dt * Duration.microsecondsPerSecond).round()),
+    );
   }
 
   @override

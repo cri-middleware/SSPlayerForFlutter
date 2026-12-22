@@ -52,10 +52,10 @@ Float32List _identityWorld(int parts) {
 void main() {
   group('ShapeBuffers.countOf', () {
     ShapeBuffers buffersWith(List<int> counts, {int? verts}) => ShapeBuffers(
-          vertices: Float32List((verts ?? counts.length) * ShapeBuffers.stride),
-          boxCoords: Float32List((verts ?? counts.length) * ShapeBuffers.stride),
-          counts: Int32List.fromList(counts),
-        );
+      vertices: Float32List((verts ?? counts.length) * ShapeBuffers.stride),
+      boxCoords: Float32List((verts ?? counts.length) * ShapeBuffers.stride),
+      counts: Int32List.fromList(counts),
+    );
 
     test('a fixed stride, not a CSR prefix sum', () {
       // The whole point of the guard: unlike the mesh there is no offsets array,
@@ -100,26 +100,31 @@ void main() {
       Float32List? world,
       int parts = 1,
       double alphaScale = 1.0,
-    }) =>
-        DrawFrame(
-          frameData: fbs.FrameData(fbs.FrameDataObjectBuilder().toBytes()),
-          drawOrder: const <int>[0],
-          partByIndex: const [],
-          world: world ?? _identityWorld(parts),
-          local: Float32List(parts * DrawFrame.vertexStride),
-          uv: Float32List(parts * DrawFrame.vertexStride),
-          shape: ShapeBuffers(
-            vertices: rect.verts,
-            boxCoords: rect.box,
-            counts: rect.counts,
-          ),
-          alphaScale: alphaScale,
-        );
+    }) => DrawFrame(
+      frameData: fbs.FrameData(fbs.FrameDataObjectBuilder().toBytes()),
+      drawOrder: const <int>[0],
+      partByIndex: const [],
+      world: world ?? _identityWorld(parts),
+      local: Float32List(parts * DrawFrame.vertexStride),
+      uv: Float32List(parts * DrawFrame.vertexStride),
+      shape: ShapeBuffers(
+        vertices: rect.verts,
+        boxCoords: rect.box,
+        counts: rect.counts,
+      ),
+      alphaScale: alphaScale,
+    );
 
     test('bakes a center-first fan, not a quad', () {
-      final g = GeometryBuilder().buildShapeParts(<int>[0], frameWith(rect: _rectPart()))!;
+      final g = GeometryBuilder().buildShapeParts(<int>[
+        0,
+      ], frameWith(rect: _rectPart()))!;
 
-      expect(g.positions.length, 6 * 2, reason: '6 vertices: center + 4 + close');
+      expect(
+        g.positions.length,
+        6 * 2,
+        reason: '6 vertices: center + 4 + close',
+      );
       // (count - 2) triangles, all fanning from vertex 0 — a rectangle is 4
       // triangles from its center, NOT 2 across a diagonal, so a per-corner
       // gradient interpolates from the middle instead of creasing.
@@ -134,8 +139,9 @@ void main() {
       world[12] = 10.0; // tx
       world[13] = 20.0; // ty
 
-      final g = GeometryBuilder()
-          .buildShapeParts(<int>[0], frameWith(rect: _rectPart(), world: world))!;
+      final g = GeometryBuilder().buildShapeParts(<int>[
+        0,
+      ], frameWith(rect: _rectPart(), world: world))!;
 
       // center (0,0) -> (10, 20)
       expect(g.positions[0], 10.0);
@@ -146,7 +152,9 @@ void main() {
     });
 
     test('a shape samples no texture, so it carries no UVs', () {
-      final g = GeometryBuilder().buildShapeParts(<int>[0], frameWith(rect: _rectPart()))!;
+      final g = GeometryBuilder().buildShapeParts(<int>[
+        0,
+      ], frameWith(rect: _rectPart()))!;
       expect(g.texCoords, isNull);
       // Vertices.raw would assert on a length mismatch if this regressed.
       addTearDown(g.toVertices().dispose);
@@ -154,14 +162,17 @@ void main() {
     });
 
     test('without PartColor every vertex is white at the part alpha', () {
-      final g = GeometryBuilder().buildShapeParts(<int>[0], frameWith(rect: _rectPart()))!;
+      final g = GeometryBuilder().buildShapeParts(<int>[
+        0,
+      ], frameWith(rect: _rectPart()))!;
       // No PartState in partByIndex → alpha reads 1.0.
       expect(g.colors, everyElement(0xFFFFFFFF.toSigned(32)));
     });
 
     test('the instance chain scale reaches the plain path', () {
-      final g = GeometryBuilder()
-          .buildShapeParts(<int>[0], frameWith(rect: _rectPart(), alphaScale: 0.5))!;
+      final g = GeometryBuilder().buildShapeParts(<int>[
+        0,
+      ], frameWith(rect: _rectPart(), alphaScale: 0.5))!;
       // alphaOf folds the chain scale in; 0.5 -> 128 (0.5*255 rounds to 128).
       for (final c in g.colors) {
         expect((c >> 24) & 0xFF, 128);
@@ -178,21 +189,50 @@ void main() {
       }
       a.counts[1] = 6;
 
-      final g = GeometryBuilder()
-          .buildShapeParts(<int>[0, 1], frameWith(rect: a, parts: 2))!;
+      final g = GeometryBuilder().buildShapeParts(<int>[
+        0,
+        1,
+      ], frameWith(rect: a, parts: 2))!;
 
       expect(g.positions.length, 12 * 2);
       // A Shape batch is batchable (count > 1), so the second part's fan must be
       // rebased onto its vertex base or it would re-draw the first part.
-      expect(g.indices.sublist(0, 12), <int>[0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 5]);
-      expect(g.indices.sublist(12),
-          <int>[6, 7, 8, 6, 8, 9, 6, 9, 10, 6, 10, 11]);
+      expect(g.indices.sublist(0, 12), <int>[
+        0,
+        1,
+        2,
+        0,
+        2,
+        3,
+        0,
+        3,
+        4,
+        0,
+        4,
+        5,
+      ]);
+      expect(g.indices.sublist(12), <int>[
+        6,
+        7,
+        8,
+        6,
+        8,
+        9,
+        6,
+        9,
+        10,
+        6,
+        10,
+        11,
+      ]);
     });
 
     test('skips a part with no shape this frame', () {
       final r = _rectPart(partCount: 2, part: 0);
-      final g = GeometryBuilder()
-          .buildShapeParts(<int>[0, 1], frameWith(rect: r, parts: 2))!;
+      final g = GeometryBuilder().buildShapeParts(<int>[
+        0,
+        1,
+      ], frameWith(rect: r, parts: 2))!;
       // Part 1 has count 0 — it must contribute nothing, not a zero-area blob.
       expect(g.positions.length, 6 * 2);
       expect(g.indices.length, 4 * 3);
@@ -201,9 +241,17 @@ void main() {
     test('returns null when nothing in the run has geometry', () {
       final r = _rectPart();
       r.counts[0] = 0;
-      expect(GeometryBuilder().buildShapeParts(<int>[0], frameWith(rect: r)), isNull);
-      expect(GeometryBuilder().buildShapeParts(<int>[], frameWith(rect: _rectPart())),
-          isNull);
+      expect(
+        GeometryBuilder().buildShapeParts(<int>[0], frameWith(rect: r)),
+        isNull,
+      );
+      expect(
+        GeometryBuilder().buildShapeParts(
+          <int>[],
+          frameWith(rect: _rectPart()),
+        ),
+        isNull,
+      );
     });
   });
 
@@ -261,8 +309,11 @@ void main() {
         visibleInsideMask: false,
         quadGeometry: false,
       );
-      expect(mesh.drawableWriter, isFalse,
-          reason: 'a mesh writer would clip to the wrong shape');
+      expect(
+        mesh.drawableWriter,
+        isFalse,
+        reason: 'a mesh writer would clip to the wrong shape',
+      );
     });
 
     test('a Normal part is still a quad writer', () {
@@ -297,10 +348,16 @@ void main() {
       expect(shapes, isNotEmpty, reason: 'Shape.ssab should host shape parts');
       expect(writers, isNotEmpty, reason: 'ShapeMask should be a writer');
       for (final w in writers) {
-        expect(flags[w].drawableWriter, isTrue,
-            reason: 'a shape writer must be rasterisable, not dropped');
-        expect(flags[w].pureMask, isTrue,
-            reason: 'draw_as_mask makes it a pure mask');
+        expect(
+          flags[w].drawableWriter,
+          isTrue,
+          reason: 'a shape writer must be rasterisable, not dropped',
+        );
+        expect(
+          flags[w].pureMask,
+          isTrue,
+          reason: 'draw_as_mask makes it a pure mask',
+        );
       }
     });
 
@@ -311,7 +368,10 @@ void main() {
       }
       final player = SpriteStudioInternalPlayer.load(bytes);
       addTearDown(player.dispose);
-      expect(player.setupAnimation(SsAnimeInfo(bytes).animationNames.first), isTrue);
+      expect(
+        player.setupAnimation(SsAnimeInfo(bytes).animationNames.first),
+        isTrue,
+      );
       player.play();
       player.update(const Duration(milliseconds: 33));
       player.getFrameData(player.frameNo);
@@ -328,47 +388,54 @@ void main() {
 
       final live = <int>[
         for (var p = 0; p < shape.counts.length; p++)
-          if (shape.countOf(p) > 0) p
+          if (shape.countOf(p) > 0) p,
       ];
-      expect(live, isNotEmpty, reason: 'Shape.ssab must produce shape geometry');
+      expect(
+        live,
+        isNotEmpty,
+        reason: 'Shape.ssab must produce shape geometry',
+      );
       for (final p in live) {
         // Rectangle == center + 4 corners + closing vertex.
         expect(shape.countOf(p), 6);
       }
     });
 
-    test('box coords span the unit box and put the fan center at (0.5, 0.5)', () {
-      if (bytes == null) {
-        markTestSkipped('Shape.ssab missing');
-        return;
-      }
-      final player = SpriteStudioInternalPlayer.load(bytes);
-      addTearDown(player.dispose);
-      player.setupAnimation(SsAnimeInfo(bytes).animationNames.first);
-      player.play();
-      player.update(const Duration(milliseconds: 33));
-      player.getFrameData(player.frameNo);
+    test(
+      'box coords span the unit box and put the fan center at (0.5, 0.5)',
+      () {
+        if (bytes == null) {
+          markTestSkipped('Shape.ssab missing');
+          return;
+        }
+        final player = SpriteStudioInternalPlayer.load(bytes);
+        addTearDown(player.dispose);
+        player.setupAnimation(SsAnimeInfo(bytes).animationNames.first);
+        player.play();
+        player.update(const Duration(milliseconds: 33));
+        player.getFrameData(player.frameNo);
 
-      final shape = ShapeBuffers(
-        vertices: player.shapeVertices(),
-        boxCoords: player.shapeVertexBoxCoords(),
-        counts: player.shapeVertexCounts(),
-      );
-      final p = <int>[
-        for (var i = 0; i < shape.counts.length; i++)
-          if (shape.countOf(i) > 0) i
-      ].first;
-      final o = p * ShapeBuffers.stride;
+        final shape = ShapeBuffers(
+          vertices: player.shapeVertices(),
+          boxCoords: player.shapeVertexBoxCoords(),
+          counts: player.shapeVertexCounts(),
+        );
+        final p = <int>[
+          for (var i = 0; i < shape.counts.length; i++)
+            if (shape.countOf(i) > 0) i,
+        ].first;
+        final o = p * ShapeBuffers.stride;
 
-      // Vertex 0 is the fan's center — the bilinear weights there must be an
-      // even quarter each, which is what makes a gradient smooth.
-      expect(shape.boxCoords[o], closeTo(0.5, 1e-5));
-      expect(shape.boxCoords[o + 1], closeTo(0.5, 1e-5));
-      for (var v = 0; v < shape.countOf(p); v++) {
-        expect(shape.boxCoords[o + 2 * v], inInclusiveRange(0.0, 1.0));
-        expect(shape.boxCoords[o + 2 * v + 1], inInclusiveRange(0.0, 1.0));
-      }
-    });
+        // Vertex 0 is the fan's center — the bilinear weights there must be an
+        // even quarter each, which is what makes a gradient smooth.
+        expect(shape.boxCoords[o], closeTo(0.5, 1e-5));
+        expect(shape.boxCoords[o + 1], closeTo(0.5, 1e-5));
+        for (var v = 0; v < shape.countOf(p); v++) {
+          expect(shape.boxCoords[o + 2 * v], inInclusiveRange(0.0, 1.0));
+          expect(shape.boxCoords[o + 2 * v + 1], inInclusiveRange(0.0, 1.0));
+        }
+      },
+    );
 
     test('paint emits a Shape batch and draws without throwing', () {
       if (bytes == null) {
@@ -388,8 +455,9 @@ void main() {
         reason: 'Shape.ssab should emit Shape batches',
       );
       // A Shape batch reports no vertices — the counts SoA is the only truth.
-      for (final b in fd.drawBatches!
-          .where((b) => b.kind == fbs.DrawBatchKind.Shape)) {
+      for (final b in fd.drawBatches!.where(
+        (b) => b.kind == fbs.DrawBatchKind.Shape,
+      )) {
         expect(b.vertexCount, 0);
         expect(b.indexCount, 0);
         expect(b.textureHash, 0, reason: 'a pure-colour shape has no cell');

@@ -66,7 +66,10 @@ enum SsOverridePriority {
 /// composed alpha at the seam, so callers must NOT fold `PartState.alpha` in.
 int packRgba(ui.Color color) {
   int c(double v) => (v.clamp(0.0, 1.0) * 255.0 + 0.5).toInt();
-  return (c(color.r) << 24) | (c(color.g) << 16) | (c(color.b) << 8) | c(color.a);
+  return (c(color.r) << 24) |
+      (c(color.g) << 16) |
+      (c(color.b) << 8) |
+      c(color.a);
 }
 
 /// Pack-level part query table, read once from the `.ssab` `PartData` list:
@@ -91,8 +94,11 @@ class PartNameTable {
   const PartNameTable._(this._names, this._byName, this._skinnedMesh);
 
   /// Empty table: every lookup misses. Used for a pack with no parts.
-  static const PartNameTable empty =
-      PartNameTable._(<String>[], <String, int>{}, <bool>[]);
+  static const PartNameTable empty = PartNameTable._(
+    <String>[],
+    <String, int>{},
+    <bool>[],
+  );
 
   final List<String> _names;
   final Map<String, int> _byName;
@@ -131,14 +137,14 @@ class PartNameTable {
     final parts = ssab.SsAnimeBinary(ssabBytes).parts;
     if (parts == null || parts.isEmpty) return empty;
     final names = List<String>.generate(
-        parts.length, (i) => parts[i].name ?? '',
-        growable: false);
-    final skinnedMesh = List<bool>.generate(
-        parts.length, (i) {
-          final binding = parts[i].meshBinding;
-          return binding != null && (binding.influenceBone?.length ?? 0) > 0;
-        },
-        growable: false);
+      parts.length,
+      (i) => parts[i].name ?? '',
+      growable: false,
+    );
+    final skinnedMesh = List<bool>.generate(parts.length, (i) {
+      final binding = parts[i].meshBinding;
+      return binding != null && (binding.influenceBone?.length ?? 0) > 0;
+    }, growable: false);
     final byName = <String, int>{};
     for (var i = 0; i < names.length; i++) {
       final n = names[i];

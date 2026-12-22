@@ -24,8 +24,15 @@ class MaskContext {
 /// and the drawing player's local→coverage-UV affine. This is ONE part's
 /// resolved test.
 class MaskDraw {
-  const MaskDraw(this.bits, this.coverage, this.uvBasis, this.uvOffset,
-      {this.coverageHandle, this.tilesX = 1, this.tilesY = 1});
+  const MaskDraw(
+    this.bits,
+    this.coverage,
+    this.uvBasis,
+    this.uvOffset, {
+    this.coverageHandle,
+    this.tilesX = 1,
+    this.tilesY = 1,
+  });
 
   /// A test that fails everywhere: the part may only appear inside a mask and
   /// none reaches it ([MaskBits.drawsNothing]). Carries no coverage — the draw
@@ -161,10 +168,15 @@ class PlayerMask {
     final bits = t.plan.bitsAt(at, visibleInside: visibleInside);
     if (bits == null) return null;
     if (bits.drawsNothing) return MaskDraw.nothing;
-    return MaskDraw(bits, t.coverage, uvBasis, uvOffset,
-        coverageHandle: t.coverageHandle,
-        tilesX: t.plan.tilesX,
-        tilesY: t.plan.tilesY);
+    return MaskDraw(
+      bits,
+      t.coverage,
+      uvBasis,
+      uvOffset,
+      coverageHandle: t.coverageHandle,
+      tilesX: t.plan.tilesX,
+      tilesY: t.plan.tilesY,
+    );
   }
 
   /// The view handed to the sub-animation of the instance part with
@@ -176,7 +188,10 @@ class PlayerMask {
   /// sample the same bitmap. The composition is replaced, not composed — see
   /// [MaskComposition].
   PlayerMask forInstance(
-      MaskPartFlags instancePart, Float64List slot, List<int>? childSeq) {
+    MaskPartFlags instancePart,
+    Float64List slot,
+    List<int>? childSeq,
+  ) {
     final comp = MaskComposition.ofInstancePart(instancePart);
     if (tree == null) {
       return PlayerMask._(

@@ -48,27 +48,41 @@ void main() {
       renderBackendOverride: spy,
     );
     addTearDown(player.dispose);
-    expect(player.setupAnimation(SsAnimeInfo(bytes).animationNames.first),
-        isTrue);
+    expect(
+      player.setupAnimation(SsAnimeInfo(bytes).animationNames.first),
+      isTrue,
+    );
     player.play();
     player.update(const Duration(milliseconds: 33));
 
     final recorder = ui.PictureRecorder();
-    player.paint(ui.Canvas(recorder),
-        dst: const ui.Rect.fromLTWH(0, 0, 256, 256));
+    player.paint(
+      ui.Canvas(recorder),
+      dst: const ui.Rect.fromLTWH(0, 0, 256, 256),
+    );
     recorder.endRecording().dispose();
 
     // The recursion really visited a child — otherwise this test proves nothing.
-    expect(spy.pushTransforms, greaterThan(0),
-        reason: 'Instance.ssab must recurse into a child (pushTransform)');
+    expect(
+      spy.pushTransforms,
+      greaterThan(0),
+      reason: 'Instance.ssab must recurse into a child (pushTransform)',
+    );
     // …yet the per-frame hooks ran exactly once for the whole tree.
     expect(spy.beginFrames, 1);
     expect(spy.finishes, 1);
-    expect(spy.releaseCoverages, 1,
-        reason: 'releaseCoverage is per-frame, never per player — a child '
-            'must not drop the parent-tree coverage');
-    expect(spy.rewinds, 1,
-        reason: 'rewindShaderPools is per-frame, never per player');
+    expect(
+      spy.releaseCoverages,
+      1,
+      reason:
+          'releaseCoverage is per-frame, never per player — a child '
+          'must not drop the parent-tree coverage',
+    );
+    expect(
+      spy.rewinds,
+      1,
+      reason: 'rewindShaderPools is per-frame, never per player',
+    );
   });
 }
 
@@ -85,10 +99,12 @@ class _SpyBackend implements RenderBackend {
   set onResourcesReady(ui.VoidCallback? callback) {} // nothing async here
 
   @override
-  void beginFrame(ui.Canvas canvas,
-      {ui.Rect? dst,
-      ui.Size? sourceSize,
-      SsRootTransform root = SsRootTransform.identity}) {
+  void beginFrame(
+    ui.Canvas canvas, {
+    ui.Rect? dst,
+    ui.Size? sourceSize,
+    SsRootTransform root = SsRootTransform.identity,
+  }) {
     beginFrames++;
     lastRoot = root;
   }
@@ -108,24 +124,43 @@ class _SpyBackend implements RenderBackend {
   @override
   void popTransform(ui.Canvas canvas) {}
 
-
+  @override
+  void emitTextured(
+    ui.Canvas canvas,
+    List<fbs.DrawBatch> batches,
+    int from,
+    int to,
+    DrawFrame frame,
+    RenderHost host,
+    PlayerMask masking,
+  ) {}
 
   @override
-  void emitTextured(ui.Canvas canvas, List<fbs.DrawBatch> batches, int from,
-      int to, DrawFrame frame, RenderHost host, PlayerMask masking) {}
+  void emitShape(
+    ui.Canvas canvas,
+    fbs.DrawBatch batch,
+    DrawFrame frame,
+    RenderHost host,
+    PlayerMask masking,
+  ) {}
 
   @override
-  void emitShape(ui.Canvas canvas, fbs.DrawBatch batch, DrawFrame frame,
-      RenderHost host, PlayerMask masking) {}
+  void emitEffect(
+    ui.Canvas canvas,
+    List<fbs.DrawBatch> batches,
+    int from,
+    int to,
+    DrawFrame frame,
+    RenderHost host,
+  ) {}
 
   @override
-  void emitEffect(ui.Canvas canvas, List<fbs.DrawBatch> batches, int from,
-      int to, DrawFrame frame, RenderHost host) {}
-
-  @override
-  MaskContext? renderCoverage(DrawFrame frame, RenderHost host, MaskPlan plan,
-          Map<int, int> textureByRank) =>
-      null;
+  MaskContext? renderCoverage(
+    DrawFrame frame,
+    RenderHost host,
+    MaskPlan plan,
+    Map<int, int> textureByRank,
+  ) => null;
 
   @override
   void dispose() {}

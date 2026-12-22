@@ -23,7 +23,6 @@ class PartAttributeCellBuilder {
     fbBuilder.putUint32(cellmapNameHash);
     return fbBuilder.offset;
   }
-
 }
 
 class PartAttributeCellObjectBuilder extends fb.ObjectBuilder {
@@ -33,9 +32,8 @@ class PartAttributeCellObjectBuilder extends fb.ObjectBuilder {
   PartAttributeCellObjectBuilder({
     required int cellmapNameHash,
     required int nameHash,
-  })
-      : _cellmapNameHash = cellmapNameHash,
-        _nameHash = nameHash;
+  }) : _cellmapNameHash = cellmapNameHash,
+       _nameHash = nameHash;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -64,19 +62,13 @@ class Vec2Builder {
     fbBuilder.putFloat32(x);
     return fbBuilder.offset;
   }
-
 }
 
 class Vec2ObjectBuilder extends fb.ObjectBuilder {
   final double _x;
   final double _y;
 
-  Vec2ObjectBuilder({
-    required double x,
-    required double y,
-  })
-      : _x = x,
-        _y = y;
+  Vec2ObjectBuilder({required double x, required double y}) : _x = x, _y = y;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -107,7 +99,6 @@ class U8ColorBuilder {
     fbBuilder.putUint8(a);
     return fbBuilder.offset;
   }
-
 }
 
 class U8ColorObjectBuilder extends fb.ObjectBuilder {
@@ -121,11 +112,10 @@ class U8ColorObjectBuilder extends fb.ObjectBuilder {
     required int r,
     required int g,
     required int b,
-  })
-      : _a = a,
-        _r = r,
-        _g = g,
-        _b = b;
+  }) : _a = a,
+       _r = r,
+       _g = g,
+       _b = b;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -156,7 +146,6 @@ class SsAttributePartColorKeyValueColorBuilder {
     rgba();
     return fbBuilder.offset;
   }
-
 }
 
 class SsAttributePartColorKeyValueColorObjectBuilder extends fb.ObjectBuilder {
@@ -166,9 +155,8 @@ class SsAttributePartColorKeyValueColorObjectBuilder extends fb.ObjectBuilder {
   SsAttributePartColorKeyValueColorObjectBuilder({
     required U8ColorObjectBuilder rgba,
     required double rate,
-  })
-      : _rgba = rgba,
-        _rate = rate;
+  }) : _rgba = rgba,
+       _rate = rate;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -192,7 +180,13 @@ class PartAttributePartColorBuilder {
 
   final fb.Builder fbBuilder;
 
-  int finish(BlendType blendType, fb.StructBuilder lt, fb.StructBuilder rt, fb.StructBuilder lb, fb.StructBuilder rb) {
+  int finish(
+    BlendType blendType,
+    fb.StructBuilder lt,
+    fb.StructBuilder rt,
+    fb.StructBuilder lb,
+    fb.StructBuilder rb,
+  ) {
     rb();
     lb();
     rt();
@@ -201,7 +195,6 @@ class PartAttributePartColorBuilder {
     fbBuilder.putUint8(blendType.value);
     return fbBuilder.offset;
   }
-
 }
 
 class PartAttributePartColorObjectBuilder extends fb.ObjectBuilder {
@@ -217,12 +210,11 @@ class PartAttributePartColorObjectBuilder extends fb.ObjectBuilder {
     required SsAttributePartColorKeyValueColorObjectBuilder rt,
     required SsAttributePartColorKeyValueColorObjectBuilder lb,
     required SsAttributePartColorKeyValueColorObjectBuilder rb,
-  })
-      : _blendType = blendType,
-        _lt = lt,
-        _rt = rt,
-        _lb = lb,
-        _rb = rb;
+  }) : _blendType = blendType,
+       _lt = lt,
+       _rt = rt,
+       _lb = lb,
+       _rb = rb;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -250,7 +242,13 @@ class PartAttributeVertexBuilder {
 
   final fb.Builder fbBuilder;
 
-  int finish(fb.StructBuilder lt, fb.StructBuilder rt, fb.StructBuilder lb, fb.StructBuilder rb, fb.StructBuilder center) {
+  int finish(
+    fb.StructBuilder lt,
+    fb.StructBuilder rt,
+    fb.StructBuilder lb,
+    fb.StructBuilder rb,
+    fb.StructBuilder center,
+  ) {
     center();
     rb();
     lb();
@@ -258,7 +256,6 @@ class PartAttributeVertexBuilder {
     lt();
     return fbBuilder.offset;
   }
-
 }
 
 class PartAttributeVertexObjectBuilder extends fb.ObjectBuilder {
@@ -274,12 +271,11 @@ class PartAttributeVertexObjectBuilder extends fb.ObjectBuilder {
     required Vec2ObjectBuilder lb,
     required Vec2ObjectBuilder rb,
     required Vec2ObjectBuilder center,
-  })
-      : _lt = lt,
-        _rt = rt,
-        _lb = lb,
-        _rb = rb,
-        _center = center;
+  }) : _lt = lt,
+       _rt = rt,
+       _lb = lb,
+       _rb = rb,
+       _center = center;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -314,6 +310,7 @@ class PartAttributeDeformBuilder {
     fbBuilder.addOffset(0, offset);
     return fbBuilder.offset;
   }
+
   int addIndexOffset(int? offset) {
     fbBuilder.addOffset(1, offset);
     return fbBuilder.offset;
@@ -331,16 +328,17 @@ class PartAttributeDeformObjectBuilder extends fb.ObjectBuilder {
   PartAttributeDeformObjectBuilder({
     List<Vec2ObjectBuilder>? coordinate,
     List<int>? index,
-  })
-      : _coordinate = coordinate,
-        _index = index;
+  }) : _coordinate = coordinate,
+       _index = index;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
-    final int? coordinateOffset = _coordinate == null ? null
+    final int? coordinateOffset = _coordinate == null
+        ? null
         : fbBuilder.writeListOfStructs(_coordinate!);
-    final int? indexOffset = _index == null ? null
+    final int? indexOffset = _index == null
+        ? null
         : fbBuilder.writeListInt16(_index!);
     fbBuilder.startTable(2);
     fbBuilder.addOffset(0, coordinateOffset);
@@ -362,7 +360,21 @@ class PartAttributeShaderBuilder {
 
   final fb.Builder fbBuilder;
 
-  int finish(int idHash, double param0, double param1, double param2, double param3, double param4, double param5, double param6, double param7, int map0CellmapNameHash, int map0NameHash, int map1CellmapNameHash, int map1NameHash) {
+  int finish(
+    int idHash,
+    double param0,
+    double param1,
+    double param2,
+    double param3,
+    double param4,
+    double param5,
+    double param6,
+    double param7,
+    int map0CellmapNameHash,
+    int map0NameHash,
+    int map1CellmapNameHash,
+    int map1NameHash,
+  ) {
     fbBuilder.putUint32(map1NameHash);
     fbBuilder.putUint32(map1CellmapNameHash);
     fbBuilder.putUint32(map0NameHash);
@@ -378,7 +390,6 @@ class PartAttributeShaderBuilder {
     fbBuilder.putUint32(idHash);
     return fbBuilder.offset;
   }
-
 }
 
 class PartAttributeShaderObjectBuilder extends fb.ObjectBuilder {
@@ -410,20 +421,19 @@ class PartAttributeShaderObjectBuilder extends fb.ObjectBuilder {
     required int map0NameHash,
     required int map1CellmapNameHash,
     required int map1NameHash,
-  })
-      : _idHash = idHash,
-        _param0 = param0,
-        _param1 = param1,
-        _param2 = param2,
-        _param3 = param3,
-        _param4 = param4,
-        _param5 = param5,
-        _param6 = param6,
-        _param7 = param7,
-        _map0CellmapNameHash = map0CellmapNameHash,
-        _map0NameHash = map0NameHash,
-        _map1CellmapNameHash = map1CellmapNameHash,
-        _map1NameHash = map1NameHash;
+  }) : _idHash = idHash,
+       _param0 = param0,
+       _param1 = param1,
+       _param2 = param2,
+       _param3 = param3,
+       _param4 = param4,
+       _param5 = param5,
+       _param6 = param6,
+       _param7 = param7,
+       _map0CellmapNameHash = map0CellmapNameHash,
+       _map0NameHash = map0NameHash,
+       _map1CellmapNameHash = map1CellmapNameHash,
+       _map1NameHash = map1NameHash;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -458,7 +468,49 @@ class PartStateBuilder {
 
   final fb.Builder fbBuilder;
 
-  int finish(UpdateAttributeFlags updateFlag, double positionX, double positionY, double positionZ, double rotationX, double rotationY, double rotationZ, double scaleX, double scaleY, double localScaleX, double localScaleY, double alpha, double localAlpha, int priority, double pivotX, double pivotY, double anchorX, double anchorY, double sizeX, double sizeY, double uvTranslationX, double uvTranslationY, double uvRotationZ, double uvScaleX, double uvScaleY, double boundingRadius, double mask, double skewX, double skewY, int texture, int partIndex, int cell, int partColor, int shader, int vertex, int deform, bool flipH, bool flipV, bool $hide, bool imgFlipH, bool imgFlipV) {
+  int finish(
+    UpdateAttributeFlags updateFlag,
+    double positionX,
+    double positionY,
+    double positionZ,
+    double rotationX,
+    double rotationY,
+    double rotationZ,
+    double scaleX,
+    double scaleY,
+    double localScaleX,
+    double localScaleY,
+    double alpha,
+    double localAlpha,
+    int priority,
+    double pivotX,
+    double pivotY,
+    double anchorX,
+    double anchorY,
+    double sizeX,
+    double sizeY,
+    double uvTranslationX,
+    double uvTranslationY,
+    double uvRotationZ,
+    double uvScaleX,
+    double uvScaleY,
+    double boundingRadius,
+    double mask,
+    double skewX,
+    double skewY,
+    int texture,
+    int partIndex,
+    int cell,
+    int partColor,
+    int shader,
+    int vertex,
+    int deform,
+    bool flipH,
+    bool flipV,
+    bool $hide,
+    bool imgFlipH,
+    bool imgFlipV,
+  ) {
     fbBuilder.pad(3);
     fbBuilder.putBool(imgFlipV);
     fbBuilder.putBool(imgFlipH);
@@ -503,7 +555,6 @@ class PartStateBuilder {
     fbBuilder.putUint64(updateFlag.value);
     return fbBuilder.offset;
   }
-
 }
 
 class PartStateObjectBuilder extends fb.ObjectBuilder {
@@ -591,48 +642,47 @@ class PartStateObjectBuilder extends fb.ObjectBuilder {
     required bool $hide,
     required bool imgFlipH,
     required bool imgFlipV,
-  })
-      : _updateFlag = updateFlag,
-        _positionX = positionX,
-        _positionY = positionY,
-        _positionZ = positionZ,
-        _rotationX = rotationX,
-        _rotationY = rotationY,
-        _rotationZ = rotationZ,
-        _scaleX = scaleX,
-        _scaleY = scaleY,
-        _localScaleX = localScaleX,
-        _localScaleY = localScaleY,
-        _alpha = alpha,
-        _localAlpha = localAlpha,
-        _priority = priority,
-        _pivotX = pivotX,
-        _pivotY = pivotY,
-        _anchorX = anchorX,
-        _anchorY = anchorY,
-        _sizeX = sizeX,
-        _sizeY = sizeY,
-        _uvTranslationX = uvTranslationX,
-        _uvTranslationY = uvTranslationY,
-        _uvRotationZ = uvRotationZ,
-        _uvScaleX = uvScaleX,
-        _uvScaleY = uvScaleY,
-        _boundingRadius = boundingRadius,
-        _mask = mask,
-        _skewX = skewX,
-        _skewY = skewY,
-        _texture = texture,
-        _partIndex = partIndex,
-        _cell = cell,
-        _partColor = partColor,
-        _shader = shader,
-        _vertex = vertex,
-        _deform = deform,
-        _flipH = flipH,
-        _flipV = flipV,
-        _$hide = $hide,
-        _imgFlipH = imgFlipH,
-        _imgFlipV = imgFlipV;
+  }) : _updateFlag = updateFlag,
+       _positionX = positionX,
+       _positionY = positionY,
+       _positionZ = positionZ,
+       _rotationX = rotationX,
+       _rotationY = rotationY,
+       _rotationZ = rotationZ,
+       _scaleX = scaleX,
+       _scaleY = scaleY,
+       _localScaleX = localScaleX,
+       _localScaleY = localScaleY,
+       _alpha = alpha,
+       _localAlpha = localAlpha,
+       _priority = priority,
+       _pivotX = pivotX,
+       _pivotY = pivotY,
+       _anchorX = anchorX,
+       _anchorY = anchorY,
+       _sizeX = sizeX,
+       _sizeY = sizeY,
+       _uvTranslationX = uvTranslationX,
+       _uvTranslationY = uvTranslationY,
+       _uvRotationZ = uvRotationZ,
+       _uvScaleX = uvScaleX,
+       _uvScaleY = uvScaleY,
+       _boundingRadius = boundingRadius,
+       _mask = mask,
+       _skewX = skewX,
+       _skewY = skewY,
+       _texture = texture,
+       _partIndex = partIndex,
+       _cell = cell,
+       _partColor = partColor,
+       _shader = shader,
+       _vertex = vertex,
+       _deform = deform,
+       _flipH = flipH,
+       _flipV = flipV,
+       _$hide = $hide,
+       _imgFlipH = imgFlipH,
+       _imgFlipV = imgFlipV;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -696,7 +746,16 @@ class DrawBatchBuilder {
 
   final fb.Builder fbBuilder;
 
-  int finish(int startRank, int count, int textureHash, int vertexCount, int indexCount, BlendType blendType, DrawBatchKind kind, int flags) {
+  int finish(
+    int startRank,
+    int count,
+    int textureHash,
+    int vertexCount,
+    int indexCount,
+    BlendType blendType,
+    DrawBatchKind kind,
+    int flags,
+  ) {
     fbBuilder.pad(1);
     fbBuilder.putUint8(flags);
     fbBuilder.putUint8(kind.value);
@@ -708,7 +767,6 @@ class DrawBatchBuilder {
     fbBuilder.putUint16(startRank);
     return fbBuilder.offset;
   }
-
 }
 
 class DrawBatchObjectBuilder extends fb.ObjectBuilder {
@@ -730,15 +788,14 @@ class DrawBatchObjectBuilder extends fb.ObjectBuilder {
     required BlendType blendType,
     required DrawBatchKind kind,
     required int flags,
-  })
-      : _startRank = startRank,
-        _count = count,
-        _textureHash = textureHash,
-        _vertexCount = vertexCount,
-        _indexCount = indexCount,
-        _blendType = blendType,
-        _kind = kind,
-        _flags = flags;
+  }) : _startRank = startRank,
+       _count = count,
+       _textureHash = textureHash,
+       _vertexCount = vertexCount,
+       _indexCount = indexCount,
+       _blendType = blendType,
+       _kind = kind,
+       _flags = flags;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -777,34 +834,42 @@ class FrameDataBuilder {
     fbBuilder.addOffset(0, offset);
     return fbBuilder.offset;
   }
+
   int addCellsOffset(int? offset) {
     fbBuilder.addOffset(1, offset);
     return fbBuilder.offset;
   }
+
   int addPartsColorOffset(int? offset) {
     fbBuilder.addOffset(2, offset);
     return fbBuilder.offset;
   }
+
   int addShadersOffset(int? offset) {
     fbBuilder.addOffset(3, offset);
     return fbBuilder.offset;
   }
+
   int addVerticesOffset(int? offset) {
     fbBuilder.addOffset(4, offset);
     return fbBuilder.offset;
   }
+
   int addDeformsOffset(int? offset) {
     fbBuilder.addOffset(5, offset);
     return fbBuilder.offset;
   }
+
   int addDrawOrderOffset(int? offset) {
     fbBuilder.addOffset(6, offset);
     return fbBuilder.offset;
   }
+
   int addDrawBatchesOffset(int? offset) {
     fbBuilder.addOffset(7, offset);
     return fbBuilder.offset;
   }
+
   int addMaskIndicesOffset(int? offset) {
     fbBuilder.addOffset(8, offset);
     return fbBuilder.offset;
@@ -836,37 +901,47 @@ class FrameDataObjectBuilder extends fb.ObjectBuilder {
     List<int>? drawOrder,
     List<DrawBatchObjectBuilder>? drawBatches,
     List<int>? maskIndices,
-  })
-      : _parts = parts,
-        _cells = cells,
-        _partsColor = partsColor,
-        _shaders = shaders,
-        _vertices = vertices,
-        _deforms = deforms,
-        _drawOrder = drawOrder,
-        _drawBatches = drawBatches,
-        _maskIndices = maskIndices;
+  }) : _parts = parts,
+       _cells = cells,
+       _partsColor = partsColor,
+       _shaders = shaders,
+       _vertices = vertices,
+       _deforms = deforms,
+       _drawOrder = drawOrder,
+       _drawBatches = drawBatches,
+       _maskIndices = maskIndices;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
-    final int? partsOffset = _parts == null ? null
+    final int? partsOffset = _parts == null
+        ? null
         : fbBuilder.writeListOfStructs(_parts!);
-    final int? cellsOffset = _cells == null ? null
+    final int? cellsOffset = _cells == null
+        ? null
         : fbBuilder.writeListOfStructs(_cells!);
-    final int? partsColorOffset = _partsColor == null ? null
+    final int? partsColorOffset = _partsColor == null
+        ? null
         : fbBuilder.writeListOfStructs(_partsColor!);
-    final int? shadersOffset = _shaders == null ? null
+    final int? shadersOffset = _shaders == null
+        ? null
         : fbBuilder.writeListOfStructs(_shaders!);
-    final int? verticesOffset = _vertices == null ? null
+    final int? verticesOffset = _vertices == null
+        ? null
         : fbBuilder.writeListOfStructs(_vertices!);
-    final int? deformsOffset = _deforms == null ? null
-        : fbBuilder.writeList(_deforms!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    final int? drawOrderOffset = _drawOrder == null ? null
+    final int? deformsOffset = _deforms == null
+        ? null
+        : fbBuilder.writeList(
+            _deforms!.map((b) => b.getOrCreateOffset(fbBuilder)).toList(),
+          );
+    final int? drawOrderOffset = _drawOrder == null
+        ? null
         : fbBuilder.writeListUint16(_drawOrder!);
-    final int? drawBatchesOffset = _drawBatches == null ? null
+    final int? drawBatchesOffset = _drawBatches == null
+        ? null
         : fbBuilder.writeListOfStructs(_drawBatches!);
-    final int? maskIndicesOffset = _maskIndices == null ? null
+    final int? maskIndicesOffset = _maskIndices == null
+        ? null
         : fbBuilder.writeListUint16(_maskIndices!);
     fbBuilder.startTable(9);
     fbBuilder.addOffset(0, partsOffset);

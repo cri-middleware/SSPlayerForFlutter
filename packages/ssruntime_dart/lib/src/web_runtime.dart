@@ -54,8 +54,9 @@ Future<void> loadSsRuntime([String? moduleUrl]) async {
   // builds share one wasm-bindgen JS glue — only the `_bg.wasm` differs — so we
   // pick the wasm URL here and hand it to init, resolved against the JS module
   // URL so a caller-supplied `moduleUrl` keeps its sibling wasm.
-  final wasmName =
-      _wasmSupportsSimd() ? 'ssruntime_bg.wasm' : 'ssruntime_bg.nosimd.wasm';
+  final wasmName = _wasmSupportsSimd()
+      ? 'ssruntime_bg.wasm'
+      : 'ssruntime_bg.nosimd.wasm';
   final wasmUrl = Uri.parse(jsUrl).resolve(wasmName).toString();
   final mod = (await importModule(jsUrl.toJS).toDart);
   // wasm-bindgen `--target web`: the default export is the init function. Passing
@@ -86,10 +87,12 @@ bool _wasmSupportsSimd() {
   }
 }
 
-JSObject get _mod => _module ??
+JSObject get _mod =>
+    _module ??
     (throw StateError(
-        'ssruntime_dart: call `await loadSsRuntime()` before using the web '
-        'runtime.'));
+      'ssruntime_dart: call `await loadSsRuntime()` before using the web '
+      'runtime.',
+    ));
 
 JSFunction _class(String name) => _mod.getProperty(name.toJS) as JSFunction;
 
@@ -115,7 +118,8 @@ extension type _U8View._(JSUint8Array _) implements JSUint8Array {
   external _U8View(JSArrayBuffer buffer, int byteOffset, int length);
 }
 
-JSArrayBuffer get _buffer => _memory!.getProperty('buffer'.toJS) as JSArrayBuffer;
+JSArrayBuffer get _buffer =>
+    _memory!.getProperty('buffer'.toJS) as JSArrayBuffer;
 
 // Each reads through a fresh view and returns a COPY. `toDart` does not copy on
 // either web compiler — it casts on dart2js and wraps on dart2wasm, so the
@@ -131,8 +135,9 @@ Uint32List _u32(int ptr, int len) => len == 0
 Int32List _i32(int ptr, int len) => len == 0
     ? Int32List(0)
     : Int32List.fromList(_I32View(_buffer, ptr, len).toDart);
-Uint8List _u8(int ptr, int len) =>
-    len == 0 ? Uint8List(0) : Uint8List.fromList(_U8View(_buffer, ptr, len).toDart);
+Uint8List _u8(int ptr, int len) => len == 0
+    ? Uint8List(0)
+    : Uint8List.fromList(_U8View(_buffer, ptr, len).toDart);
 
 // --- js_interop shapes of the wasm-bindgen classes -------------------------
 
@@ -162,7 +167,10 @@ extension type _JsCtx(JSObject _) implements JSObject {
   external void set_speed_scale(double rate);
   external void set_frame_rate(int fps);
   external void set_frame_no(double frame);
-  external void set_animation_section(int startFrame, int endFrame); // Result → throws on error
+  external void set_animation_section(
+    int startFrame,
+    int endFrame,
+  ); // Result → throws on error
   // wasm-bindgen marshals WebPlaybackDirection / WebPlaybackStyle as their
   // numeric discriminants, so these cross as plain ints.
   external void set_playback_direction(int direction, int style);
@@ -226,7 +234,11 @@ extension type _JsCtx(JSObject _) implements JSObject {
   external int? get_track_frame_rate(int track);
   external void set_track_skip_frames(int track, bool skip);
   external bool? get_track_skip_frames(int track);
-  external void set_track_playback_direction(int track, int direction, int style);
+  external void set_track_playback_direction(
+    int track,
+    int direction,
+    int style,
+  );
   external int? get_track_playback_direction(int track);
   external int? get_track_playback_style(int track);
   external void set_track_loop_count(int track, int count);
@@ -257,12 +269,24 @@ extension type _JsCtx(JSObject _) implements JSObject {
   external void set_part_visibility_override(int part, int force, bool cascade);
   external void clear_part_visibility_override(int part);
   external void set_part_color_override(
-      int part, int blendOp, int rgba, int priorityMode);
+    int part,
+    int blendOp,
+    int rgba,
+    int priorityMode,
+  );
   external void set_part_color_override_corners(
-      int part, int blendOp, JSUint32Array rgbaLtRtLbRb, int priorityMode);
+    int part,
+    int blendOp,
+    JSUint32Array rgbaLtRtLbRb,
+    int priorityMode,
+  );
   external void clear_part_color_override(int part);
   external void set_part_cell_override(
-      int part, int cellmapNameHash, int cellNameHash, int priorityMode);
+    int part,
+    int cellmapNameHash,
+    int cellNameHash,
+    int priorityMode,
+  );
   external void clear_part_cell_override(int part);
   external void clear_all_part_overrides();
   external void free();
@@ -284,8 +308,16 @@ extension type _JsOwned(JSObject _) implements JSObject {
 }
 
 extension type _JsEffect(JSObject _) implements JSObject {
-  external bool step(JSObject ev, double parentFrame, double deltaSeconds,
-      double fps, bool parentLooped, bool yFlip, int vertStride, bool draw);
+  external bool step(
+    JSObject ev,
+    double parentFrame,
+    double deltaSeconds,
+    double fps,
+    bool parentLooped,
+    bool yFlip,
+    int vertStride,
+    bool draw,
+  );
   external int get_draw_plan_buf();
   external int get_draw_plan_len();
   external bool is_independent();
@@ -297,8 +329,13 @@ extension type _JsInstance(JSObject _) implements JSObject {
   // web/mod.rs SSRuntimeInstanceSlot::step — (ev, child_ctx, parent_frame,
   // delta_seconds, parent_looped); NO previous_child_frame (the slot tracks it
   // internally, same as the native C-API).
-  external bool step(JSObject ev, JSObject childCtx, double parentFrame,
-      double deltaSeconds, bool parentLooped);
+  external bool step(
+    JSObject ev,
+    JSObject childCtx,
+    double parentFrame,
+    double deltaSeconds,
+    bool parentLooped,
+  );
   external bool transitioned();
   external double child_frame_no();
   external bool child_looped();
@@ -382,7 +419,8 @@ class _WebRuntime implements SsRuntime {
 
   @override
   SsContext? createContext() {
-    final js = _class('SSRuntimeContext').callAsConstructor<JSObject>() as _JsCtx;
+    final js =
+        _class('SSRuntimeContext').callAsConstructor<JSObject>() as _JsCtx;
     return _WebContext(js);
   }
 
@@ -404,7 +442,9 @@ class _WebRuntime implements SsRuntime {
   @override
   void registerForGc(Object owner, {SsContext? context, SsResource? resource}) {
     if (context != null) _finalizer.attach(owner, _ctx(context), detach: owner);
-    if (resource != null) _finalizer.attach(owner, _res(resource), detach: owner);
+    if (resource != null) {
+      _finalizer.attach(owner, _res(resource), detach: owner);
+    }
   }
 
   @override
@@ -488,7 +528,8 @@ class _WebRuntime implements SsRuntime {
   int frameRate(SsContext context) => _ctx(context).get_frame_rate();
 
   @override
-  void setLoopCount(SsContext context, int count) => _ctx(context).set_loop_count(count);
+  void setLoopCount(SsContext context, int count) =>
+      _ctx(context).set_loop_count(count);
 
   @override
   void setSpeedScale(SsContext context, double rate) =>
@@ -504,8 +545,10 @@ class _WebRuntime implements SsRuntime {
 
   @override
   bool setAnimationSection(SsContext context, int startFrame, int endFrame) =>
-      _tracked(context,
-          () => _ctx(context).set_animation_section(startFrame, endFrame));
+      _tracked(
+        context,
+        () => _ctx(context).set_animation_section(startFrame, endFrame),
+      );
 
   @override
   void setPlaybackDirection(SsContext context, int direction, int style) =>
@@ -597,7 +640,10 @@ class _WebRuntime implements SsRuntime {
   @override
   Uint32List meshVertexOffsets(SsContext context) {
     final c = _ctx(context);
-    return _u32(c.get_mesh_vertex_offsets_buf(), c.get_mesh_vertex_offsets_len());
+    return _u32(
+      c.get_mesh_vertex_offsets_buf(),
+      c.get_mesh_vertex_offsets_len(),
+    );
   }
 
   @override
@@ -615,14 +661,19 @@ class _WebRuntime implements SsRuntime {
   @override
   Float32List shapeVertexBoxCoords(SsContext context) {
     final c = _ctx(context);
-    return _f32(c.get_shape_vertex_box_coords_buf(),
-        c.get_shape_vertex_box_coords_len());
+    return _f32(
+      c.get_shape_vertex_box_coords_buf(),
+      c.get_shape_vertex_box_coords_len(),
+    );
   }
 
   @override
   Int32List shapeVertexCounts(SsContext context) {
     final c = _ctx(context);
-    return _i32(c.get_shape_vertex_counts_buf(), c.get_shape_vertex_counts_len());
+    return _i32(
+      c.get_shape_vertex_counts_buf(),
+      c.get_shape_vertex_counts_len(),
+    );
   }
 
   @override
@@ -694,15 +745,23 @@ class _WebRuntime implements SsRuntime {
 
   @override
   bool crossfade(
-          SsContext context, int track, String name, double durationMs) =>
-      _tracked(
-          context, () => _ctx(context).crossfade(track, name, durationMs));
+    SsContext context,
+    int track,
+    String name,
+    double durationMs,
+  ) =>
+      _tracked(context, () => _ctx(context).crossfade(track, name, durationMs));
 
   @override
-  bool fadeTrack(SsContext context, int track, double targetAlpha,
-          double durationMs) =>
-      _tracked(context,
-          () => _ctx(context).fade_track(track, targetAlpha, durationMs));
+  bool fadeTrack(
+    SsContext context,
+    int track,
+    double targetAlpha,
+    double durationMs,
+  ) => _tracked(
+    context,
+    () => _ctx(context).fade_track(track, targetAlpha, durationMs),
+  );
 
   @override
   double? trackFadeProgress(SsContext context, int track) =>
@@ -746,11 +805,14 @@ class _WebRuntime implements SsRuntime {
 
   @override
   bool setTrackPlaybackDirection(
-          SsContext context, int track, int direction, int style) =>
-      _tracked(
-          context,
-          () => _ctx(context)
-              .set_track_playback_direction(track, direction, style));
+    SsContext context,
+    int track,
+    int direction,
+    int style,
+  ) => _tracked(
+    context,
+    () => _ctx(context).set_track_playback_direction(track, direction, style),
+  );
 
   @override
   int? trackPlaybackDirection(SsContext context, int track) =>
@@ -762,8 +824,7 @@ class _WebRuntime implements SsRuntime {
 
   @override
   bool setTrackLoopCount(SsContext context, int track, int count) =>
-      _tracked(
-          context, () => _ctx(context).set_track_loop_count(track, count));
+      _tracked(context, () => _ctx(context).set_track_loop_count(track, count));
 
   @override
   int? trackLoopCount(SsContext context, int track) =>
@@ -779,11 +840,13 @@ class _WebRuntime implements SsRuntime {
 
   @override
   bool setTrackOutgoingEventThreshold(
-          SsContext context, int track, double threshold) =>
-      _tracked(
-          context,
-          () => _ctx(context)
-              .set_track_outgoing_event_threshold(track, threshold));
+    SsContext context,
+    int track,
+    double threshold,
+  ) => _tracked(
+    context,
+    () => _ctx(context).set_track_outgoing_event_threshold(track, threshold),
+  );
 
   @override
   double? trackOutgoingEventThreshold(SsContext context, int track) =>
@@ -795,17 +858,22 @@ class _WebRuntime implements SsRuntime {
 
   @override
   int? addTrackSource(
-      SsContext context, int track, String name, double weight) {
+    SsContext context,
+    int track,
+    String name,
+    double weight,
+  ) {
     int? handle;
-    _tracked(context,
-        () => handle = _ctx(context).add_track_source(track, name, weight));
+    _tracked(
+      context,
+      () => handle = _ctx(context).add_track_source(track, name, weight),
+    );
     return handle;
   }
 
   @override
   bool setSourceWeight(SsContext context, int source, double weight) =>
-      _tracked(
-          context, () => _ctx(context).set_source_weight(source, weight));
+      _tracked(context, () => _ctx(context).set_source_weight(source, weight));
 
   @override
   double? sourceWeight(SsContext context, int source) =>
@@ -821,9 +889,13 @@ class _WebRuntime implements SsRuntime {
 
   @override
   bool setSourceEventThreshold(
-          SsContext context, int source, double threshold) =>
-      _tracked(context,
-          () => _ctx(context).set_source_event_threshold(source, threshold));
+    SsContext context,
+    int source,
+    double threshold,
+  ) => _tracked(
+    context,
+    () => _ctx(context).set_source_event_threshold(source, threshold),
+  );
 
   @override
   double? sourceEventThreshold(SsContext context, int source) =>
@@ -849,30 +921,60 @@ class _WebRuntime implements SsRuntime {
       _ctx(context).find_part_index(partName);
 
   @override
-  bool setPartVisibilityOverride(SsContext context, int part, int force,
-          {required bool cascade}) =>
-      _tracked(context,
-          () => _ctx(context).set_part_visibility_override(part, force, cascade));
+  bool setPartVisibilityOverride(
+    SsContext context,
+    int part,
+    int force, {
+    required bool cascade,
+  }) => _tracked(
+    context,
+    () => _ctx(context).set_part_visibility_override(part, force, cascade),
+  );
 
   @override
-  bool clearPartVisibilityOverride(SsContext context, int part) =>
-      _tracked(context, () => _ctx(context).clear_part_visibility_override(part));
+  bool clearPartVisibilityOverride(SsContext context, int part) => _tracked(
+    context,
+    () => _ctx(context).clear_part_visibility_override(part),
+  );
 
   @override
-  bool setPartColorOverride(SsContext context, int part, int blendOp, int rgba,
-          int priorityMode) =>
-      _tracked(context, () => _ctx(context)
-          .set_part_color_override(part, blendOp, rgba, priorityMode));
+  bool setPartColorOverride(
+    SsContext context,
+    int part,
+    int blendOp,
+    int rgba,
+    int priorityMode,
+  ) => _tracked(
+    context,
+    () => _ctx(
+      context,
+    ).set_part_color_override(part, blendOp, rgba, priorityMode),
+  );
 
   @override
-  bool setPartColorOverrideCorners(SsContext context, int part, int blendOp,
-      Uint32List rgbaLtRtLbRb, int priorityMode) {
+  bool setPartColorOverrideCorners(
+    SsContext context,
+    int part,
+    int blendOp,
+    Uint32List rgbaLtRtLbRb,
+    int priorityMode,
+  ) {
     if (rgbaLtRtLbRb.length != 4) {
-      throw ArgumentError.value(rgbaLtRtLbRb, 'rgbaLtRtLbRb',
-          'must hold exactly 4 packed corners (lt, rt, lb, rb)');
+      throw ArgumentError.value(
+        rgbaLtRtLbRb,
+        'rgbaLtRtLbRb',
+        'must hold exactly 4 packed corners (lt, rt, lb, rb)',
+      );
     }
-    return _tracked(context, () => _ctx(context).set_part_color_override_corners(
-        part, blendOp, rgbaLtRtLbRb.toJS, priorityMode));
+    return _tracked(
+      context,
+      () => _ctx(context).set_part_color_override_corners(
+        part,
+        blendOp,
+        rgbaLtRtLbRb.toJS,
+        priorityMode,
+      ),
+    );
   }
 
   @override
@@ -880,10 +982,18 @@ class _WebRuntime implements SsRuntime {
       _tracked(context, () => _ctx(context).clear_part_color_override(part));
 
   @override
-  bool setPartCellOverride(SsContext context, int part, int cellmapNameHash,
-          int cellNameHash, int priorityMode) =>
-      _tracked(context, () => _ctx(context).set_part_cell_override(
-          part, cellmapNameHash, cellNameHash, priorityMode));
+  bool setPartCellOverride(
+    SsContext context,
+    int part,
+    int cellmapNameHash,
+    int cellNameHash,
+    int priorityMode,
+  ) => _tracked(
+    context,
+    () => _ctx(
+      context,
+    ).set_part_cell_override(part, cellmapNameHash, cellNameHash, priorityMode),
+  );
 
   @override
   bool clearPartCellOverride(SsContext context, int part) =>
@@ -895,12 +1005,22 @@ class _WebRuntime implements SsRuntime {
 
   @override
   SsEffectSlot? createEffectSlot(
-      SsResource resource, int effectNameHash, int seed) {
+    SsResource resource,
+    int effectNameHash,
+    int seed,
+  ) {
     try {
-      final create = _class('SSRuntimeEffectSlot').getProperty('create'.toJS)
-          as JSFunction;
-      final js = create.callAsFunction(null, _res(resource),
-          effectNameHash.toJS, seed.toJS) as _JsEffect?;
+      final create =
+          _class('SSRuntimeEffectSlot').getProperty('create'.toJS)
+              as JSFunction;
+      final js =
+          create.callAsFunction(
+                null,
+                _res(resource),
+                effectNameHash.toJS,
+                seed.toJS,
+              )
+              as _JsEffect?;
       return js == null ? null : _WebEffectSlot(js);
     } catch (_) {
       return null;
@@ -938,8 +1058,16 @@ class _WebRuntime implements SsRuntime {
     final ev = _ctx(context).get_active_effect_event(slotIndex);
     final bool visible;
     try {
-      visible = s.step(ev, parentFrame, deltaSeconds, fps, parentLooped, yFlip,
-          vertStride, draw);
+      visible = s.step(
+        ev,
+        parentFrame,
+        deltaSeconds,
+        fps,
+        parentLooped,
+        yFlip,
+        vertStride,
+        draw,
+      );
     } finally {
       ev.free();
     }
@@ -953,7 +1081,8 @@ class _WebRuntime implements SsRuntime {
   @override
   SsInstanceSlot? createInstanceSlot() {
     final create =
-        _class('SSRuntimeInstanceSlot').getProperty('create'.toJS) as JSFunction;
+        _class('SSRuntimeInstanceSlot').getProperty('create'.toJS)
+            as JSFunction;
     final js = create.callAsFunction() as _JsInstance;
     return _WebInstanceSlot(js);
   }
@@ -986,7 +1115,12 @@ class _WebRuntime implements SsRuntime {
     final bool visible;
     try {
       visible = s.step(
-          ev, _ctx(childContext), parentFrame, deltaSeconds, parentLooped);
+        ev,
+        _ctx(childContext),
+        parentFrame,
+        deltaSeconds,
+        parentLooped,
+      );
     } finally {
       ev.free();
     }

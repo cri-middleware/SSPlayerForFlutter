@@ -78,9 +78,7 @@ String? field(String pubspec, String name) =>
 
 void main(List<String> args) {
   if (args.isEmpty) {
-    stderr.writeln(
-      'set-versions: name at least one <package>@<version>',
-    );
+    stderr.writeln('set-versions: name at least one <package>@<version>');
     exit(2);
   }
 

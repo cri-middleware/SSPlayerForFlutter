@@ -3,7 +3,8 @@ import 'backend_kind.dart';
 // so the native impl (which imports package:flutter_gpu) must never be compiled
 // into a Web build — the conditional import guarantees that at compile time.
 import 'gpu_capability_native.dart'
-    if (dart.library.js_interop) 'gpu_capability_web.dart' as impl;
+    if (dart.library.js_interop) 'gpu_capability_web.dart'
+    as impl;
 
 /// Whether the flutter_gpu (Impeller) backend can be used on this platform/run.
 ///

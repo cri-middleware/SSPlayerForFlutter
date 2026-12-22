@@ -37,8 +37,11 @@ void main() {
     }
     final player = SpriteStudioPlayer();
     addTearDown(player.dispose);
-    await player.load(Uint8List.fromList(File(ringoPath).readAsBytesSync()),
-        animationName: animation, loadTextures: false);
+    await player.load(
+      Uint8List.fromList(File(ringoPath).readAsBytesSync()),
+      animationName: animation,
+      loadTextures: false,
+    );
     return player;
   }
 
@@ -83,8 +86,11 @@ void main() {
         ticks++;
       }
       expect(ticks, greaterThan(5), reason: 'about 16 ticks to a frame');
-      expect(_evaluations(player), before + 1,
-          reason: 'only the tick that reached the next frame built one');
+      expect(
+        _evaluations(player),
+        before + 1,
+        reason: 'only the tick that reached the next frame built one',
+      );
     });
 
     test('once stopped, and does not notify', () async {
@@ -134,8 +140,11 @@ void main() {
       _advance(player, 16);
       final before = _evaluations(player);
       _advance(player, 160);
-      expect(_evaluations(player), before,
-          reason: 'an overlay that does not advance does not move the pose');
+      expect(
+        _evaluations(player),
+        before,
+        reason: 'an overlay that does not advance does not move the pose',
+      );
     });
 
     test('while a crossfade is held by a pause', () async {
@@ -199,22 +208,30 @@ void main() {
   });
 
   group('what moves keeps building', () {
-    test('a source beside track 0\'s main one, after track 0 finishes',
-        () async {
-      final player = await finished();
-      if (player == null) return;
-      final walk = player.addTrackSource(0, 'walk', 0.5);
-      expect(walk, isNotNull);
+    test(
+      'a source beside track 0\'s main one, after track 0 finishes',
+      () async {
+        final player = await finished();
+        if (player == null) return;
+        final walk = player.addTrackSource(0, 'walk', 0.5);
+        expect(walk, isNotNull);
 
-      _advance(player, 16);
-      final frame = player.sourceFrame(walk!)!;
-      final before = _evaluations(player);
-      _advance(player, 160);
-      expect(player.sourceFrame(walk), greaterThan(frame),
-          reason: 'it plays on, though track 0 is done');
-      expect(_evaluations(player), greaterThanOrEqualTo(before + 9),
-          reason: 'one frame per tick while it moves');
-    });
+        _advance(player, 16);
+        final frame = player.sourceFrame(walk!)!;
+        final before = _evaluations(player);
+        _advance(player, 160);
+        expect(
+          player.sourceFrame(walk),
+          greaterThan(frame),
+          reason: 'it plays on, though track 0 is done',
+        );
+        expect(
+          _evaluations(player),
+          greaterThanOrEqualTo(before + 9),
+          reason: 'one frame per tick while it moves',
+        );
+      },
+    );
 
     test('an overlay with a weight-0 source keeps track 0 moving', () async {
       final player = await ringo('wait1');
@@ -225,8 +242,11 @@ void main() {
 
       final before = _evaluations(player);
       _advance(player, 160);
-      expect(_evaluations(player), greaterThanOrEqualTo(before + 9),
-          reason: 'track 0 itself still plays');
+      expect(
+        _evaluations(player),
+        greaterThanOrEqualTo(before + 9),
+        reason: 'track 0 itself still plays',
+      );
     });
 
     test('a crossfade on a finished track 0, until it completes', () async {
@@ -251,8 +271,11 @@ void main() {
       final kept = <bool>[];
       player.addListener(() => kept.add(tickKeptPose(player)));
       _advance(player, 48);
-      expect(kept, [true, true, true],
-          reason: 'a paused tick notifies, and asks for no repaint');
+      expect(kept, [
+        true,
+        true,
+        true,
+      ], reason: 'a paused tick notifies, and asks for no repaint');
 
       kept.clear();
       player.setPartColorOverride('apple', const Color(0xFFFF0000));
@@ -276,15 +299,19 @@ void main() {
       }
       final player = SpriteStudioPlayer(vsync: tester);
       addTearDown(player.dispose);
-      await tester.runAsync(() => player.load(
+      await tester.runAsync(
+        () => player.load(
           Uint8List.fromList(File(ringoPath).readAsBytesSync()),
           animationName: 'attack1',
-          loadTextures: false));
+          loadTextures: false,
+        ),
+      );
       return player;
     }
 
-    testWidgets('stops once track 0 finishes under an overlay at speed 0',
-        (tester) async {
+    testWidgets('stops once track 0 finishes under an overlay at speed 0', (
+      tester,
+    ) async {
       final player = await ticked(tester);
       if (player == null) return;
       player
@@ -298,8 +325,11 @@ void main() {
       final before = _evaluations(player);
       await _pumpFrames(tester, 10);
       expect(_evaluations(player), before);
-      expect(tester.binding.hasScheduledFrame, isFalse,
-          reason: 'the ticker stopped');
+      expect(
+        tester.binding.hasScheduledFrame,
+        isFalse,
+        reason: 'the ticker stopped',
+      );
     });
   });
 }

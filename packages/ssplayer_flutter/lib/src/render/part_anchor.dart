@@ -201,10 +201,22 @@ class SpriteStudioPartAnchor extends StatelessWidget {
     // Column-major, as Matrix4 stores it: scale*rotation for x and y, then z,
     // then the translation.
     return Matrix4(
-      sx * cos, sx * sin, 0.0, 0.0,
-      -sy * sin, sy * cos, 0.0, 0.0,
-      0.0, 0.0, 1.0, 0.0,
-      tx, ty, 0.0, 1.0,
+      sx * cos,
+      sx * sin,
+      0.0,
+      0.0,
+      -sy * sin,
+      sy * cos,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      tx,
+      ty,
+      0.0,
+      1.0,
     );
   }
 
@@ -214,9 +226,11 @@ class SpriteStudioPartAnchor extends StatelessWidget {
     if (player == null) {
       throw FlutterError.fromParts(<DiagnosticsNode>[
         ErrorSummary('SpriteStudioPartAnchor has no player to follow.'),
-        ErrorHint('Put it in the children of a SpriteStudioAnimation, which '
-            'hands its player down, or pass player: the one a '
-            'SpriteStudioView draws.'),
+        ErrorHint(
+          'Put it in the children of a SpriteStudioAnimation, which '
+          'hands its player down, or pass player: the one a '
+          'SpriteStudioView draws.',
+        ),
       ]);
     }
     return LayoutBuilder(
@@ -225,10 +239,12 @@ class SpriteStudioPartAnchor extends StatelessWidget {
         // follower must offset by the same half-extents. Unbounded axes (the
         // anchor was not given the view's box) fall back to 0 — the caller is
         // expected to `Positioned.fill` it over the view.
-        final cx =
-            constraints.maxWidth.isFinite ? constraints.maxWidth / 2.0 : 0.0;
-        final cy =
-            constraints.maxHeight.isFinite ? constraints.maxHeight / 2.0 : 0.0;
+        final cx = constraints.maxWidth.isFinite
+            ? constraints.maxWidth / 2.0
+            : 0.0;
+        final cy = constraints.maxHeight.isFinite
+            ? constraints.maxHeight / 2.0
+            : 0.0;
         return ListenableBuilder(
           listenable: player,
           builder: (context, _) {
@@ -248,9 +264,11 @@ class SpriteStudioPartAnchor extends StatelessWidget {
             // taken back out before the rotation is read; left in, a horizontal
             // flip reads as a half turn and turns the child upside down.
             final rt = player.rootTransform;
-            final followed = _axes(!scale && rt.flipX != rt.flipY
-                ? world.multiplied(rt.mirrorCancel)
-                : world);
+            final followed = _axes(
+              !scale && rt.flipX != rt.flipY
+                  ? world.multiplied(rt.mirrorCancel)
+                  : world,
+            );
             // Only when the scale came along: a mirror IS a sign on the scale,
             // so dropping the scale has already removed it, and cancelling again
             // would put one back.

@@ -26,18 +26,22 @@ class SequenceItemBuilder {
     fbBuilder.addOffset(0, offset);
     return fbBuilder.offset;
   }
+
   int addRefAnimePackHash(int? refAnimePackHash) {
     fbBuilder.addUint32(1, refAnimePackHash);
     return fbBuilder.offset;
   }
+
   int addRefAnimeNameOffset(int? offset) {
     fbBuilder.addOffset(2, offset);
     return fbBuilder.offset;
   }
+
   int addRefAnimeNameHash(int? refAnimeNameHash) {
     fbBuilder.addUint32(3, refAnimeNameHash);
     return fbBuilder.offset;
   }
+
   int addRepeatCount(int? repeatCount) {
     fbBuilder.addInt32(4, repeatCount);
     return fbBuilder.offset;
@@ -61,19 +65,20 @@ class SequenceItemObjectBuilder extends fb.ObjectBuilder {
     String? refAnimeName,
     int? refAnimeNameHash,
     int? repeatCount,
-  })
-      : _refAnimePack = refAnimePack,
-        _refAnimePackHash = refAnimePackHash,
-        _refAnimeName = refAnimeName,
-        _refAnimeNameHash = refAnimeNameHash,
-        _repeatCount = repeatCount;
+  }) : _refAnimePack = refAnimePack,
+       _refAnimePackHash = refAnimePackHash,
+       _refAnimeName = refAnimeName,
+       _refAnimeNameHash = refAnimeNameHash,
+       _repeatCount = repeatCount;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
-    final int? refAnimePackOffset = _refAnimePack == null ? null
+    final int? refAnimePackOffset = _refAnimePack == null
+        ? null
         : fbBuilder.writeString(_refAnimePack!);
-    final int? refAnimeNameOffset = _refAnimeName == null ? null
+    final int? refAnimeNameOffset = _refAnimeName == null
+        ? null
         : fbBuilder.writeString(_refAnimeName!);
     fbBuilder.startTable(5);
     fbBuilder.addOffset(0, refAnimePackOffset);
@@ -106,18 +111,22 @@ class SequenceBuilder {
     fbBuilder.addOffset(0, offset);
     return fbBuilder.offset;
   }
+
   int addNameHash(int? nameHash) {
     fbBuilder.addUint32(1, nameHash);
     return fbBuilder.offset;
   }
+
   int addIndex(int? index) {
     fbBuilder.addInt32(2, index);
     return fbBuilder.offset;
   }
+
   int addType(SequenceType? type) {
     fbBuilder.addUint8(3, type?.value);
     return fbBuilder.offset;
   }
+
   int addListOffset(int? offset) {
     fbBuilder.addOffset(4, offset);
     return fbBuilder.offset;
@@ -141,20 +150,23 @@ class SequenceObjectBuilder extends fb.ObjectBuilder {
     int? index,
     SequenceType? type,
     List<SequenceItemObjectBuilder>? list,
-  })
-      : _name = name,
-        _nameHash = nameHash,
-        _index = index,
-        _type = type,
-        _list = list;
+  }) : _name = name,
+       _nameHash = nameHash,
+       _index = index,
+       _type = type,
+       _list = list;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
-    final int? nameOffset = _name == null ? null
+    final int? nameOffset = _name == null
+        ? null
         : fbBuilder.writeString(_name!);
-    final int? listOffset = _list == null ? null
-        : fbBuilder.writeList(_list!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? listOffset = _list == null
+        ? null
+        : fbBuilder.writeList(
+            _list!.map((b) => b.getOrCreateOffset(fbBuilder)).toList(),
+          );
     fbBuilder.startTable(5);
     fbBuilder.addOffset(0, nameOffset);
     fbBuilder.addUint32(1, _nameHash);
@@ -186,6 +198,7 @@ class SsSequenceBinaryBuilder {
     fbBuilder.addUint32(0, version);
     return fbBuilder.offset;
   }
+
   int addSequenceListOffset(int? offset) {
     fbBuilder.addOffset(1, offset);
     return fbBuilder.offset;
@@ -203,15 +216,17 @@ class SsSequenceBinaryObjectBuilder extends fb.ObjectBuilder {
   SsSequenceBinaryObjectBuilder({
     int? version,
     List<SequenceObjectBuilder>? sequenceList,
-  })
-      : _version = version,
-        _sequenceList = sequenceList;
+  }) : _version = version,
+       _sequenceList = sequenceList;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
-    final int? sequenceListOffset = _sequenceList == null ? null
-        : fbBuilder.writeList(_sequenceList!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? sequenceListOffset = _sequenceList == null
+        ? null
+        : fbBuilder.writeList(
+            _sequenceList!.map((b) => b.getOrCreateOffset(fbBuilder)).toList(),
+          );
     fbBuilder.startTable(2);
     fbBuilder.addUint32(0, _version);
     fbBuilder.addOffset(1, sequenceListOffset);

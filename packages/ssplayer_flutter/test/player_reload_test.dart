@@ -53,8 +53,9 @@ void main() {
   // defined to rewind to the start frame, and reload restoring transport by
   // calling it *after* seeking would throw the playhead away on every save —
   // precisely what live reload exists to avoid.
-  testWidgets('reload preserves the playhead of a PLAYING player',
-      (tester) async {
+  testWidgets('reload preserves the playhead of a PLAYING player', (
+    tester,
+  ) async {
     if (ssabPath == null) {
       markTestSkipped('Basic.ssab missing — run deploy-examples.sh');
       return;
@@ -87,8 +88,9 @@ void main() {
 
   // `isPlaying` is "active", which stays true across a pause — so a reload that
   // keys off it alone force-resumes a preview the user deliberately paused.
-  testWidgets('load and reload keep the playback direction and style',
-      (tester) async {
+  testWidgets('load and reload keep the playback direction and style', (
+    tester,
+  ) async {
     if (ssabPath == null) {
       markTestSkipped('Basic.ssab missing — run deploy-examples.sh');
       return;
@@ -99,7 +101,9 @@ void main() {
 
     // Set before there is an engine to take it.
     player.setPlaybackDirection(
-        SsPlaybackDirection.backward, SsPlaybackStyle.pingPong);
+      SsPlaybackDirection.backward,
+      SsPlaybackStyle.pingPong,
+    );
     await player.load(bytes, loadTextures: false);
     expect(player.playbackDirection, SsPlaybackDirection.backward);
     expect(player.playbackStyle, SsPlaybackStyle.pingPong);
@@ -110,7 +114,9 @@ void main() {
     expect(player.playbackStyle, SsPlaybackStyle.pingPong);
 
     player.setPlaybackDirection(
-        SsPlaybackDirection.forward, SsPlaybackStyle.normal);
+      SsPlaybackDirection.forward,
+      SsPlaybackStyle.normal,
+    );
     await player.load(bytes, loadTextures: false);
     expect(player.playbackDirection, SsPlaybackDirection.forward);
     expect(player.playbackStyle, SsPlaybackStyle.normal);
@@ -132,8 +138,12 @@ void main() {
 
       // Instance.ssab's children come through the bundle, which gives the first
       // load something to wait for.
-      final first = player.load(read('Instance.ssab'),
-          bundle: _DelayedBundle(dir), baseAssetDir: 'x', loadTextures: false);
+      final first = player.load(
+        read('Instance.ssab'),
+        bundle: _DelayedBundle(dir),
+        baseAssetDir: 'x',
+        loadTextures: false,
+      );
       final basic = read('Basic.ssab');
       await player.load(basic, loadTextures: false);
       await first;
@@ -156,14 +166,22 @@ void main() {
       final player = SpriteStudioPlayer();
       addTearDown(player.dispose);
 
-      final first = player.loadAsset('x/Instance.ssab',
-          bundle: _DelayedBundle(dir), loadTextures: false);
-      await player.loadAsset('x/Basic.ssab',
-          bundle: _DelayedBundle(dir, delay: Duration.zero), loadTextures: false);
+      final first = player.loadAsset(
+        'x/Instance.ssab',
+        bundle: _DelayedBundle(dir),
+        loadTextures: false,
+      );
+      await player.loadAsset(
+        'x/Basic.ssab',
+        bundle: _DelayedBundle(dir, delay: Duration.zero),
+        loadTextures: false,
+      );
       await first;
 
-      expect(player.animationNames,
-          SsAnimeInfo(read('Basic.ssab')).animationNames);
+      expect(
+        player.animationNames,
+        SsAnimeInfo(read('Basic.ssab')).animationNames,
+      );
       expect(player.internal!.instanceParts, isEmpty);
     });
   });
@@ -203,8 +221,13 @@ void main() {
 
     final player = SpriteStudioPlayer();
     addTearDown(player.dispose);
-    await tester.runAsync(() => player.loadAsset(key,
-        bundle: _OneFileBundle(bytes), loadTextures: false));
+    await tester.runAsync(
+      () => player.loadAsset(
+        key,
+        bundle: _OneFileBundle(bytes),
+        loadTextures: false,
+      ),
+    );
 
     await tester.runAsync(() => player.reload(bytes, loadTextures: false));
 

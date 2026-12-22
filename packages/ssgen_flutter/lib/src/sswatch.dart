@@ -300,8 +300,12 @@ Future<void> runSsWatch(List<String> argv) async {
     // `flutter run` gets this terminal itself, so its own keys (`r`, `R`, `q`)
     // reach it: a piped stdin would leave them with this process, which never
     // reads them.
-    flutter = await Process.start('flutter', args,
-        runInShell: Platform.isWindows, mode: ProcessStartMode.inheritStdio);
+    flutter = await Process.start(
+      'flutter',
+      args,
+      runInShell: Platform.isWindows,
+      mode: ProcessStartMode.inheritStdio,
+    );
   }
 
   final String wsUri;
@@ -335,8 +339,14 @@ Future<void> runSsWatch(List<String> argv) async {
 
   // --once only makes sense without --run (a one-shot push to a running app).
   if (opts.once && !opts.run) {
-    await _reconvertAndPush(service, sync, projectRoot, opts, warned,
-        initial: true);
+    await _reconvertAndPush(
+      service,
+      sync,
+      projectRoot,
+      opts,
+      warned,
+      initial: true,
+    );
     await service.dispose();
     return;
   }
@@ -378,15 +388,19 @@ Future<void> runSsWatch(List<String> argv) async {
     if (!done.isCompleted) done.complete();
   }
 
-  unawaited(service.onDone.then((_) {
-    stdout.writeln('[sswatch] VM Service closed (app exited).');
-    finish();
-  }));
-  if (flutter != null) {
-    unawaited(flutter.exitCode.then((_) {
-      stdout.writeln('[sswatch] flutter run exited.');
+  unawaited(
+    service.onDone.then((_) {
+      stdout.writeln('[sswatch] VM Service closed (app exited).');
       finish();
-    }));
+    }),
+  );
+  if (flutter != null) {
+    unawaited(
+      flutter.exitCode.then((_) {
+        stdout.writeln('[sswatch] flutter run exited.');
+        finish();
+      }),
+    );
   }
   late StreamSubscription<ProcessSignal> sigint;
   sigint = ProcessSignal.sigint.watch().listen((_) async {
@@ -617,8 +631,7 @@ Future<List<Map<String, String>>> _queryTargets(
     final list = (resp.json?['targets'] as List?) ?? const [];
     return [
       for (final e in list)
-        if (e is Map)
-          {'assetDir': '${e['assetDir']}', 'pack': '${e['pack']}'},
+        if (e is Map) {'assetDir': '${e['assetDir']}', 'pack': '${e['pack']}'},
     ];
   } catch (_) {
     return const [];
@@ -782,36 +795,36 @@ Future<SsReconvertReport?> _safeReconvert(
 }
 
 void _logConverted(SsReconvertReport report) => report.converted.forEach(
-      (sspj, out) => stdout.writeln('[sswatch] reconverted: $sspj -> $out'),
-    );
+  (sspj, out) => stdout.writeln('[sswatch] reconverted: $sspj -> $out'),
+);
 
 void _printUsage() => stdout.writeln(
-      'Usage: dart run ssgen_flutter:sswatch [options]\n'
-      '  Watches SpriteStudio_Source/, reconverts stale projects on save, and\n'
-      '  pushes the fresh pack to the app over the VM Service (no `r`). Use --run\n'
-      '  for a one-command session, or attach to your own launcher (IDE-friendly).\n\n'
-      '  --vmservice-uri-file=<path>  poll this file for the app VM Service URI\n'
-      '                               (launch with `flutter run '
-      '--vmservice-out-file=<path>`)\n'
-      '  --vmservice-uri=<uri>        connect to this URI directly (http/ws)\n'
-      '  --project-root=<dir>         root holding SpriteStudio_Source/ (cwd)\n'
-      '  --source=<dir>               source dir override\n'
-      '  --device                     push embedded .ssab bytes for the on-screen\n'
-      '                               pack (iOS/Android/web -d chrome; desktop\n'
-      '                               uses a file path). Routes the LAST segment\n'
-      '                               of the app ssAssetDir to <stem>.sspj, and\n'
-      '                               also refreshes assets/ so a hot restart\n'
-      '                               keeps the new art\n'
-      '  --embedded-dir=<dir>         where --device writes the embedded .ssab\n'
-      '                               (default .dart_tool/ssgen/embedded)\n'
-      '  --run [flutter args…]        also spawn `flutter run` and attach — a\n'
-      '                               one-command session (e.g. --run -d macos).\n'
-      '                               Unrecognized args go to `flutter run`.\n'
-      '  --debounce=<ms>              coalesce a save burst (default 250)\n'
-      '  --once                       reconvert + push once, then exit (no --run)\n'
-      '  -h, --help                   this help\n\n'
-      '  Attach mode (no --run): launch the app yourself with\n'
-      '  --vmservice-out-file=<path> and pass --vmservice-uri-file=<path> here.\n'
-      r'  Also honors $SS_VMSERVICE_URI. The app must be built with '
-      '--dart-define=$ssLiveReloadDefine=true\n  (--run injects it).',
-    );
+  'Usage: dart run ssgen_flutter:sswatch [options]\n'
+  '  Watches SpriteStudio_Source/, reconverts stale projects on save, and\n'
+  '  pushes the fresh pack to the app over the VM Service (no `r`). Use --run\n'
+  '  for a one-command session, or attach to your own launcher (IDE-friendly).\n\n'
+  '  --vmservice-uri-file=<path>  poll this file for the app VM Service URI\n'
+  '                               (launch with `flutter run '
+  '--vmservice-out-file=<path>`)\n'
+  '  --vmservice-uri=<uri>        connect to this URI directly (http/ws)\n'
+  '  --project-root=<dir>         root holding SpriteStudio_Source/ (cwd)\n'
+  '  --source=<dir>               source dir override\n'
+  '  --device                     push embedded .ssab bytes for the on-screen\n'
+  '                               pack (iOS/Android/web -d chrome; desktop\n'
+  '                               uses a file path). Routes the LAST segment\n'
+  '                               of the app ssAssetDir to <stem>.sspj, and\n'
+  '                               also refreshes assets/ so a hot restart\n'
+  '                               keeps the new art\n'
+  '  --embedded-dir=<dir>         where --device writes the embedded .ssab\n'
+  '                               (default .dart_tool/ssgen/embedded)\n'
+  '  --run [flutter args…]        also spawn `flutter run` and attach — a\n'
+  '                               one-command session (e.g. --run -d macos).\n'
+  '                               Unrecognized args go to `flutter run`.\n'
+  '  --debounce=<ms>              coalesce a save burst (default 250)\n'
+  '  --once                       reconvert + push once, then exit (no --run)\n'
+  '  -h, --help                   this help\n\n'
+  '  Attach mode (no --run): launch the app yourself with\n'
+  '  --vmservice-out-file=<path> and pass --vmservice-uri-file=<path> here.\n'
+  r'  Also honors $SS_VMSERVICE_URI. The app must be built with '
+  '--dart-define=$ssLiveReloadDefine=true\n  (--run injects it).',
+);

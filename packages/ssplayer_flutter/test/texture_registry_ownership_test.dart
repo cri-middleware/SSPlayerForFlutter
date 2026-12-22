@@ -17,8 +17,9 @@ const _hash = 0x11111111;
 
 Future<ui.Image> _image(ui.Color color) {
   final recorder = ui.PictureRecorder();
-  ui.Canvas(recorder).drawRect(
-      const ui.Rect.fromLTWH(0, 0, 4, 4), ui.Paint()..color = color);
+  ui.Canvas(
+    recorder,
+  ).drawRect(const ui.Rect.fromLTWH(0, 0, 4, 4), ui.Paint()..color = color);
   return recorder.endRecording().toImage(4, 4);
 }
 

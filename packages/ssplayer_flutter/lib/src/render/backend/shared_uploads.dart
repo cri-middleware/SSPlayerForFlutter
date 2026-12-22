@@ -27,20 +27,23 @@ class SharedUploads<T extends Object> {
     }
     final started = _Upload<T>()..waiters.add(onReady);
     _uploads[key] = started;
-    upload().then((made) {
-      if (made == null) {
+    upload().then(
+      (made) {
+        if (made == null) {
+          _uploads[key] = null;
+          return;
+        }
+        started.made = made;
+        final waiters = started.waiters.toList();
+        started.waiters.clear();
+        for (final ready in waiters) {
+          ready();
+        }
+      },
+      onError: (Object _) {
         _uploads[key] = null;
-        return;
-      }
-      started.made = made;
-      final waiters = started.waiters.toList();
-      started.waiters.clear();
-      for (final ready in waiters) {
-        ready();
-      }
-    }, onError: (Object _) {
-      _uploads[key] = null;
-    });
+      },
+    );
     return null;
   }
 }

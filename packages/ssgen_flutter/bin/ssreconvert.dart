@@ -27,7 +27,9 @@ Future<void> main(List<String> args) async {
   }
   final projectRoot = Directory.current.path;
   try {
-    final report = await const SsProjectSync().reconvert(projectRoot: projectRoot);
+    final report = await const SsProjectSync().reconvert(
+      projectRoot: projectRoot,
+    );
     if (report.converted.isEmpty) {
       stdout.writeln(
         'ssreconvert: up to date (${report.upToDate.length} project(s)).',

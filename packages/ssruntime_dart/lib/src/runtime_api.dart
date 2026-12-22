@@ -381,7 +381,11 @@ abstract interface class SsRuntime {
   /// Drives the alpha of [track] to [targetAlpha] over [durationMs]. Refused
   /// for a duration that is not positive, NaN, or a track that does not exist.
   bool fadeTrack(
-      SsContext context, int track, double targetAlpha, double durationMs);
+    SsContext context,
+    int track,
+    double targetAlpha,
+    double durationMs,
+  );
 
   /// `[0, 1]` while the track fades, null otherwise.
   double? trackFadeProgress(SsContext context, int track);
@@ -420,7 +424,11 @@ abstract interface class SsRuntime {
 
   /// Same values as [setPlaybackDirection].
   bool setTrackPlaybackDirection(
-      SsContext context, int track, int direction, int style);
+    SsContext context,
+    int track,
+    int direction,
+    int style,
+  );
 
   /// 0 = forward, 1 = backward; null for a track that does not exist.
   int? trackPlaybackDirection(SsContext context, int track);
@@ -449,7 +457,10 @@ abstract interface class SsRuntime {
   /// events: while its share of the track, `1 - t`, is at least [threshold].
   /// The default, infinity, silences it from the moment the fade begins.
   bool setTrackOutgoingEventThreshold(
-      SsContext context, int track, double threshold);
+    SsContext context,
+    int track,
+    double threshold,
+  );
 
   /// What [setTrackOutgoingEventThreshold] stored; null for a track that does
   /// not exist.
@@ -518,8 +529,12 @@ abstract interface class SsRuntime {
   /// (reserved by the Brain — currently always fails). With [cascade] the
   /// force-hide propagates to the part's descendants. No priority mode: a
   /// visibility override always wins and is cleared on `setupAnimation`.
-  bool setPartVisibilityOverride(SsContext context, int part, int force,
-      {required bool cascade});
+  bool setPartVisibilityOverride(
+    SsContext context,
+    int part,
+    int force, {
+    required bool cascade,
+  });
 
   /// Clears the visibility override on [part], reverting to the animation.
   bool clearPartVisibilityOverride(SsContext context, int part);
@@ -530,12 +545,22 @@ abstract interface class SsRuntime {
   /// `priorityMode`: 0=OverwriteOnNextKeyframe 1=HoldUntilNextAnimation
   /// 2=Permanent. Normal parts only.
   bool setPartColorOverride(
-      SsContext context, int part, int blendOp, int rgba, int priorityMode);
+    SsContext context,
+    int part,
+    int blendOp,
+    int rgba,
+    int priorityMode,
+  );
 
   /// Four-corner form of [setPartColorOverride]. [rgbaLtRtLbRb] must hold
   /// exactly 4 packed values in the Brain's corner order `lt, rt, lb, rb`.
-  bool setPartColorOverrideCorners(SsContext context, int part, int blendOp,
-      Uint32List rgbaLtRtLbRb, int priorityMode);
+  bool setPartColorOverrideCorners(
+    SsContext context,
+    int part,
+    int blendOp,
+    Uint32List rgbaLtRtLbRb,
+    int priorityMode,
+  );
 
   /// Clears the color override on [part].
   bool clearPartColorOverride(SsContext context, int part);
@@ -547,8 +572,13 @@ abstract interface class SsRuntime {
   ///
   /// A swap to a cell on another texture changes `DrawBatch.texture_hash` and
   /// so the batch split; the Body just re-reads `draw_batches` as usual.
-  bool setPartCellOverride(SsContext context, int part, int cellmapNameHash,
-      int cellNameHash, int priorityMode);
+  bool setPartCellOverride(
+    SsContext context,
+    int part,
+    int cellmapNameHash,
+    int cellNameHash,
+    int priorityMode,
+  );
 
   /// Clears the cell override on [part].
   bool clearPartCellOverride(SsContext context, int part);
@@ -561,7 +591,10 @@ abstract interface class SsRuntime {
   /// Creates a slot for [effectNameHash] against [resource], or null on bad
   /// effect data (the caller caches the null and does not retry).
   SsEffectSlot? createEffectSlot(
-      SsResource resource, int effectNameHash, int seed);
+    SsResource resource,
+    int effectNameHash,
+    int seed,
+  );
 
   /// Returns [slot] to its just-created playback state, keeping its resource
   /// and emitter caches. Call it on an explicit head-out ([play], a replay) so

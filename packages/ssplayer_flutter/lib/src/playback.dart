@@ -34,8 +34,7 @@ enum SsPlaybackStyle {
   final int value;
 
   /// See [SsPlaybackDirection.fromValue].
-  static SsPlaybackStyle fromValue(int value) =>
-      value == 1 ? pingPong : normal;
+  static SsPlaybackStyle fromValue(int value) => value == 1 ? pingPong : normal;
 }
 
 /// How a track folds onto the pose the tracks below it produced.

@@ -58,30 +58,37 @@ void main() {
       expect(await _covered(bits: 0x7, increment: 0x7), isTrue);
     });
 
-    test('an increment and an invert writer overlapping cover, either way round',
-        () async {
-      // One shared accumulator would make these two disagree: bit 0 increment
-      // then bit 1 invert gives 254 (covered), the same two writers swapped give
-      // 0 (not covered) — the same picture, decided by which part happens to sit
-      // earlier in draw_order.
-      expect(await _covered(bits: 0x3, increment: 0x1, invert: 0x2), isTrue);
-      expect(await _covered(bits: 0x3, increment: 0x2, invert: 0x1), isTrue);
-    });
+    test(
+      'an increment and an invert writer overlapping cover, either way round',
+      () async {
+        // One shared accumulator would make these two disagree: bit 0 increment
+        // then bit 1 invert gives 254 (covered), the same two writers swapped give
+        // 0 (not covered) — the same picture, decided by which part happens to sit
+        // earlier in draw_order.
+        expect(await _covered(bits: 0x3, increment: 0x1, invert: 0x2), isTrue);
+        expect(await _covered(bits: 0x3, increment: 0x2, invert: 0x1), isTrue);
+      },
+    );
 
-    test('a counter writer still covers where the parity plane cancels',
-        () async {
-      // Two inverts cancel to "not covered" on their own plane; the increment
-      // writer covers on its own. The union is covered — with one accumulator
-      // the increment would be swallowed by the inverts around it.
-      expect(await _covered(bits: 0x7, increment: 0x1, invert: 0x6), isTrue);
-      expect(await _covered(bits: 0x7, increment: 0x4, invert: 0x3), isTrue);
-    });
+    test(
+      'a counter writer still covers where the parity plane cancels',
+      () async {
+        // Two inverts cancel to "not covered" on their own plane; the increment
+        // writer covers on its own. The union is covered — with one accumulator
+        // the increment would be swallowed by the inverts around it.
+        expect(await _covered(bits: 0x7, increment: 0x1, invert: 0x6), isTrue);
+        expect(await _covered(bits: 0x7, increment: 0x4, invert: 0x3), isTrue);
+      },
+    );
 
     test('a writer out of this target\'s scope is skipped', () async {
       // Scope is resolved on the CPU: a writer that does not reach this target is
       // in neither set, so its coverage bit must not touch either plane.
       expect(await _covered(bits: 0x7, invert: 0x1), isTrue); // odd count of 1
-      expect(await _covered(bits: 0x7, invert: 0x3), isFalse); // even count of 2
+      expect(
+        await _covered(bits: 0x7, invert: 0x3),
+        isFalse,
+      ); // even count of 2
       expect(await _covered(bits: 0x7), isFalse); // no writer in scope at all
     });
 
@@ -116,33 +123,61 @@ void main() {
 
     test('the planes union across tiles, parity included', () async {
       // An invert writer in each tile: two overlaps, an even count — cancelled.
-      expect(await _covered(bits: 0x1, invert: 0x1, tile1: (0x1, 0, 0x1)),
-          isFalse);
+      expect(
+        await _covered(bits: 0x1, invert: 0x1, tile1: (0x1, 0, 0x1)),
+        isFalse,
+      );
       // Plus an increment writer in tile 1: the counter plane covers.
-      expect(await _covered(bits: 0x1, invert: 0x1, tile1: (0x3, 0x2, 0x1)),
-          isTrue);
+      expect(
+        await _covered(bits: 0x1, invert: 0x1, tile1: (0x3, 0x2, 0x1)),
+        isTrue,
+      );
     });
   });
 
   group('polarity is the target\'s', () {
-    test('visible_inside_mask draws where the same fragments were discarded',
-        () async {
-      // Same replay, opposite side: everything covered above now draws, and
-      // everything uncovered does not.
-      expect(await _drew(bits: 0x3, increment: 0x1, invert: 0x2,
-          visibleInside: true), isTrue);
-      expect(await _drew(bits: 0x3, invert: 0x3, visibleInside: true), isFalse);
-      expect(await _drew(bits: 0x7, invert: 0x7, visibleInside: true), isTrue);
-    });
+    test(
+      'visible_inside_mask draws where the same fragments were discarded',
+      () async {
+        // Same replay, opposite side: everything covered above now draws, and
+        // everything uncovered does not.
+        expect(
+          await _drew(
+            bits: 0x3,
+            increment: 0x1,
+            invert: 0x2,
+            visibleInside: true,
+          ),
+          isTrue,
+        );
+        expect(
+          await _drew(bits: 0x3, invert: 0x3, visibleInside: true),
+          isFalse,
+        );
+        expect(
+          await _drew(bits: 0x7, invert: 0x7, visibleInside: true),
+          isTrue,
+        );
+      },
+    );
 
     test('outside the coverage bitmap too, so a flipped polarity is the exact '
         'complement', () async {
       // The Canvas backend's hidden-fragment gate for Invert is this shader with
       // the polarity flipped, so it must answer the opposite everywhere.
-      expect(await _drew(bits: 0x1, invert: 0x1, visibleInside: false,
-          maskOffset: 2), isTrue);
-      expect(await _drew(bits: 0x1, invert: 0x1, visibleInside: true,
-          maskOffset: 2), isFalse);
+      expect(
+        await _drew(
+          bits: 0x1,
+          invert: 0x1,
+          visibleInside: false,
+          maskOffset: 2,
+        ),
+        isTrue,
+      );
+      expect(
+        await _drew(bits: 0x1, invert: 0x1, visibleInside: true, maskOffset: 2),
+        isFalse,
+      );
     });
   });
 
@@ -161,13 +196,13 @@ Future<bool> _covered({
   int increment = 0,
   int invert = 0,
   (int, int, int)? tile1,
-}) async =>
-    !await _drew(
-        bits: bits,
-        increment: increment,
-        invert: invert,
-        tile1: tile1,
-        visibleInside: false);
+}) async => !await _drew(
+  bits: bits,
+  increment: increment,
+  invert: invert,
+  tile1: tile1,
+  visibleInside: false,
+);
 
 /// Whether the fragment survived the mask test — the raw read-back.
 ///
@@ -194,11 +229,16 @@ Future<bool> _drew({
   final tex = await _rgbaPixel(255, 255, 255, 255);
   // The coverage bitmap this fragment samples. Bits live in RGB only — alpha is
   // the premultiplied-blend accumulator, so it stays opaque (mask.dart).
-  List<int> texel(int b) =>
-      <int>[b & 0xFF, (b >> 8) & 0xFF, (b >> 16) & 0xFF, 255];
-  final cov = await _rgbaPixels(
-      <int>[...texel(bits), if (tile1 != null) ...texel(tile1.$1)],
-      tile1 == null ? 1 : 2);
+  List<int> texel(int b) => <int>[
+    b & 0xFF,
+    (b >> 8) & 0xFF,
+    (b >> 16) & 0xFF,
+    255,
+  ];
+  final cov = await _rgbaPixels(<int>[
+    ...texel(bits),
+    if (tile1 != null) ...texel(tile1.$1),
+  ], tile1 == null ? 1 : 2);
 
   // Declaration order of shaders/partcolor.frag, mirroring
   // CanvasBackend._setPartColorUniforms.
@@ -251,7 +291,9 @@ Future<bool> _drew({
 
   final rec = ui.PictureRecorder();
   ui.Canvas(rec).drawRect(
-      const ui.Rect.fromLTWH(0, 0, _size, _size), ui.Paint()..shader = shader);
+    const ui.Rect.fromLTWH(0, 0, _size, _size),
+    ui.Paint()..shader = shader,
+  );
   final picture = rec.endRecording();
   final image = await picture.toImage(_size.toInt(), _size.toInt());
   final data = await image.toByteData();
@@ -279,7 +321,12 @@ Future<ui.Image> _rgbaPixel(int r, int g, int b, int a) =>
 /// A [width]×1 RGBA image from [rgba].
 Future<ui.Image> _rgbaPixels(List<int> rgba, int width) {
   final c = Completer<ui.Image>();
-  ui.decodeImageFromPixels(Uint8List.fromList(rgba), width, 1,
-      ui.PixelFormat.rgba8888, c.complete);
+  ui.decodeImageFromPixels(
+    Uint8List.fromList(rgba),
+    width,
+    1,
+    ui.PixelFormat.rgba8888,
+    c.complete,
+  );
   return c.future;
 }

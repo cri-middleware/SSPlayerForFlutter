@@ -19,7 +19,8 @@ void main() {
     // I/O: let it run, then pump what it scheduled.
     for (var i = 0; i < 100 && find.text('anime:').evaluate().isEmpty; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 50)));
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
       await tester.pump();
     }
     expect(find.text('anime:'), findsOneWidget);

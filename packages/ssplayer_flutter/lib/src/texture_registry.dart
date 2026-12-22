@@ -115,7 +115,8 @@ class TextureRegistry {
     if (cached != null) return cached;
     final image = imageFor(textureHash);
     if (image == null) return null;
-    final s = _overrideSampling[textureHash] ??
+    final s =
+        _overrideSampling[textureHash] ??
         _sampling[textureHash] ??
         const _Sampling.defaults();
     return _shaders[textureHash] = ui.ImageShader(
@@ -240,17 +241,32 @@ class TextureRegistry {
     clear();
   }
 
-  static final Float64List _identity4x4 = Float64List.fromList(
-    <double>[1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
-  );
+  static final Float64List _identity4x4 = Float64List.fromList(<double>[
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+  ]);
 }
 
 /// A texture's sampling, baked into its cached [ui.ImageShader].
 class _Sampling {
   const _Sampling(this.filterQuality, this.tileMode);
   const _Sampling.defaults()
-      : filterQuality = ui.FilterQuality.low,
-        tileMode = ui.TileMode.clamp;
+    : filterQuality = ui.FilterQuality.low,
+      tileMode = ui.TileMode.clamp;
 
   final ui.FilterQuality filterQuality;
   final ui.TileMode tileMode;
@@ -306,7 +322,9 @@ abstract final class SharedImages {
   }
 
   static _SharedImage _add(
-      Uint8List encoded, Future<ui.Image> Function(Uint8List) decode) {
+    Uint8List encoded,
+    Future<ui.Image> Function(Uint8List) decode,
+  ) {
     final shared = _SharedImage(encoded, decode(encoded));
     (_byLength[encoded.length] ??= <_SharedImage>[]).add(shared);
     return shared;

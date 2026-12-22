@@ -46,10 +46,10 @@ class PartFollowingApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'Part following',
-        theme: ThemeData.dark(useMaterial3: true),
-        home: const PartFollowingPage(),
-      );
+    title: 'Part following',
+    theme: ThemeData.dark(useMaterial3: true),
+    home: const PartFollowingPage(),
+  );
 }
 
 /// The Ringo pack — one `.ssab` holding every animation, plus its reference PNG.
@@ -82,7 +82,9 @@ class PartFollowingPage extends StatefulWidget {
 class _PartFollowingPageState extends State<PartFollowingPage>
     with SingleTickerProviderStateMixin {
   late final SpriteStudioPlayer _player;
-  final TextEditingController _typed = TextEditingController(text: kDefaultPart);
+  final TextEditingController _typed = TextEditingController(
+    text: kDefaultPart,
+  );
 
   bool _loaded = false;
   String _error = '';
@@ -152,8 +154,10 @@ class _PartFollowingPageState extends State<PartFollowingPage>
           ? Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
-                child: Text('Failed to start:\n$_error',
-                    style: const TextStyle(color: Colors.redAccent)),
+                child: Text(
+                  'Failed to start:\n$_error',
+                  style: const TextStyle(color: Colors.redAccent),
+                ),
               ),
             )
           : Stack(
@@ -174,35 +178,36 @@ class _PartFollowingPageState extends State<PartFollowingPage>
   /// it fits Ringo's canvas into that box; the anchor covers the same box via
   /// `Positioned.fill`, so it follows the part at the fitted size.
   Widget _stage() => Stack(
-        fit: StackFit.expand,
-        children: [
-          SpriteStudioView(player: _player),
-          if (_loaded && _attached)
-            Positioned.fill(
-              child: SpriteStudioPartAnchor(
-                player: _player,
-                partName: _followPart,
-                scale: _driveScale,
-                onHidden: _onHide,
-                child: const _FollowMarker(),
-              ),
-            ),
-        ],
-      );
+    fit: StackFit.expand,
+    children: [
+      SpriteStudioView(player: _player),
+      if (_loaded && _attached)
+        Positioned.fill(
+          child: SpriteStudioPartAnchor(
+            player: _player,
+            partName: _followPart,
+            scale: _driveScale,
+            onHidden: _onHide,
+            child: const _FollowMarker(),
+          ),
+        ),
+    ],
+  );
 
   // --- Status (top-left): what we are doing + the equivalent call + a live pull
   // read of the followed part's position, to show the read API directly. --------
   Widget _statusReadout() {
-    final axes =
-        _driveScale ? 'position + rotation + scale' : 'position + rotation';
+    final axes = _driveScale
+        ? 'position + rotation + scale'
+        : 'position + rotation';
     final step = !_loaded
         ? 'Loading…'
         : _attached
-            ? 'Marker follows "$_followPart" — $kPack'
-            : 'Detached — marker hidden ($kPack)';
+        ? 'Marker follows "$_followPart" — $kPack'
+        : 'Detached — marker hidden ($kPack)';
     final call = _attached
         ? "SpriteStudioPartAnchor(partName: '$_followPart',\n"
-            "  scale: $_driveScale, onHidden: ${_onHide.name})   // drives $axes"
+              "  scale: $_driveScale, onHidden: ${_onHide.name})   // drives $axes"
         : '// no anchor mounted';
 
     return Positioned(
@@ -213,12 +218,15 @@ class _PartFollowingPageState extends State<PartFollowingPage>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(step,
-                style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                    shadows: [Shadow(blurRadius: 6, color: Colors.black)])),
+            Text(
+              step,
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+                shadows: [Shadow(blurRadius: 6, color: Colors.black)],
+              ),
+            ),
             const SizedBox(height: 6),
             _pill(call),
             const SizedBox(height: 6),
@@ -232,8 +240,8 @@ class _PartFollowingPageState extends State<PartFollowingPage>
                 final text = m == null
                     ? "partTransform('$_followPart') = null"
                     : "partTransform('$_followPart') @ "
-                        '(${m.storage[12].toStringAsFixed(1)}, '
-                        '${m.storage[13].toStringAsFixed(1)})';
+                          '(${m.storage[12].toStringAsFixed(1)}, '
+                          '${m.storage[13].toStringAsFixed(1)})';
                 return _pill(text);
               },
             ),
@@ -244,15 +252,20 @@ class _PartFollowingPageState extends State<PartFollowingPage>
   }
 
   Widget _pill(String text) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.55),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Text(text,
-            style: const TextStyle(
-                fontFamily: 'monospace', fontSize: 13, color: Colors.white)),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+    decoration: BoxDecoration(
+      color: Colors.black.withValues(alpha: 0.55),
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: Text(
+      text,
+      style: const TextStyle(
+        fontFamily: 'monospace',
+        fontSize: 13,
+        color: Colors.white,
+      ),
+    ),
+  );
 
   // --- Follow-target picker (top-right). Skinned parts are listed but disabled,
   // a soft filter; the text box accepts any name. --------------------------------
@@ -277,8 +290,10 @@ class _PartFollowingPageState extends State<PartFollowingPage>
             ),
             child: Row(
               children: [
-                const Text('Follow target',
-                    style: TextStyle(fontWeight: FontWeight.w600)),
+                const Text(
+                  'Follow target',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: DropdownButton<String>(
@@ -310,8 +325,9 @@ class _PartFollowingPageState extends State<PartFollowingPage>
               fillColor: Colors.black.withValues(alpha: 0.55),
               hintText: 'or type any part name',
               border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide.none),
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide.none,
+              ),
             ),
             onSubmitted: _setFollowPart,
           ),
@@ -329,7 +345,9 @@ class _PartFollowingPageState extends State<PartFollowingPage>
         child: Text(
           skinned ? '$name  (skinned — poor target)' : name,
           style: TextStyle(
-              color: skinned ? Colors.white38 : Colors.white, fontSize: 13),
+            color: skinned ? Colors.white38 : Colors.white,
+            fontSize: 13,
+          ),
         ),
       );
 
@@ -337,10 +355,12 @@ class _PartFollowingPageState extends State<PartFollowingPage>
   Widget _warning() {
     String? msg;
     if (!_known) {
-      msg = '⚠ "$_followPart" is not a part of this pack — '
+      msg =
+          '⚠ "$_followPart" is not a part of this pack — '
           'the marker is hidden until it resolves.';
     } else if (_skinned) {
-      msg = '⚠ "$_followPart" is a skinned (bone-bound) mesh. Its transform '
+      msg =
+          '⚠ "$_followPart" is a skinned (bone-bound) mesh. Its transform '
           'stays near the character root, so the marker will not sit on the '
           'visible art. Follow a NULL / bone / joint part at that spot instead.';
     }
@@ -352,9 +372,14 @@ class _PartFollowingPageState extends State<PartFollowingPage>
         border: Border.all(color: const Color(0x66FFC864)),
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Text(msg,
-          style: const TextStyle(
-              color: Color(0xFFFFDF7E), fontSize: 12, height: 1.35)),
+      child: Text(
+        msg,
+        style: const TextStyle(
+          color: Color(0xFFFFDF7E),
+          fontSize: 12,
+          height: 1.35,
+        ),
+      ),
     );
   }
 
@@ -369,17 +394,27 @@ class _PartFollowingPageState extends State<PartFollowingPage>
         spacing: 8,
         runSpacing: 8,
         children: [
-          _toggle('Attach', _attached,
-              () => setState(() => _attached = !_attached)),
-          _toggle('Scale follow', _driveScale,
-              () => setState(() => _driveScale = !_driveScale)),
-          _toggle('onHide: hide',
-              _onHide == SpriteStudioAnchorHidden.hideChild, () {
-            setState(() => _onHide =
-                _onHide == SpriteStudioAnchorHidden.followAlways
+          _toggle(
+            'Attach',
+            _attached,
+            () => setState(() => _attached = !_attached),
+          ),
+          _toggle(
+            'Scale follow',
+            _driveScale,
+            () => setState(() => _driveScale = !_driveScale),
+          ),
+          _toggle(
+            'onHide: hide',
+            _onHide == SpriteStudioAnchorHidden.hideChild,
+            () {
+              setState(
+                () => _onHide = _onHide == SpriteStudioAnchorHidden.followAlways
                     ? SpriteStudioAnchorHidden.hideChild
-                    : SpriteStudioAnchorHidden.followAlways);
-          }),
+                    : SpriteStudioAnchorHidden.followAlways,
+              );
+            },
+          ),
           const SizedBox(width: 8),
           for (final m in kMotions)
             _toggle(m, _player.currentAnimation == m, () => _setMotion(m)),
@@ -392,11 +427,13 @@ class _PartFollowingPageState extends State<PartFollowingPage>
       FilledButton.tonal(
         onPressed: onTap,
         style: FilledButton.styleFrom(
-          backgroundColor:
-              active ? const Color(0x5978C8FF) : Colors.black.withValues(alpha: 0.4),
+          backgroundColor: active
+              ? const Color(0x5978C8FF)
+              : Colors.black.withValues(alpha: 0.4),
           foregroundColor: Colors.white,
           side: BorderSide(
-              color: active ? const Color(0xCC78C8FF) : Colors.white24),
+            color: active ? const Color(0xCC78C8FF) : Colors.white24,
+          ),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         ),
         child: Text(label),

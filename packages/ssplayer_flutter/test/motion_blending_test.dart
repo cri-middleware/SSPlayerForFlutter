@@ -37,8 +37,11 @@ void main() {
     }
     final player = SpriteStudioPlayer();
     addTearDown(player.dispose);
-    await player.load(Uint8List.fromList(File(ringoPath).readAsBytesSync()),
-        animationName: animation, loadTextures: false);
+    await player.load(
+      Uint8List.fromList(File(ringoPath).readAsBytesSync()),
+      animationName: animation,
+      loadTextures: false,
+    );
     return player;
   }
 
@@ -49,8 +52,10 @@ void main() {
       player.play();
       _advance(player, 100);
 
-      expect(player.crossfade(0, 'dead', const Duration(milliseconds: 400)),
-          isTrue);
+      expect(
+        player.crossfade(0, 'dead', const Duration(milliseconds: 400)),
+        isTrue,
+      );
       // Not when the fade completes: from the call on.
       expect(player.currentAnimation, 'dead');
       expect(player.trackFadeProgress(0), isNotNull);
@@ -73,25 +78,33 @@ void main() {
       // no-op and the character could not go back.
       expect(player.setAnimation('wait1'), isTrue);
       expect(player.currentAnimation, 'wait1');
-      expect(player.trackFadeProgress(0), isNull,
-          reason: 'a switch folds the stack back to track 0 alone');
+      expect(
+        player.trackFadeProgress(0),
+        isNull,
+        reason: 'a switch folds the stack back to track 0 alone',
+      );
     });
 
-    test('setTrackAnimation on track 0 switches; on track 1 it does not',
-        () async {
-      final player = await ringo('wait1');
-      if (player == null) return;
+    test(
+      'setTrackAnimation on track 0 switches; on track 1 it does not',
+      () async {
+        final player = await ringo('wait1');
+        if (player == null) return;
 
-      expect(player.setTrackAnimation(1, 'attack1'), isTrue);
-      expect(player.currentAnimation, 'wait1');
-      expect(player.trackCount, greaterThanOrEqualTo(2));
-      expect(player.trackMainSource(1), isNotNull);
+        expect(player.setTrackAnimation(1, 'attack1'), isTrue);
+        expect(player.currentAnimation, 'wait1');
+        expect(player.trackCount, greaterThanOrEqualTo(2));
+        expect(player.trackMainSource(1), isNotNull);
 
-      expect(player.setTrackAnimation(0, 'walk'), isTrue);
-      expect(player.currentAnimation, 'walk');
-      expect(player.trackMainSource(1), isNotNull,
-          reason: 'unlike setAnimation it keeps the stack');
-    });
+        expect(player.setTrackAnimation(0, 'walk'), isTrue);
+        expect(player.currentAnimation, 'walk');
+        expect(
+          player.trackMainSource(1),
+          isNotNull,
+          reason: 'unlike setAnimation it keeps the stack',
+        );
+      },
+    );
 
     test('the speed and the loop count carry across it', () async {
       final player = await ringo('wait1');
@@ -134,77 +147,91 @@ void main() {
   });
 
   group('a track', () {
-    test('keeps its playback settings; the loop count is the animation\'s',
-        () async {
-      final player = await ringo('wait1');
-      if (player == null) return;
-      player.setTrackAnimation(1, 'walk');
+    test(
+      'keeps its playback settings; the loop count is the animation\'s',
+      () async {
+        final player = await ringo('wait1');
+        if (player == null) return;
+        player.setTrackAnimation(1, 'walk');
 
-      expect(player.setTrackSpeed(1, 0.5), isTrue);
-      expect(player.setTrackLoopCount(1, 2), isTrue);
-      expect(player.setTrackFrameRate(1, 30), isTrue);
-      expect(player.setTrackFrameSkipEnabled(1, false), isTrue);
-      expect(
+        expect(player.setTrackSpeed(1, 0.5), isTrue);
+        expect(player.setTrackLoopCount(1, 2), isTrue);
+        expect(player.setTrackFrameRate(1, 30), isTrue);
+        expect(player.setTrackFrameSkipEnabled(1, false), isTrue);
+        expect(
           player.setTrackPlaybackDirection(
-              1, SsPlaybackDirection.backward, SsPlaybackStyle.pingPong),
-          isTrue);
-      expect(player.setTrackOutgoingEventThreshold(1, 0.5), isTrue);
-      expect(player.setTrackAlpha(1, 0.25), isTrue);
-      expect(player.setTrackBlend(1, SsTrackBlend.additive), isTrue);
-      expect(player.setTrackSync(1, SsTrackSync.start), isTrue);
+            1,
+            SsPlaybackDirection.backward,
+            SsPlaybackStyle.pingPong,
+          ),
+          isTrue,
+        );
+        expect(player.setTrackOutgoingEventThreshold(1, 0.5), isTrue);
+        expect(player.setTrackAlpha(1, 0.25), isTrue);
+        expect(player.setTrackBlend(1, SsTrackBlend.additive), isTrue);
+        expect(player.setTrackSync(1, SsTrackSync.start), isTrue);
 
-      expect(player.trackSpeed(1), 0.5);
-      expect(player.trackLoopCount(1), 2);
-      expect(player.trackFrameRate(1), 30);
-      expect(player.trackFrameSkipEnabled(1), isFalse);
-      expect(player.trackPlaybackDirection(1), SsPlaybackDirection.backward);
-      expect(player.trackPlaybackStyle(1), SsPlaybackStyle.pingPong);
-      expect(player.trackOutgoingEventThreshold(1), 0.5);
-      expect(player.trackAlpha(1), 0.25);
-      expect(player.trackBlend(1), SsTrackBlend.additive);
-      expect(player.trackSync(1), SsTrackSync.start);
+        expect(player.trackSpeed(1), 0.5);
+        expect(player.trackLoopCount(1), 2);
+        expect(player.trackFrameRate(1), 30);
+        expect(player.trackFrameSkipEnabled(1), isFalse);
+        expect(player.trackPlaybackDirection(1), SsPlaybackDirection.backward);
+        expect(player.trackPlaybackStyle(1), SsPlaybackStyle.pingPong);
+        expect(player.trackOutgoingEventThreshold(1), 0.5);
+        expect(player.trackAlpha(1), 0.25);
+        expect(player.trackBlend(1), SsTrackBlend.additive);
+        expect(player.trackSync(1), SsTrackSync.start);
 
-      // Another animation on the track: the track's settings stay, the
-      // animation's loop count starts over.
-      player.setTrackAnimation(1, 'wait1');
-      expect(player.trackSpeed(1), 0.5);
-      expect(player.trackFrameRate(1), 30);
-      expect(player.trackLoopCount(1), -1);
-    });
+        // Another animation on the track: the track's settings stay, the
+        // animation's loop count starts over.
+        player.setTrackAnimation(1, 'wait1');
+        expect(player.trackSpeed(1), 0.5);
+        expect(player.trackFrameRate(1), 30);
+        expect(player.trackLoopCount(1), -1);
+      },
+    );
 
-    test('reads null and refuses calls where there is nothing to address',
-        () async {
-      final unloaded = SpriteStudioPlayer();
-      addTearDown(unloaded.dispose);
-      expect(unloaded.trackCount, 0);
-      expect(unloaded.crossfade(0, 'walk', Duration.zero), isFalse);
-      expect(unloaded.setTrackSpeed(1, 2), isFalse);
-      expect(unloaded.trackAlpha(0), isNull);
-      expect(unloaded.addTrackSource(0, 'walk', 1), isNull);
+    test(
+      'reads null and refuses calls where there is nothing to address',
+      () async {
+        final unloaded = SpriteStudioPlayer();
+        addTearDown(unloaded.dispose);
+        expect(unloaded.trackCount, 0);
+        expect(unloaded.crossfade(0, 'walk', Duration.zero), isFalse);
+        expect(unloaded.setTrackSpeed(1, 2), isFalse);
+        expect(unloaded.trackAlpha(0), isNull);
+        expect(unloaded.addTrackSource(0, 'walk', 1), isNull);
 
-      final player = await ringo('wait1');
-      if (player == null) return;
-      const none = 7;
-      expect(player.trackAlpha(none), isNull);
-      expect(player.trackSpeed(none), isNull);
-      expect(player.trackFrameRate(none), isNull);
-      expect(player.trackFrameSkipEnabled(none), isNull);
-      expect(player.trackPlaybackDirection(none), isNull);
-      expect(player.trackLoopCount(none), isNull);
-      expect(player.trackOutgoingEventThreshold(none), isNull);
-      expect(player.trackMainSource(none), isNull);
-      expect(player.trackFadeProgress(0), isNull, reason: 'not fading');
-      expect(player.isTrackFinished(none), isFalse);
-      expect(player.trackJustLooped(none), isFalse);
-      expect(player.sourceWeight(9999), isNull);
-      expect(player.setSourceWeight(9999, 1), isFalse);
-      expect(player.crossfade(0, 'no_such_animation', Duration.zero), isFalse);
-      expect(player.currentAnimation, 'wait1',
-          reason: 'a refused switch hands nothing over');
-      // The track's settings need no animation; its loop count does.
-      expect(player.setTrackSpeed(3, 2), isTrue);
-      expect(player.setTrackLoopCount(3, 2), isFalse);
-    });
+        final player = await ringo('wait1');
+        if (player == null) return;
+        const none = 7;
+        expect(player.trackAlpha(none), isNull);
+        expect(player.trackSpeed(none), isNull);
+        expect(player.trackFrameRate(none), isNull);
+        expect(player.trackFrameSkipEnabled(none), isNull);
+        expect(player.trackPlaybackDirection(none), isNull);
+        expect(player.trackLoopCount(none), isNull);
+        expect(player.trackOutgoingEventThreshold(none), isNull);
+        expect(player.trackMainSource(none), isNull);
+        expect(player.trackFadeProgress(0), isNull, reason: 'not fading');
+        expect(player.isTrackFinished(none), isFalse);
+        expect(player.trackJustLooped(none), isFalse);
+        expect(player.sourceWeight(9999), isNull);
+        expect(player.setSourceWeight(9999, 1), isFalse);
+        expect(
+          player.crossfade(0, 'no_such_animation', Duration.zero),
+          isFalse,
+        );
+        expect(
+          player.currentAnimation,
+          'wait1',
+          reason: 'a refused switch hands nothing over',
+        );
+        // The track's settings need no animation; its loop count does.
+        expect(player.setTrackSpeed(3, 2), isTrue);
+        expect(player.setTrackLoopCount(3, 2), isFalse);
+      },
+    );
   });
 
   group('a refused call', () {
@@ -316,41 +343,45 @@ void main() {
       expect(finished, 1);
     });
 
-    test('the outgoing animation running out does not finish the character',
-        () async {
-      final player = await ringo('attack1');
-      if (player == null) return;
-      var finished = 0;
-      player
-        ..loopCount = 1
-        ..onAnimationFinished = (() => finished++)
-        ..play();
-      _advance(player, 100);
+    test(
+      'the outgoing animation running out does not finish the character',
+      () async {
+        final player = await ringo('attack1');
+        if (player == null) return;
+        var finished = 0;
+        player
+          ..loopCount = 1
+          ..onAnimationFinished = (() => finished++)
+          ..play();
+        _advance(player, 100);
 
-      // attack1 has about 230 ms left; wait1 runs 1.3 s.
-      player.crossfade(0, 'wait1', const Duration(seconds: 1));
-      _advance(player, 500);
-      expect(player.isFinished, isFalse);
-      expect(finished, 0);
-      expect(player.isPlaying, isTrue);
-    });
+        // attack1 has about 230 ms left; wait1 runs 1.3 s.
+        player.crossfade(0, 'wait1', const Duration(seconds: 1));
+        _advance(player, 500);
+        expect(player.isFinished, isFalse);
+        expect(finished, 0);
+        expect(player.isPlaying, isTrue);
+      },
+    );
 
-    test('a crossfade called again mid-fade keeps the weights it had reached',
-        () async {
-      final player = await ringo('wait1');
-      if (player == null) return;
-      player.play();
-      final first = player.trackMainSource(0)!;
-      player.crossfade(0, 'walk', const Duration(milliseconds: 400));
-      final second = player.trackMainSource(0)!;
-      _advance(player, 200);
-      final w1 = player.sourceWeight(first)!;
-      final w2 = player.sourceWeight(second)!;
+    test(
+      'a crossfade called again mid-fade keeps the weights it had reached',
+      () async {
+        final player = await ringo('wait1');
+        if (player == null) return;
+        player.play();
+        final first = player.trackMainSource(0)!;
+        player.crossfade(0, 'walk', const Duration(milliseconds: 400));
+        final second = player.trackMainSource(0)!;
+        _advance(player, 200);
+        final w1 = player.sourceWeight(first)!;
+        final w2 = player.sourceWeight(second)!;
 
-      player.crossfade(0, 'run', const Duration(milliseconds: 400));
-      expect(player.sourceWeight(first), closeTo(w1, 1e-6));
-      expect(player.sourceWeight(second), closeTo(w2, 1e-6));
-    });
+        player.crossfade(0, 'run', const Duration(milliseconds: 400));
+        expect(player.sourceWeight(first), closeTo(w1, 1e-6));
+        expect(player.sourceWeight(second), closeTo(w2, 1e-6));
+      },
+    );
 
     test('an overlay loops, and finishes on its own count', () async {
       final player = await ringo('wait1');
@@ -370,8 +401,11 @@ void main() {
       _advance(player, 600);
       expect(player.isTrackFinished(1), isTrue);
       expect(player.trackFrame(1), 19, reason: 'it holds its last frame');
-      expect(player.isFinished, isFalse,
-          reason: 'only track 0 finishes the character');
+      expect(
+        player.isFinished,
+        isFalse,
+        reason: 'only track 0 finishes the character',
+      );
     });
   });
 
@@ -389,8 +423,11 @@ void main() {
       expect(player.sourceFrame(run), 10);
       expect(player.setSourceEventThreshold(run, 0.5), isTrue);
       expect(player.sourceEventThreshold(run), 0.5);
-      expect(player.currentAnimation, 'wait1',
-          reason: 'a source beside the main one hands nothing over');
+      expect(
+        player.currentAnimation,
+        'wait1',
+        reason: 'a source beside the main one hands nothing over',
+      );
     });
   });
 
@@ -403,9 +440,10 @@ void main() {
       final player = SpriteStudioPlayer();
       addTearDown(player.dispose);
       await player.load(
-          Uint8List.fromList(File(userDataPath).readAsBytesSync()),
-          animationName: 'anime_1',
-          loadTextures: false);
+        Uint8List.fromList(File(userDataPath).readAsBytesSync()),
+        animationName: 'anime_1',
+        loadTextures: false,
+      );
       return player;
     }
 
@@ -421,8 +459,7 @@ void main() {
       expect(seen.map((e) => e.source).toSet(), {player.trackMainSource(0)});
     });
 
-    test('after a crossfade on track 0 only the incoming side fires',
-        () async {
+    test('after a crossfade on track 0 only the incoming side fires', () async {
       final player = await userData();
       if (player == null) return;
       final seen = <SsUserData>[];
@@ -467,15 +504,19 @@ void main() {
       }
       final player = SpriteStudioPlayer(vsync: tester);
       addTearDown(player.dispose);
-      await tester.runAsync(() => player.load(
+      await tester.runAsync(
+        () => player.load(
           Uint8List.fromList(File(ringoPath).readAsBytesSync()),
           animationName: 'attack1',
-          loadTextures: false));
+          loadTextures: false,
+        ),
+      );
       return player;
     }
 
-    testWidgets('keeps an overlay moving after track 0 finishes',
-        (tester) async {
+    testWidgets('keeps an overlay moving after track 0 finishes', (
+      tester,
+    ) async {
       final player = await ticked(tester);
       if (player == null) return;
       player
@@ -492,8 +533,9 @@ void main() {
       player.stop(); // quiesce the ticker before teardown
     });
 
-    testWidgets('wakes when a track is laid on a finished player',
-        (tester) async {
+    testWidgets('wakes when a track is laid on a finished player', (
+      tester,
+    ) async {
       final player = await ticked(tester);
       if (player == null) return;
       player

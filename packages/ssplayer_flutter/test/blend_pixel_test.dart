@@ -67,17 +67,24 @@ double _reference(fbs.BlendType type, double cs, double alphaS, double cb) {
 /// Composites `(alpha, luminance)` over an opaque grey `backdrop` with [mode] and
 /// returns the resulting `(luminance, alpha)` bytes.
 Future<(int, int)> _composite(
-    ui.BlendMode mode, int backdrop, int alpha, int luminance) async {
+  ui.BlendMode mode,
+  int backdrop,
+  int alpha,
+  int luminance,
+) async {
   const rect = ui.Rect.fromLTWH(0, 0, 4, 4);
   final recorder = ui.PictureRecorder();
   ui.Canvas(recorder)
-    ..drawRect(rect,
-        ui.Paint()..color = ui.Color.fromARGB(255, backdrop, backdrop, backdrop))
     ..drawRect(
-        rect,
-        ui.Paint()
-          ..color = ui.Color.fromARGB(alpha, luminance, luminance, luminance)
-          ..blendMode = mode);
+      rect,
+      ui.Paint()..color = ui.Color.fromARGB(255, backdrop, backdrop, backdrop),
+    )
+    ..drawRect(
+      rect,
+      ui.Paint()
+        ..color = ui.Color.fromARGB(alpha, luminance, luminance, luminance)
+        ..blendMode = mode,
+    );
   final picture = recorder.endRecording();
   final image = await picture.toImage(4, 4);
   final bytes = await image.toByteData(); // premultiplied RGBA8888
@@ -90,11 +97,24 @@ Future<(int, int)> _composite(
 /// fully transparent — the "part's cell covers this pixel / doesn't" pair.
 Future<ui.Image> _texture(int alpha, int luminance) async {
   final premultiplied = (luminance * alpha / 255).round();
-  final buffer = await ui.ImmutableBuffer.fromUint8List(Uint8List.fromList(
-      <int>[premultiplied, premultiplied, premultiplied, alpha, 0, 0, 0, 0]));
-  final codec = await ui.ImageDescriptor.raw(buffer,
-          width: 2, height: 1, pixelFormat: ui.PixelFormat.rgba8888)
-      .instantiateCodec();
+  final buffer = await ui.ImmutableBuffer.fromUint8List(
+    Uint8List.fromList(<int>[
+      premultiplied,
+      premultiplied,
+      premultiplied,
+      alpha,
+      0,
+      0,
+      0,
+      0,
+    ]),
+  );
+  final codec = await ui.ImageDescriptor.raw(
+    buffer,
+    width: 2,
+    height: 1,
+    pixelFormat: ui.PixelFormat.rgba8888,
+  ).instantiateCodec();
   return (await codec.getNextFrame()).image;
 }
 
@@ -114,29 +134,58 @@ const _texelSide = 16;
 /// [drawTexturedPass] as the Canvas backend does. Returns the RGBA of the
 /// covered texel, the transparent one, and the backdrop beside the quad.
 Future<(List<int>, List<int>, List<int>)> _replay(
-    List<BlendPass> passes, ui.Image texture, int backdrop,
-    {ui.ColorFilter? tint, ui.Shader? maskedOut}) async {
+  List<BlendPass> passes,
+  ui.Image texture,
+  int backdrop, {
+  ui.ColorFilter? tint,
+  ui.Shader? maskedOut,
+}) async {
   const w = 2.0 * _texelSide, h = 1.0 * _texelSide;
-  final vertices = ui.Vertices.raw(ui.VertexMode.triangles,
-      Float32List.fromList(<double>[0, 0, w, 0, 0, h, w, 0, w, h, 0, h]),
-      textureCoordinates:
-          Float32List.fromList(<double>[0, 0, 2, 0, 0, 1, 2, 0, 2, 1, 0, 1]),
-      colors: Int32List.fromList(List<int>.filled(6, 0xFFFFFFFF)));
+  final vertices = ui.Vertices.raw(
+    ui.VertexMode.triangles,
+    Float32List.fromList(<double>[0, 0, w, 0, 0, h, w, 0, w, h, 0, h]),
+    textureCoordinates: Float32List.fromList(<double>[
+      0,
+      0,
+      2,
+      0,
+      0,
+      1,
+      2,
+      0,
+      2,
+      1,
+      0,
+      1,
+    ]),
+    colors: Int32List.fromList(List<int>.filled(6, 0xFFFFFFFF)),
+  );
   final recorder = ui.PictureRecorder();
   final canvas = ui.Canvas(recorder)
-    ..drawRect(const ui.Rect.fromLTWH(0, 0, 3 * w / 2, h),
-        ui.Paint()..color = ui.Color.fromARGB(255, backdrop, backdrop, backdrop));
+    ..drawRect(
+      const ui.Rect.fromLTWH(0, 0, 3 * w / 2, h),
+      ui.Paint()..color = ui.Color.fromARGB(255, backdrop, backdrop, backdrop),
+    );
   final shader = ui.ImageShader(
-      texture, ui.TileMode.clamp, ui.TileMode.clamp, _identity4x4,
-      filterQuality: ui.FilterQuality.none);
+    texture,
+    ui.TileMode.clamp,
+    ui.TileMode.clamp,
+    _identity4x4,
+    filterQuality: ui.FilterQuality.none,
+  );
   final paint = ui.Paint(), layerPaint = ui.Paint();
   for (final pass in passes) {
-    drawTexturedPass(canvas, vertices, pass, shader,
-        tint: tint,
-        maskedOut: maskedOut,
-        bounds: const ui.Rect.fromLTWH(0, 0, w, h),
-        paint: paint,
-        layerPaint: layerPaint);
+    drawTexturedPass(
+      canvas,
+      vertices,
+      pass,
+      shader,
+      tint: tint,
+      maskedOut: maskedOut,
+      bounds: const ui.Rect.fromLTWH(0, 0, w, h),
+      paint: paint,
+      layerPaint: layerPaint,
+    );
   }
   final picture = recorder.endRecording();
   final image = await picture.toImage(3 * _texelSide, _texelSide);
@@ -144,7 +193,8 @@ Future<(List<int>, List<int>, List<int>)> _replay(
   picture.dispose();
   image.dispose();
   List<int> at(int texel) {
-    final offset = (_texelSide ~/ 2 * 3 * _texelSide +
+    final offset =
+        (_texelSide ~/ 2 * 3 * _texelSide +
             texel * _texelSide +
             _texelSide ~/ 2) *
         4;
@@ -156,13 +206,15 @@ Future<(List<int>, List<int>, List<int>)> _replay(
 
 /// A whole-part red tint at rate 1 over Mix: what a peeled Mesh part's
 /// PartColor puts on its draws.
-final ui.ColorFilter _red = ui.ColorFilter.matrix(PartColor(
-  coef: partColorCoef(fbs.BlendType.Mix),
-  lt: const PartColorCorner(1.0, 0.0, 0.0, 1.0, 1.0),
-  rt: const PartColorCorner(1.0, 0.0, 0.0, 1.0, 1.0),
-  lb: const PartColorCorner(1.0, 0.0, 0.0, 1.0, 1.0),
-  rb: const PartColorCorner(1.0, 0.0, 0.0, 1.0, 1.0),
-).wholeTintMatrix()!);
+final ui.ColorFilter _red = ui.ColorFilter.matrix(
+  PartColor(
+    coef: partColorCoef(fbs.BlendType.Mix),
+    lt: const PartColorCorner(1.0, 0.0, 0.0, 1.0, 1.0),
+    rt: const PartColorCorner(1.0, 0.0, 0.0, 1.0, 1.0),
+    lb: const PartColorCorner(1.0, 0.0, 0.0, 1.0, 1.0),
+    rb: const PartColorCorner(1.0, 0.0, 0.0, 1.0, 1.0),
+  ).wholeTintMatrix()!,
+);
 
 /// Every sample as `(backdrop, alpha, luminance, premultiplied Cs, αs, Cb)`.
 Iterable<(int, int, int, double, double, double)> _samples() sync* {
@@ -197,23 +249,37 @@ void main() {
   ];
 
   for (final type in exactRows) {
-    test('${type.name} matches the reference GL formula over an opaque backdrop',
-        () async {
-      final mode = blendModeFor(type);
-      for (final (backdrop, alpha, luminance, cs, alphaS, cb) in _samples()) {
-        final (got, gotAlpha) = await _composite(mode, backdrop, alpha, luminance);
-        final want = (_reference(type, cs, alphaS, cb) * 255).round();
-        expect(got, closeTo(want, 1),
-            reason: '${type.name} ($mode) Cb=$backdrop '
+    test(
+      '${type.name} matches the reference GL formula over an opaque backdrop',
+      () async {
+        final mode = blendModeFor(type);
+        for (final (backdrop, alpha, luminance, cs, alphaS, cb) in _samples()) {
+          final (got, gotAlpha) = await _composite(
+            mode,
+            backdrop,
+            alpha,
+            luminance,
+          );
+          final want = (_reference(type, cs, alphaS, cb) * 255).round();
+          expect(
+            got,
+            closeTo(want, 1),
+            reason:
+                '${type.name} ($mode) Cb=$backdrop '
                 'src=(a$alpha,${luminance.toRadixString(16)}): '
-                'got $got, reference $want');
-        // Every SS row composites alpha as source-over, so an opaque backdrop
-        // stays opaque — a mode that eats alpha would punch a hole instead of
-        // recolouring.
-        expect(gotAlpha, 255,
-            reason: '${type.name} must not disturb an opaque backdrop alpha');
-      }
-    });
+                'got $got, reference $want',
+          );
+          // Every SS row composites alpha as source-over, so an opaque backdrop
+          // stays opaque — a mode that eats alpha would punch a hole instead of
+          // recolouring.
+          expect(
+            gotAlpha,
+            255,
+            reason: '${type.name} must not disturb an opaque backdrop alpha',
+          );
+        }
+      },
+    );
   }
 
   // --- The multi-pass reconstructions the Canvas backend actually draws ------
@@ -229,27 +295,47 @@ void main() {
     test('${type.name} is pixel-exact as a ${blendPassesFor(type).length}-pass '
         'plan over an opaque backdrop', () async {
       final passes = blendPassesFor(type);
-      expect(passes.length, greaterThan(1),
-          reason: 'a reconstruction, not a single mode');
+      expect(
+        passes.length,
+        greaterThan(1),
+        reason: 'a reconstruction, not a single mode',
+      );
       for (final source in _sources) {
         final texture = await _texture(source[0], source[1]);
         final alphaS = source[0] / 255.0;
         final cs = (source[1] / 255.0) * alphaS;
         for (final backdrop in _backdrops) {
           final cb = backdrop / 255.0;
-          final (covered, clear, outside) =
-              await _replay(passes, texture, backdrop);
-          expect(covered[0], closeTo((_reference(type, cs, alphaS, cb) * 255).round(), 2),
-              reason: '${type.name} covered texel, Cb=$backdrop '
-                  'src=(a${source[0]},${source[1].toRadixString(16)})');
+          final (covered, clear, outside) = await _replay(
+            passes,
+            texture,
+            backdrop,
+          );
+          expect(
+            covered[0],
+            closeTo((_reference(type, cs, alphaS, cb) * 255).round(), 2),
+            reason:
+                '${type.name} covered texel, Cb=$backdrop '
+                'src=(a${source[0]},${source[1].toRadixString(16)})',
+          );
           // The transparent texel: Cs == 0, so Sub leaves the backdrop alone
           // while Invert's ZERO dst factor blacks it out.
-          expect(clear[0], closeTo((_reference(type, 0, 0, cb) * 255).round(), 2),
-              reason: '${type.name} uncovered texel, Cb=$backdrop');
-          expect(covered[3], 255,
-              reason: '${type.name} must leave an opaque backdrop opaque');
-          expect(outside, [backdrop, backdrop, backdrop, 255],
-              reason: '${type.name} reaches past its geometry');
+          expect(
+            clear[0],
+            closeTo((_reference(type, 0, 0, cb) * 255).round(), 2),
+            reason: '${type.name} uncovered texel, Cb=$backdrop',
+          );
+          expect(
+            covered[3],
+            255,
+            reason: '${type.name} must leave an opaque backdrop opaque',
+          );
+          expect(outside, [
+            backdrop,
+            backdrop,
+            backdrop,
+            255,
+          ], reason: '${type.name} reaches past its geometry');
         }
         texture.dispose();
       }
@@ -262,44 +348,63 @@ void main() {
   // excess into brightness, so the plan is pinned here.
   test('Sub clamps its sum before the last inversion', () {
     final passes = blendPassesFor(fbs.BlendType.Sub);
-    expect([for (final pass in passes) pass.mode], [
-      ui.BlendMode.difference,
-      ui.BlendMode.plus,
-      ui.BlendMode.darken,
-      ui.BlendMode.difference,
-    ]);
+    expect(
+      [for (final pass in passes) pass.mode],
+      [
+        ui.BlendMode.difference,
+        ui.BlendMode.plus,
+        ui.BlendMode.darken,
+        ui.BlendMode.difference,
+      ],
+    );
     expect(passes[2].source, BlendPassSource.coverage);
   });
 
-  test('a fully transparent Sub part is a no-op (both inversions cancel)',
-      () async {
-    final texture = await _texture(0, 0xFF);
-    for (final backdrop in _backdrops) {
-      final (covered, clear, _) =
-          await _replay(blendPassesFor(fbs.BlendType.Sub), texture, backdrop);
-      expect(covered[0], closeTo(backdrop, 1));
-      expect(clear[0], closeTo(backdrop, 1));
-      expect(covered[3], 255);
-    }
-    texture.dispose();
-  });
+  test(
+    'a fully transparent Sub part is a no-op (both inversions cancel)',
+    () async {
+      final texture = await _texture(0, 0xFF);
+      for (final backdrop in _backdrops) {
+        final (covered, clear, _) = await _replay(
+          blendPassesFor(fbs.BlendType.Sub),
+          texture,
+          backdrop,
+        );
+        expect(covered[0], closeTo(backdrop, 1));
+        expect(clear[0], closeTo(backdrop, 1));
+        expect(covered[3], 255);
+      }
+      texture.dispose();
+    },
+  );
 
-  test('a whole-part tint reaches the texel, and a coverage pass replaces it',
-      () async {
-    final texture = await _texture(255, 0x80);
-    final mix = blendPassesFor(fbs.BlendType.Mix).single;
-    final (tinted, _, _) = await _replay([mix], texture, 0x00, tint: _red);
-    expect(tinted, [255, 0, 0, 255],
-        reason: 'Mix at rate 1 paints the tint colour over the texel');
+  test(
+    'a whole-part tint reaches the texel, and a coverage pass replaces it',
+    () async {
+      final texture = await _texture(255, 0x80);
+      final mix = blendPassesFor(fbs.BlendType.Mix).single;
+      final (tinted, _, _) = await _replay([mix], texture, 0x00, tint: _red);
+      expect(tinted, [
+        255,
+        0,
+        0,
+        255,
+      ], reason: 'Mix at rate 1 paints the tint colour over the texel');
 
-    // The coverage pass wants white wherever the part covers, tint or not;
-    // `difference` against the black backdrop leaves it white.
-    final coverage = blendPassesFor(fbs.BlendType.Sub).first;
-    expect(coverage.source, BlendPassSource.coverage);
-    final (covered, _, _) = await _replay([coverage], texture, 0x00, tint: _red);
-    expect(covered, [255, 255, 255, 255]);
-    texture.dispose();
-  });
+      // The coverage pass wants white wherever the part covers, tint or not;
+      // `difference` against the black backdrop leaves it white.
+      final coverage = blendPassesFor(fbs.BlendType.Sub).first;
+      expect(coverage.source, BlendPassSource.coverage);
+      final (covered, _, _) = await _replay(
+        [coverage],
+        texture,
+        0x00,
+        tint: _red,
+      );
+      expect(covered, [255, 255, 255, 255]);
+      texture.dispose();
+    },
+  );
 
   // A tinted `modulate` pass goes through a layer; `modulate` with whatever
   // that layer leaves transparent would zero the destination there.
@@ -309,13 +414,18 @@ void main() {
       final texture = await _texture(255, 0x80);
       const backdrop = 0x80;
       final (covered, clear, outside) = await _replay(
-          blendPassesFor(type), texture, backdrop,
-          tint: _red);
+        blendPassesFor(type),
+        texture,
+        backdrop,
+        tint: _red,
+      );
       final cb = backdrop / 255.0;
       for (final (channel, cs) in [(0, 1.0), (1, 0.0), (2, 0.0)]) {
-        expect(covered[channel],
-            closeTo((_reference(type, cs, 1.0, cb) * 255).round(), 2),
-            reason: '${type.name} channel $channel of the tinted texel');
+        expect(
+          covered[channel],
+          closeTo((_reference(type, cs, 1.0, cb) * 255).round(), 2),
+          reason: '${type.name} channel $channel of the tinted texel',
+        );
       }
       expect(clear[0], closeTo((_reference(type, 0, 0, cb) * 255).round(), 2));
       expect(outside, [backdrop, backdrop, backdrop, 255]);
@@ -328,22 +438,27 @@ void main() {
   test('Invert\'s modulate pass leaves alone what the mask hides', () async {
     final texture = await _texture(255, 0x80);
     const backdrop = 0x80;
-    final modulate = blendPassesFor(fbs.BlendType.Invert)
-        .singleWhere((pass) => pass.mode == ui.BlendMode.modulate);
+    final modulate = blendPassesFor(
+      fbs.BlendType.Invert,
+    ).singleWhere((pass) => pass.mode == ui.BlendMode.modulate);
     // Opaque white over the covered texel only: the mask hides that one.
     final hidesTexel0 = ui.Gradient.linear(
-        ui.Offset.zero,
-        const ui.Offset(2.0 * _texelSide, 0),
-        const <ui.Color>[
-          ui.Color(0xFFFFFFFF),
-          ui.Color(0xFFFFFFFF),
-          ui.Color(0x00000000),
-          ui.Color(0x00000000),
-        ],
-        const <double>[0, 0.5, 0.5, 1]);
+      ui.Offset.zero,
+      const ui.Offset(2.0 * _texelSide, 0),
+      const <ui.Color>[
+        ui.Color(0xFFFFFFFF),
+        ui.Color(0xFFFFFFFF),
+        ui.Color(0x00000000),
+        ui.Color(0x00000000),
+      ],
+      const <double>[0, 0.5, 0.5, 1],
+    );
     final (hidden, clear, outside) = await _replay(
-        [modulate], texture, backdrop,
-        maskedOut: hidesTexel0);
+      [modulate],
+      texture,
+      backdrop,
+      maskedOut: hidesTexel0,
+    );
     // ±1: Impeller rounds the multiply by white down.
     for (var channel = 0; channel < 3; channel++) {
       expect(hidden[channel], closeTo(backdrop, 1), reason: 'channel $channel');
@@ -359,11 +474,18 @@ void main() {
     for (final type in fbs.BlendType.values) {
       final passes = blendPassesFor(type);
       if (type == fbs.BlendType.Sub || type == fbs.BlendType.Invert) continue;
-      expect(passes, hasLength(1), reason: '${type.name} must not go multi-pass');
+      expect(
+        passes,
+        hasLength(1),
+        reason: '${type.name} must not go multi-pass',
+      );
       expect(passes.single.mode, blendModeFor(type));
       expect(passes.single.source, BlendPassSource.part);
-      expect(passes.single.filter, isNull,
-          reason: 'a single-pass draw must keep its own colour filter (tints)');
+      expect(
+        passes.single.filter,
+        isNull,
+        reason: 'a single-pass draw must keep its own colour filter (tints)',
+      );
     }
   });
 
@@ -373,22 +495,33 @@ void main() {
   // that is simply "wherever the backdrop is the brighter one". This pins the
   // *one-pass* answer [blendModeFor] still hands to callers that cannot run a
   // plan; the Canvas backend uses the exact reconstruction above instead.
-  test('Sub is exact where Cs <= alphaS*Cb (the regime it is authored for)',
-      () async {
-    final mode = blendModeFor(fbs.BlendType.Sub);
-    expect(mode, ui.BlendMode.difference);
-    var checked = 0;
-    for (final (backdrop, alpha, luminance, cs, alphaS, cb) in _samples()) {
-      if (cs > alphaS * cb) continue; // documented divergence
-      final (got, _) = await _composite(mode, backdrop, alpha, luminance);
-      final want = (_reference(fbs.BlendType.Sub, cs, alphaS, cb) * 255).round();
-      expect(got, closeTo(want, 1),
-          reason: 'Sub Cb=$backdrop src=(a$alpha,'
-              '${luminance.toRadixString(16)}): got $got, reference $want');
-      checked++;
-    }
-    expect(checked, greaterThan(10), reason: 'sample grid must cover Cb >= Cs');
-  });
+  test(
+    'Sub is exact where Cs <= alphaS*Cb (the regime it is authored for)',
+    () async {
+      final mode = blendModeFor(fbs.BlendType.Sub);
+      expect(mode, ui.BlendMode.difference);
+      var checked = 0;
+      for (final (backdrop, alpha, luminance, cs, alphaS, cb) in _samples()) {
+        if (cs > alphaS * cb) continue; // documented divergence
+        final (got, _) = await _composite(mode, backdrop, alpha, luminance);
+        final want = (_reference(fbs.BlendType.Sub, cs, alphaS, cb) * 255)
+            .round();
+        expect(
+          got,
+          closeTo(want, 1),
+          reason:
+              'Sub Cb=$backdrop src=(a$alpha,'
+              '${luminance.toRadixString(16)}): got $got, reference $want',
+        );
+        checked++;
+      }
+      expect(
+        checked,
+        greaterThan(10),
+        reason: 'sample grid must cover Cb >= Cs',
+      );
+    },
+  );
 
   // Invert: exact for the opaque-white overlay it is authored with, since
   // `|1 - Cb| == 1 - Cb`. Everything else is a documented approximation — Skia
@@ -401,8 +534,11 @@ void main() {
       final want =
           (_reference(fbs.BlendType.Invert, 1.0, 1.0, backdrop / 255.0) * 255)
               .round();
-      expect(got, closeTo(want, 1),
-          reason: 'Invert Cb=$backdrop: got $got, reference $want');
+      expect(
+        got,
+        closeTo(want, 1),
+        reason: 'Invert Cb=$backdrop: got $got, reference $want',
+      );
     }
   });
 

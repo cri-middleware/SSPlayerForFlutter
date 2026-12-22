@@ -16,30 +16,35 @@ import 'package:ssplayer_flutter/ssplayer_flutter.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('UserData markers surface through onUserData over one play-through',
-      () async {
-    final path = _fixture('UserData.ssab');
-    if (path == null) {
-      markTestSkipped('UserData.ssab missing — run deploy-examples.sh');
-      return;
-    }
+  test(
+    'UserData markers surface through onUserData over one play-through',
+    () async {
+      final path = _fixture('UserData.ssab');
+      if (path == null) {
+        markTestSkipped('UserData.ssab missing — run deploy-examples.sh');
+        return;
+      }
 
-    final collected = <SsUserData>[];
-    final rawBatches = <List<int>>[];
-    final player = SpriteStudioPlayer()
-      ..onUserData = collected.add
-      ..onEvents = rawBatches.add;
-    addTearDown(player.dispose);
+      final collected = <SsUserData>[];
+      final rawBatches = <List<int>>[];
+      final player = SpriteStudioPlayer()
+        ..onUserData = collected.add
+        ..onEvents = rawBatches.add;
+      addTearDown(player.dispose);
 
-    await _playOnce(player, Uint8List.fromList(File(path).readAsBytesSync()));
+      await _playOnce(player, Uint8List.fromList(File(path).readAsBytesSync()));
 
-    expect(rawBatches, isNotEmpty,
-        reason: 'the pack should cross at least one event frame');
-    expect(collected, isNotEmpty, reason: 'onUserData should have fired');
-    for (final u in collected) {
-      expect(u.partIndex, greaterThanOrEqualTo(0));
-    }
-  });
+      expect(
+        rawBatches,
+        isNotEmpty,
+        reason: 'the pack should cross at least one event frame',
+      );
+      expect(collected, isNotEmpty, reason: 'onUserData should have fired');
+      for (final u in collected) {
+        expect(u.partIndex, greaterThanOrEqualTo(0));
+      }
+    },
+  );
 
   test('A callback that sets up another animation loses nothing the update '
       'reported', () async {
@@ -75,11 +80,17 @@ void main() {
     // One tick past the end, so it reports both the events and the finish.
     player.advance(const Duration(seconds: 100));
 
-    expect(reported, isTrue,
-        reason: 'fixture sanity: the animation has events');
+    expect(
+      reported,
+      isTrue,
+      reason: 'fixture sanity: the animation has events',
+    );
     expect(player.currentAnimation, names[1]);
-    expect(finished, isTrue,
-        reason: 'the update reported it before the callback ran');
+    expect(
+      finished,
+      isTrue,
+      reason: 'the update reported it before the callback ran',
+    );
   });
 
   test('Signals surface through onSignal over one play-through', () async {
@@ -122,7 +133,8 @@ void main() {
     expect(names, contains('MP3_44khz_mono_160kbps'));
     expect(names, contains('WAV_16khz_mono_256kbps_s16'));
     final mp3 = collected.firstWhere(
-        (a) => a.soundName == 'MP3_44khz_mono_160kbps');
+      (a) => a.soundName == 'MP3_44khz_mono_160kbps',
+    );
     expect(mp3.loopNum, 3, reason: 'authored loop count is carried through');
     for (final a in collected) {
       expect(a.partIndex, greaterThanOrEqualTo(0));
@@ -131,8 +143,10 @@ void main() {
 
     // The trigger's hash resolves to a playable pack-relative file (what an app
     // feeds its own audio stack — playback stays the app's job).
-    expect(player.soundFilePath(mp3.soundNameHash),
-        'sound/MP3_44khz_mono_160kbps.mp3');
+    expect(
+      player.soundFilePath(mp3.soundNameHash),
+      'sound/MP3_44khz_mono_160kbps.mp3',
+    );
   });
 
   test('a ping-pong return leg crosses the audio keys again, and '
@@ -153,12 +167,16 @@ void main() {
     addTearDown(player.dispose);
 
     final bytes = Uint8List.fromList(File(path).readAsBytesSync());
-    await player.load(bytes,
-        animationName: SsAnimeInfo(bytes).animationNames.first,
-        loadTextures: false);
+    await player.load(
+      bytes,
+      animationName: SsAnimeInfo(bytes).animationNames.first,
+      loadTextures: false,
+    );
     player
       ..setPlaybackDirection(
-          SsPlaybackDirection.forward, SsPlaybackStyle.pingPong)
+        SsPlaybackDirection.forward,
+        SsPlaybackStyle.pingPong,
+      )
       ..loopCount = 1
       ..play();
     var completed = false;
@@ -170,10 +188,16 @@ void main() {
     // The two mid-timeline triggers, crossed once each way.
     const mid = ['MP3_44khz_mono_160kbps', 'WAV_16khz_mono_256kbps_s16'];
     expect(forward, containsAll(mid));
-    expect(backward, containsAll(mid),
-        reason: 'the Brain reports a key whichever way it is crossed');
-    expect(player.playbackDirection, SsPlaybackDirection.forward,
-        reason: 'only the instantaneous heading saw the return leg');
+    expect(
+      backward,
+      containsAll(mid),
+      reason: 'the Brain reports a key whichever way it is crossed',
+    );
+    expect(
+      player.playbackDirection,
+      SsPlaybackDirection.forward,
+      reason: 'only the instantaneous heading saw the return leg',
+    );
   });
 }
 
@@ -185,7 +209,8 @@ Future<void> _playOnce(SpriteStudioPlayer player, Uint8List bytes) async {
   // loadTextures:false keeps the test hermetic (no asset bundle needed) — event
   // dispatch is independent of the render pass.
   await player.load(bytes, animationName: animName, loadTextures: false);
-  player.loopCount = 1; // set AFTER setup: setAnimation resets the loop counter.
+  player.loopCount =
+      1; // set AFTER setup: setAnimation resets the loop counter.
   player.play();
 
   var completed = false;
@@ -196,9 +221,9 @@ Future<void> _playOnce(SpriteStudioPlayer player, Uint8List bytes) async {
 }
 
 String? _fixture(String name) => _firstExisting([
-      'examples/overall/assets/spritestudio/overall/$name',
-      '../../examples/overall/assets/spritestudio/overall/$name',
-    ]);
+  'examples/overall/assets/spritestudio/overall/$name',
+  '../../examples/overall/assets/spritestudio/overall/$name',
+]);
 
 String? _firstExisting(List<String> paths) {
   for (final p in paths) {
