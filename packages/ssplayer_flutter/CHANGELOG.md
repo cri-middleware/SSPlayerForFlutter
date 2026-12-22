@@ -6,6 +6,28 @@ All notable changes to `ssplayer_flutter` are documented here. The format is bas
 
 ## [Unreleased]
 
+### Changed
+- **Independently played instance and effect parts move only while the player plays.** They kept
+  running under `pause()`, and after track 0 had finished while another track played on. Now they
+  hold where they are; `resume()` carries them on and `play()` starts them over.
+- **The start frame's events wait until playback moves.** After `pause()` right after `play()`, a
+  host clock such as Flame's still brought the start frame's user data, signals and audio while the
+  player was held. Now they come once, on the first tick after `resume()`; after `stop()` they do not
+  come, and the next `play()` brings its own. An app that relied on them arriving while paused
+  receives them on `resume()`. Seeks and `onAnimationStarted` are unchanged.
+
+### Removed
+- `SpriteStudioInternalPlayer.playsOnItsOwn` and `EffectSlots.anyIndependent`, which told whether to
+  keep ticking through a pause. Nothing needs ticks through one any more.
+
+### Fixed
+- **Instance and effect parts show on the start frame** when `pause()` or `stop()` comes right after
+  `play()`. They were missing from the picture.
+- **A part override or a track call made right before `pause()` or `stop()`** shows on the next frame.
+  The ticker used to stop before it was applied.
+- **`reload()` keeps a start that is still waiting.** The start frame's events used to come before
+  `resume()`.
+
 ## [7.0.0-beta.2] - 2026-12-02
 
 ### Added
