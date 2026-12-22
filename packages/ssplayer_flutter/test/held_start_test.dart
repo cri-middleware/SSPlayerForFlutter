@@ -27,12 +27,13 @@ void main() {
   // What a game may do to a player that waits. None of it moves track 0.
   final meanwhile = <String, void Function(_Rig)>{
     'nothing else': (_) {},
-    'a part override': (r) => expect(
-        r.player.setPartVisibilityOverrideByIndex(0, true), isTrue),
-    'a track alpha': (r) =>
-        expect(r.player.setTrackAlpha(0, 0.5), isTrue),
+    'a part override': (r) =>
+        expect(r.player.setPartVisibilityOverrideByIndex(0, true), isTrue),
+    'a track alpha': (r) => expect(r.player.setTrackAlpha(0, 0.5), isTrue),
     'an overlay': (r) => expect(
-        r.player.setTrackAnimation(1, r.player.animationNames.first), isTrue),
+      r.player.setTrackAnimation(1, r.player.animationNames.first),
+      isTrue,
+    ),
   };
 
   for (final ticker in [true, false]) {
@@ -40,8 +41,9 @@ void main() {
       for (final (pack, frame, count) in _packs) {
         final once = List.filled(count, frame);
         for (final MapEntry(key: what, value: act) in meanwhile.entries) {
-          testWidgets('$pack: a held start fires once, on resume, with $what',
-              (tester) async {
+          testWidgets('$pack: a held start fires once, on resume, with $what', (
+            tester,
+          ) async {
             final rig = await _rig(tester, pack, ticker: ticker);
             if (rig == null) return;
             final start = frame.toDouble();
@@ -124,8 +126,9 @@ void main() {
             expect(p.setSourceFrame(p.trackMainSource(0)!, 10), isTrue),
       };
       for (final MapEntry(key: name, value: move) in moves.entries) {
-        testWidgets('$name outranks the held start through a reload',
-            (tester) async {
+        testWidgets('$name outranks the held start through a reload', (
+          tester,
+        ) async {
           final rig = await _rig(tester, 'Sound', ticker: ticker);
           if (rig == null) return;
           rig.player
@@ -144,8 +147,9 @@ void main() {
         });
       }
 
-      testWidgets('an animation laid on track 0 while paused waits too',
-          (tester) async {
+      testWidgets('an animation laid on track 0 while paused waits too', (
+        tester,
+      ) async {
         final rig = await _rig(tester, 'Sound', ticker: ticker);
         if (rig == null) return;
         final name = rig.player.animationNames.first;
@@ -178,8 +182,9 @@ void main() {
       ('pause', (p) => p.pause()),
       ('stop', (p) => p.stop()),
     ]) {
-      testWidgets('$name() costs one frame, and one notice of it',
-          (tester) async {
+      testWidgets('$name() costs one frame, and one notice of it', (
+        tester,
+      ) async {
         final rig = await _rig(tester, 'UserData', ticker: false);
         if (rig == null) return;
         rig.player.play();
@@ -196,17 +201,21 @@ void main() {
       });
     }
 
-    testWidgets('a reload shows the children without waiting for a tick',
-        (tester) async {
+    testWidgets('a reload shows the children without waiting for a tick', (
+      tester,
+    ) async {
       final child = _read('Instance_SourceAnime');
-      final rig = await _rig(tester, 'Instance', ticker: false, packs: {
-        'Instance_SourceAnime': ?child,
-      });
+      final rig = await _rig(
+        tester,
+        'Instance',
+        ticker: false,
+        packs: {'Instance_SourceAnime': ?child},
+      );
       if (rig == null) return;
       List<bool> visible() => [
-            for (final p in rig.player.internal!.instanceParts)
-              rig.player.internal!.instanceSlotFor(p.partIndex)!.visible
-          ];
+        for (final p in rig.player.internal!.instanceParts)
+          rig.player.internal!.instanceSlotFor(p.partIndex)!.visible,
+      ];
       final posed = visible();
       expect(posed, contains(true));
       rig.player
@@ -217,8 +226,9 @@ void main() {
     });
 
     // Apple's cell is keyed on frame 0, the frame the start waits on.
-    testWidgets('an overwrite-on-next-keyframe override outlives the wait',
-        (tester) async {
+    testWidgets('an overwrite-on-next-keyframe override outlives the wait', (
+      tester,
+    ) async {
       for (final ticker in [true, false]) {
         for (final early in [true, false]) {
           final rig = await _rig(tester, '../Ringo/Ringo', ticker: ticker);
@@ -235,9 +245,14 @@ void main() {
             ..pause();
           if (!early) await rig.run(2);
           expect(
-              rig.player.setPartCellOverride('apple', 'Ringo', 'effect3',
-                  priority: SsOverridePriority.overwriteOnNextKeyframe),
-              isTrue);
+            rig.player.setPartCellOverride(
+              'apple',
+              'Ringo',
+              'effect3',
+              priority: SsOverridePriority.overwriteOnNextKeyframe,
+            ),
+            isTrue,
+          );
           await rig.run(3);
           final overridden = uvs();
           expect(overridden, isNot(animation));
@@ -254,7 +269,13 @@ void main() {
 /// A player on a pack's first animation, and the frames its decoded events were
 /// authored on, as they fire.
 class _Rig {
-  _Rig(this.tester, this.player, this.bytes, this.packs, {required this.ticker});
+  _Rig(
+    this.tester,
+    this.player,
+    this.bytes,
+    this.packs, {
+    required this.ticker,
+  });
 
   final WidgetTester tester;
   final SpriteStudioPlayer player;
@@ -269,12 +290,17 @@ class _Rig {
     }
   }
 
-  Future<void> reload() => tester.runAsync(() =>
-      player.reload(bytes, instancePacks: packs, loadTextures: false));
+  Future<void> reload() => tester.runAsync(
+    () => player.reload(bytes, instancePacks: packs, loadTextures: false),
+  );
 }
 
-Future<_Rig?> _rig(WidgetTester tester, String pack,
-    {required bool ticker, Map<String, Uint8List>? packs}) async {
+Future<_Rig?> _rig(
+  WidgetTester tester,
+  String pack, {
+  required bool ticker,
+  Map<String, Uint8List>? packs,
+}) async {
   final bytes = _read(pack);
   if (bytes == null) {
     markTestSkipped('$pack.ssab missing — run scripts/deploy-examples.sh');
@@ -284,7 +310,8 @@ Future<_Rig?> _rig(WidgetTester tester, String pack,
   final player = SpriteStudioPlayer(vsync: vsync);
   addTearDown(player.dispose);
   await tester.runAsync(
-      () => player.load(bytes, instancePacks: packs, loadTextures: false));
+    () => player.load(bytes, instancePacks: packs, loadTextures: false),
+  );
   player.setAnimation(player.animationNames.first);
   final rig = _Rig(tester, player, bytes, packs, ticker: ticker);
   player
@@ -296,8 +323,9 @@ Future<_Rig?> _rig(WidgetTester tester, String pack,
 
 Uint8List? _read(String pack) {
   for (final root in ['', '../../']) {
-    final file =
-        File('${root}examples/overall/assets/spritestudio/overall/$pack.ssab');
+    final file = File(
+      '${root}examples/overall/assets/spritestudio/overall/$pack.ssab',
+    );
     if (file.existsSync()) return file.readAsBytesSync();
   }
   return null;

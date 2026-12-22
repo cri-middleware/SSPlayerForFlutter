@@ -147,25 +147,21 @@ class MaskPartFlags {
   static List<MaskPartFlags> readAll(Uint8List ssabBytes) {
     final parts = ssab.SsAnimeBinary(ssabBytes).parts;
     if (parts == null || parts.isEmpty) return const <MaskPartFlags>[];
-    return List<MaskPartFlags>.generate(
-      parts.length,
-      (i) {
-        final p = parts[i];
-        final type = p.partTypeType;
-        return MaskPartFlags(
-          pureMask:
-              type == ssab.PartTypeTypeId.PartTypeMask || p.drawAsMask,
-          maskWrite: p.maskWrite,
-          maskInfluence: p.maskInfluence,
-          visibleInsideMask: p.visibleInsideMask,
-          quadGeometry: type == ssab.PartTypeTypeId.PartTypeNormal ||
-              type == ssab.PartTypeTypeId.PartTypeMask,
-          shapeGeometry: type == ssab.PartTypeTypeId.PartTypeShape,
-          meshGeometry: type == ssab.PartTypeTypeId.PartTypeMesh,
-        );
-      },
-      growable: false,
-    );
+    return List<MaskPartFlags>.generate(parts.length, (i) {
+      final p = parts[i];
+      final type = p.partTypeType;
+      return MaskPartFlags(
+        pureMask: type == ssab.PartTypeTypeId.PartTypeMask || p.drawAsMask,
+        maskWrite: p.maskWrite,
+        maskInfluence: p.maskInfluence,
+        visibleInsideMask: p.visibleInsideMask,
+        quadGeometry:
+            type == ssab.PartTypeTypeId.PartTypeNormal ||
+            type == ssab.PartTypeTypeId.PartTypeMask,
+        shapeGeometry: type == ssab.PartTypeTypeId.PartTypeShape,
+        meshGeometry: type == ssab.PartTypeTypeId.PartTypeMesh,
+      );
+    }, growable: false);
   }
 }
 
@@ -195,11 +191,11 @@ class MaskComposition {
   /// two flags, and nothing it inherited itself.
   factory MaskComposition.ofInstancePart(MaskPartFlags flags) =>
       (flags.maskInfluence && !flags.visibleInsideMask)
-          ? identity
-          : MaskComposition(
-              influence: flags.maskInfluence,
-              visibleInside: flags.visibleInsideMask,
-            );
+      ? identity
+      : MaskComposition(
+          influence: flags.maskInfluence,
+          visibleInside: flags.visibleInsideMask,
+        );
 
   /// The top of a hierarchy: every part evaluates by its own flags.
   static const MaskComposition identity = MaskComposition();
@@ -253,8 +249,8 @@ class MaskWriter {
     required this.threshold,
     int? open,
     int? close,
-  })  : open = open ?? (isClipping ? drawRank : -1),
-        close = close ?? (isClipping ? kMaskSeqEnd : drawRank);
+  }) : open = open ?? (isClipping ? drawRank : -1),
+       close = close ?? (isClipping ? kMaskSeqEnd : drawRank);
 
   /// The writing part (indexes the SoA buffers).
   final int partIndex;
@@ -443,8 +439,7 @@ class MaskPlan {
     required List<MaskWriter> writers,
     required ui.Rect bounds,
     List<BubbledWriter> bubbled = const <BubbledWriter>[],
-  }) =>
-      MaskPlan._(writers: writers, bounds: bounds, bubbled: bubbled);
+  }) => MaskPlan._(writers: writers, bounds: bounds, bubbled: bubbled);
 
   /// This frame's writers, bit `i` at position `i`. Includes the sentinels
   /// (`partIndex == kBubbledWriterPart`) standing for instance descendants'
@@ -546,9 +541,11 @@ class MaskPlan {
       final outline = f.shapeGeometry
           ? GeometryBuilder.shapeWorldOutlineOf(p, frame, _outlineScratch)
           : f.meshGeometry
-              ? GeometryBuilder.meshWorldOutlineOf(p, frame, _outlineScratch)
-              : GeometryBuilder.worldCornersOf(p, frame, _outlineScratch);
-      if (outline == null) continue; // no geometry this frame — nothing to write
+          ? GeometryBuilder.meshWorldOutlineOf(p, frame, _outlineScratch)
+          : GeometryBuilder.worldCornersOf(p, frame, _outlineScratch);
+      if (outline == null) {
+        continue; // no geometry this frame — nothing to write
+      }
       // Too small to reuse: the helper allocated an exact-size buffer, so adopt
       // it and the next writer reuses that instead.
       if (outline.length > _outlineScratch.length) _outlineScratch = outline;
@@ -586,22 +583,30 @@ class MaskPlan {
   ///
   /// The player builds the instance tree's plan itself (see [collect]); this
   /// is the single-animation case, and what the tests drive.
-  static MaskPlan? build(DrawFrame frame, List<MaskPartFlags> flags,
-      {MaskComposition comp = MaskComposition.identity}) {
+  static MaskPlan? build(
+    DrawFrame frame,
+    List<MaskPartFlags> flags, {
+    MaskComposition comp = MaskComposition.identity,
+  }) {
     final writers = <MaskWriter>[];
     var left = double.infinity, top = double.infinity;
     var right = double.negativeInfinity, bottom = double.negativeInfinity;
 
-    collect(frame, flags, comp: comp, add: (w, outline) {
-      writers.add(w);
-      for (var c = 0; c * 2 + 1 < outline.length; c++) {
-        final x = outline[c * 2], y = outline[c * 2 + 1];
-        if (x < left) left = x;
-        if (x > right) right = x;
-        if (y < top) top = y;
-        if (y > bottom) bottom = y;
-      }
-    });
+    collect(
+      frame,
+      flags,
+      comp: comp,
+      add: (w, outline) {
+        writers.add(w);
+        for (var c = 0; c * 2 + 1 < outline.length; c++) {
+          final x = outline[c * 2], y = outline[c * 2 + 1];
+          if (x < left) left = x;
+          if (x > right) right = x;
+          if (y < top) top = y;
+          if (y > bottom) bottom = y;
+        }
+      },
+    );
 
     if (writers.isEmpty) return null;
     if (!(right > left) || !(bottom > top)) return null; // degenerate box
@@ -657,8 +662,11 @@ class MaskPlan {
   /// the instance part above this part's animation hands down;
   /// [MaskComposition.identity] at the top level leaves the part's own flags
   /// deciding.
-  MaskBits? bitsFor(int seq, MaskPartFlags flags,
-      {MaskComposition comp = MaskComposition.identity}) {
+  MaskBits? bitsFor(
+    int seq,
+    MaskPartFlags flags, {
+    MaskComposition comp = MaskComposition.identity,
+  }) {
     if (!comp.targets(flags)) return null;
     return bitsAt(seq, visibleInside: comp.visibleInsideFor(flags));
   }

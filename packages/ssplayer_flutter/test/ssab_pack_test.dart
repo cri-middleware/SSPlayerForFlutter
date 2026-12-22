@@ -95,8 +95,10 @@ void main() {
       final world = Float32List.fromList(shared.worldMatrices());
       final local = Float32List.fromList(shared.localVertices());
       final meshX = Float32List.fromList(shared.meshVerticesX());
-      expect(ssRuntime.getFrameData(context, ssRuntime.frameNo(context)),
-          isNotNull);
+      expect(
+        ssRuntime.getFrameData(context, ssRuntime.frameNo(context)),
+        isNotNull,
+      );
       expect(world, ssRuntime.worldMatrices(context), reason: 'frame $i');
       expect(local, ssRuntime.localVertices(context), reason: 'frame $i');
       expect(meshX, ssRuntime.meshVerticesX(context), reason: 'frame $i');
@@ -110,12 +112,13 @@ void main() {
     }
     final open = SsabPack.debugOpenCount;
     SpriteStudioInternalPlayer load() => SpriteStudioInternalPlayer.load(
-          Uint8List.fromList(instance),
-          instancePacks: <int, Uint8List>{
-            InstancePart.packHashOf(instanceChild):
-                Uint8List.fromList(instanceChild),
-          },
-        );
+      Uint8List.fromList(instance),
+      instancePacks: <int, Uint8List>{
+        InstancePart.packHashOf(instanceChild): Uint8List.fromList(
+          instanceChild,
+        ),
+      },
+    );
     final a = load();
     final b = load();
 
@@ -179,19 +182,27 @@ void main() {
 
     final open = SsabPack.debugOpenCount;
     expect(
-        () => SsabPack.open(other),
-        throwsA(isA<StateError>().having(
-            (e) => e.message,
-            'message',
-            allOf(contains('999'),
-                contains('version ${ssRuntime.ssabSchemaVersion}')))));
+      () => SsabPack.open(other),
+      throwsA(
+        isA<StateError>().having(
+          (e) => e.message,
+          'message',
+          allOf(
+            contains('999'),
+            contains('version ${ssRuntime.ssabSchemaVersion}'),
+          ),
+        ),
+      ),
+    );
     expect(SsabPack.debugOpenCount, open);
   });
 
   test('a pack that fails to load leaves nothing open', () {
     final open = SsabPack.debugOpenCount;
-    expect(() => SpriteStudioInternalPlayer.load(Uint8List(64)),
-        throwsA(anything));
+    expect(
+      () => SpriteStudioInternalPlayer.load(Uint8List(64)),
+      throwsA(anything),
+    );
     expect(SsabPack.debugOpenCount, open);
   });
 }

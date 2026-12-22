@@ -16,22 +16,22 @@ import 'package:ssplayer_flutter/src/ssab_info.dart' show labelTableOf;
 import 'support/ssab_builders.g.dart' as ssab;
 
 Uint8List _packWithLabels() => ssab.SsAnimeBinaryObjectBuilder(
-      name: 'pack',
-      animations: [
-        ssab.AnimationDataObjectBuilder(
-          name: 'button',
-          startFrame: 0,
-          endFrame: 59,
-          // Out of frame order, as the converter writes them (by name hash).
-          labels: [
-            ssab.LabelObjectBuilder(nameHash: 3, name: 'pressed', time: 40),
-            ssab.LabelObjectBuilder(nameHash: 1, name: 'normal', time: 0),
-            ssab.LabelObjectBuilder(nameHash: 2, name: 'hover', time: 20),
-          ],
-        ),
-        ssab.AnimationDataObjectBuilder(name: 'plain', endFrame: 9),
+  name: 'pack',
+  animations: [
+    ssab.AnimationDataObjectBuilder(
+      name: 'button',
+      startFrame: 0,
+      endFrame: 59,
+      // Out of frame order, as the converter writes them (by name hash).
+      labels: [
+        ssab.LabelObjectBuilder(nameHash: 3, name: 'pressed', time: 40),
+        ssab.LabelObjectBuilder(nameHash: 1, name: 'normal', time: 0),
+        ssab.LabelObjectBuilder(nameHash: 2, name: 'hover', time: 20),
       ],
-    ).toBytes();
+    ),
+    ssab.AnimationDataObjectBuilder(name: 'plain', endFrame: 9),
+  ],
+).toBytes();
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -73,8 +73,11 @@ void main() {
     if (ssabPath == null) return null;
     final player = SpriteStudioPlayer();
     addTearDown(player.dispose);
-    await player.load(File(ssabPath).readAsBytesSync(),
-        animationName: 'anime_1', loadTextures: false);
+    await player.load(
+      File(ssabPath).readAsBytesSync(),
+      animationName: 'anime_1',
+      loadTextures: false,
+    );
     return player;
   }
 
@@ -135,8 +138,9 @@ void main() {
       expect((player.startFrame, player.endFrame), (10, 20));
       expect(player.frameNo, playhead, reason: 'the playhead stays too');
 
-      final said =
-          lines.where((l) => l.contains('setAnimationSection')).toList();
+      final said = lines
+          .where((l) => l.contains('setAnimationSection'))
+          .toList();
       expect(said, hasLength(1), reason: lines.join('\n'));
       expect(said.single, contains('(20, 10)'));
 
@@ -164,9 +168,14 @@ void main() {
       expect(player.frameNo, 10, reason: 'the playhead moves to the start');
 
       expect(
-          player.setAnimationSectionByLabel('Start', 'End',
-              startOffset: 2, endOffset: -1),
-          isTrue);
+        player.setAnimationSectionByLabel(
+          'Start',
+          'End',
+          startOffset: 2,
+          endOffset: -1,
+        ),
+        isTrue,
+      );
       expect((player.startFrame, player.endFrame), (12, 19));
     });
 
@@ -201,8 +210,9 @@ void main() {
       expect(player.setAnimationSectionByLabel('End', 'Start'), isFalse);
       expect(player.setAnimationSectionByLabel('End', 'Start'), isFalse);
       expect(
-          player.setAnimationSectionByLabel('Start', 'Start', endOffset: -1),
-          isFalse);
+        player.setAnimationSectionByLabel('Start', 'Start', endOffset: -1),
+        isFalse,
+      );
       expect((player.startFrame, player.endFrame), (10, 20));
       expect(player.frameNo, playhead, reason: 'the playhead stays too');
 
@@ -215,26 +225,33 @@ void main() {
       expect((player.startFrame, player.endFrame), (10, 10));
     });
 
-    test('a missing label fails, keeps the section, and reports once',
-        () async {
-      final player = await loaded();
-      if (player == null) {
-        markTestSkipped('Signal.ssab missing — run scripts/deploy-examples.sh');
-        return;
-      }
-      player.setAnimationSectionByLabel('Start', 'End');
-      final lines = captureLog();
+    test(
+      'a missing label fails, keeps the section, and reports once',
+      () async {
+        final player = await loaded();
+        if (player == null) {
+          markTestSkipped(
+            'Signal.ssab missing — run scripts/deploy-examples.sh',
+          );
+          return;
+        }
+        player.setAnimationSectionByLabel('Start', 'End');
+        final lines = captureLog();
 
-      expect(player.setAnimationSectionByLabel('Start', 'Ned'), isFalse);
-      expect(player.setAnimationSectionByLabel('Start', 'Ned'), isFalse);
-      expect((player.startFrame, player.endFrame), (10, 20));
+        expect(player.setAnimationSectionByLabel('Start', 'Ned'), isFalse);
+        expect(player.setAnimationSectionByLabel('Start', 'Ned'), isFalse);
+        expect((player.startFrame, player.endFrame), (10, 20));
 
-      final said = lines.where((l) => l.contains('"Ned"')).toList();
-      expect(said, hasLength(1), reason: lines.join('\n'));
-      expect(said.single, contains('animation "anime_1"'));
-      expect(said.single, isNot(contains('"Start"')),
-          reason: 'only the label that is missing is named');
-    });
+        final said = lines.where((l) => l.contains('"Ned"')).toList();
+        expect(said, hasLength(1), reason: lines.join('\n'));
+        expect(said.single, contains('animation "anime_1"'));
+        expect(
+          said.single,
+          isNot(contains('"Start"')),
+          reason: 'only the label that is missing is named',
+        );
+      },
+    );
   });
 }
 

@@ -49,9 +49,11 @@ class _GcToken implements ffi.Finalizable {}
 
 class _NativeRuntime implements SsRuntime {
   static final ffi.NativeFinalizer _ctxFinalizer = ffi.NativeFinalizer(
-      ffi.Native.addressOf<ffi.NativeFinalizerFunction>(ss_runtime_destroy));
+    ffi.Native.addressOf<ffi.NativeFinalizerFunction>(ss_runtime_destroy),
+  );
   static final ffi.NativeFinalizer _resFinalizer = ffi.NativeFinalizer(
-      ffi.Native.addressOf<ffi.NativeFinalizerFunction>(ss_resource_destroy));
+    ffi.Native.addressOf<ffi.NativeFinalizerFunction>(ss_resource_destroy),
+  );
 
   final Expando<_GcToken> _gcTokens = Expando<_GcToken>();
 
@@ -276,7 +278,11 @@ class _NativeRuntime implements SsRuntime {
     _outByte.value = ffi.nullptr;
     _outLen.value = 0;
     ss_runtime_get_frame_data(
-        _ctx(context), frameNo, _outByte.cast(), _outLen.cast());
+      _ctx(context),
+      frameNo,
+      _outByte.cast(),
+      _outLen.cast(),
+    );
     final data = _outByte.value;
     final len = _outLen.value;
     if (data == ffi.nullptr || len == 0) return null;
@@ -284,10 +290,14 @@ class _NativeRuntime implements SsRuntime {
   }
 
   Float32List _floats(
-      SsContext context,
-      void Function(ffi.Pointer<ffi.Void>,
-              ffi.Pointer<ffi.Pointer<ffi.Float>>, ffi.Pointer<ffi.UintPtr>)
-          getter) {
+    SsContext context,
+    void Function(
+      ffi.Pointer<ffi.Void>,
+      ffi.Pointer<ffi.Pointer<ffi.Float>>,
+      ffi.Pointer<ffi.UintPtr>,
+    )
+    getter,
+  ) {
     _outFloat.value = ffi.nullptr;
     _outLen.value = 0;
     getter(_ctx(context), _outFloat, _outLen.cast());
@@ -298,10 +308,14 @@ class _NativeRuntime implements SsRuntime {
   }
 
   Uint32List _u32(
-      SsContext context,
-      void Function(ffi.Pointer<ffi.Void>,
-              ffi.Pointer<ffi.Pointer<ffi.Uint32>>, ffi.Pointer<ffi.UintPtr>)
-          getter) {
+    SsContext context,
+    void Function(
+      ffi.Pointer<ffi.Void>,
+      ffi.Pointer<ffi.Pointer<ffi.Uint32>>,
+      ffi.Pointer<ffi.UintPtr>,
+    )
+    getter,
+  ) {
     _outU32.value = ffi.nullptr;
     _outLen.value = 0;
     getter(_ctx(context), _outU32, _outLen.cast());
@@ -312,10 +326,14 @@ class _NativeRuntime implements SsRuntime {
   }
 
   Int32List _i32(
-      SsContext context,
-      void Function(ffi.Pointer<ffi.Void>,
-              ffi.Pointer<ffi.Pointer<ffi.Int32>>, ffi.Pointer<ffi.UintPtr>)
-          getter) {
+    SsContext context,
+    void Function(
+      ffi.Pointer<ffi.Void>,
+      ffi.Pointer<ffi.Pointer<ffi.Int32>>,
+      ffi.Pointer<ffi.UintPtr>,
+    )
+    getter,
+  ) {
     _outI32.value = ffi.nullptr;
     _outLen.value = 0;
     getter(_ctx(context), _outI32, _outLen.cast());
@@ -414,8 +432,10 @@ class _NativeRuntime implements SsRuntime {
 
   @override
   bool setTrackAnimation(SsContext context, int track, String name) =>
-      _withName(name,
-          (n) => ss_runtime_set_track_animation(_ctx(context), track, n));
+      _withName(
+        name,
+        (n) => ss_runtime_set_track_animation(_ctx(context), track, n),
+      );
 
   @override
   int trackCount(SsContext context) =>
@@ -451,14 +471,22 @@ class _NativeRuntime implements SsRuntime {
 
   @override
   bool crossfade(
-          SsContext context, int track, String name, double durationMs) =>
-      _withName(name,
-          (n) => ss_runtime_crossfade(_ctx(context), track, n, durationMs));
+    SsContext context,
+    int track,
+    String name,
+    double durationMs,
+  ) => _withName(
+    name,
+    (n) => ss_runtime_crossfade(_ctx(context), track, n, durationMs),
+  );
 
   @override
-  bool fadeTrack(SsContext context, int track, double targetAlpha,
-          double durationMs) =>
-      ss_runtime_fade_track(_ctx(context), track, targetAlpha, durationMs);
+  bool fadeTrack(
+    SsContext context,
+    int track,
+    double targetAlpha,
+    double durationMs,
+  ) => ss_runtime_fade_track(_ctx(context), track, targetAlpha, durationMs);
 
   @override
   double? trackFadeProgress(SsContext context, int track) =>
@@ -506,9 +534,16 @@ class _NativeRuntime implements SsRuntime {
 
   @override
   bool setTrackPlaybackDirection(
-          SsContext context, int track, int direction, int style) =>
-      ss_runtime_set_track_playback_direction(
-          _ctx(context), track, direction, style);
+    SsContext context,
+    int track,
+    int direction,
+    int style,
+  ) => ss_runtime_set_track_playback_direction(
+    _ctx(context),
+    track,
+    direction,
+    style,
+  );
 
   @override
   int? trackPlaybackDirection(SsContext context, int track) =>
@@ -539,13 +574,19 @@ class _NativeRuntime implements SsRuntime {
 
   @override
   bool setTrackOutgoingEventThreshold(
-          SsContext context, int track, double threshold) =>
-      ss_runtime_set_track_outgoing_event_threshold(
-          _ctx(context), track, threshold);
+    SsContext context,
+    int track,
+    double threshold,
+  ) => ss_runtime_set_track_outgoing_event_threshold(
+    _ctx(context),
+    track,
+    threshold,
+  );
 
   @override
   double? trackOutgoingEventThreshold(SsContext context, int track) => _float(
-      ss_runtime_get_track_outgoing_event_threshold(_ctx(context), track));
+    ss_runtime_get_track_outgoing_event_threshold(_ctx(context), track),
+  );
 
   @override
   int? trackMainSource(SsContext context, int track) =>
@@ -553,9 +594,16 @@ class _NativeRuntime implements SsRuntime {
 
   @override
   int? addTrackSource(
-          SsContext context, int track, String name, double weight) =>
-      _handle(_withName(name,
-          (n) => ss_runtime_add_track_source(_ctx(context), track, n, weight)));
+    SsContext context,
+    int track,
+    String name,
+    double weight,
+  ) => _handle(
+    _withName(
+      name,
+      (n) => ss_runtime_add_track_source(_ctx(context), track, n, weight),
+    ),
+  );
 
   @override
   bool setSourceWeight(SsContext context, int source, double weight) =>
@@ -575,8 +623,10 @@ class _NativeRuntime implements SsRuntime {
 
   @override
   bool setSourceEventThreshold(
-          SsContext context, int source, double threshold) =>
-      ss_runtime_set_source_event_threshold(_ctx(context), source, threshold);
+    SsContext context,
+    int source,
+    double threshold,
+  ) => ss_runtime_set_source_event_threshold(_ctx(context), source, threshold);
 
   @override
   double? sourceEventThreshold(SsContext context, int source) =>
@@ -603,27 +653,51 @@ class _NativeRuntime implements SsRuntime {
   }
 
   @override
-  bool setPartVisibilityOverride(SsContext context, int part, int force,
-          {required bool cascade}) =>
-      ss_runtime_set_part_visibility_override(
-          _ctx(context), part, force, cascade ? 1 : 0);
+  bool setPartVisibilityOverride(
+    SsContext context,
+    int part,
+    int force, {
+    required bool cascade,
+  }) => ss_runtime_set_part_visibility_override(
+    _ctx(context),
+    part,
+    force,
+    cascade ? 1 : 0,
+  );
 
   @override
   bool clearPartVisibilityOverride(SsContext context, int part) =>
       ss_runtime_clear_part_visibility_override(_ctx(context), part);
 
   @override
-  bool setPartColorOverride(SsContext context, int part, int blendOp, int rgba,
-          int priorityMode) =>
-      ss_runtime_set_part_color_override(
-          _ctx(context), part, blendOp, rgba, priorityMode);
+  bool setPartColorOverride(
+    SsContext context,
+    int part,
+    int blendOp,
+    int rgba,
+    int priorityMode,
+  ) => ss_runtime_set_part_color_override(
+    _ctx(context),
+    part,
+    blendOp,
+    rgba,
+    priorityMode,
+  );
 
   @override
-  bool setPartColorOverrideCorners(SsContext context, int part, int blendOp,
-      Uint32List rgbaLtRtLbRb, int priorityMode) {
+  bool setPartColorOverrideCorners(
+    SsContext context,
+    int part,
+    int blendOp,
+    Uint32List rgbaLtRtLbRb,
+    int priorityMode,
+  ) {
     if (rgbaLtRtLbRb.length != 4) {
-      throw ArgumentError.value(rgbaLtRtLbRb, 'rgbaLtRtLbRb',
-          'must hold exactly 4 packed corners (lt, rt, lb, rb)');
+      throw ArgumentError.value(
+        rgbaLtRtLbRb,
+        'rgbaLtRtLbRb',
+        'must hold exactly 4 packed corners (lt, rt, lb, rb)',
+      );
     }
     // Unlike the SoA getters this is an IN array, so it needs real native
     // storage for the duration of the call rather than a scratch out-cell.
@@ -633,7 +707,12 @@ class _NativeRuntime implements SsRuntime {
         buf[i] = rgbaLtRtLbRb[i];
       }
       return ss_runtime_set_part_color_override_corners(
-          _ctx(context), part, blendOp, buf, priorityMode);
+        _ctx(context),
+        part,
+        blendOp,
+        buf,
+        priorityMode,
+      );
     } finally {
       calloc.free(buf);
     }
@@ -644,10 +723,19 @@ class _NativeRuntime implements SsRuntime {
       ss_runtime_clear_part_color_override(_ctx(context), part);
 
   @override
-  bool setPartCellOverride(SsContext context, int part, int cellmapNameHash,
-          int cellNameHash, int priorityMode) =>
-      ss_runtime_set_part_cell_override(
-          _ctx(context), part, cellmapNameHash, cellNameHash, priorityMode);
+  bool setPartCellOverride(
+    SsContext context,
+    int part,
+    int cellmapNameHash,
+    int cellNameHash,
+    int priorityMode,
+  ) => ss_runtime_set_part_cell_override(
+    _ctx(context),
+    part,
+    cellmapNameHash,
+    cellNameHash,
+    priorityMode,
+  );
 
   @override
   bool clearPartCellOverride(SsContext context, int part) =>
@@ -661,7 +749,10 @@ class _NativeRuntime implements SsRuntime {
 
   @override
   SsEffectSlot? createEffectSlot(
-      SsResource resource, int effectNameHash, int seed) {
+    SsResource resource,
+    int effectNameHash,
+    int seed,
+  ) {
     final s = ss_effect_slot_create(_res(resource), effectNameHash, seed);
     return s == ffi.nullptr ? null : _NativeEffectSlot(s);
   }
@@ -743,8 +834,10 @@ class _NativeRuntime implements SsRuntime {
     required double deltaSeconds,
     required bool parentLooped,
   }) {
-    final ev =
-        ss_runtime_get_active_event_instance(_ctx(parentContext), slotIndex);
+    final ev = ss_runtime_get_active_event_instance(
+      _ctx(parentContext),
+      slotIndex,
+    );
     final ptr = (slot as _NativeInstanceSlot).ptr;
     final r = ss_instance_slot_step(
       ptr,

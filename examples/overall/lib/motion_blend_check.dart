@@ -16,10 +16,12 @@ import 'package:ssplayer_flutter/ssplayer_flutter.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await loadSsRuntime();
-  runApp(const MaterialApp(
-    debugShowCheckedModeBanner: false,
-    home: MotionBlendCheck(),
-  ));
+  runApp(
+    const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: MotionBlendCheck(),
+    ),
+  );
 }
 
 /// The packs to check against, cycled with `P`: a character with many
@@ -83,7 +85,8 @@ class _MotionBlendCheckState extends State<MotionBlendCheck>
     super.initState();
     _player
       ..onUserData = ((e) => _log('user data f${e.frameNo}', e.source))
-      ..onSignal = ((e) => _log('signal "${e.commandId}" f${e.frameNo}', e.source))
+      ..onSignal = ((e) =>
+          _log('signal "${e.commandId}" f${e.frameNo}', e.source))
       ..onAudio = ((e) => _log('audio f${e.frameNo}', e.source))
       ..onAnimationFinished = (() => _log('track 0 finished', null))
       ..onAnimationLooped = (() => _log('track 0 looped', null));
@@ -111,7 +114,10 @@ class _MotionBlendCheckState extends State<MotionBlendCheck>
       ..speedScale = _speeds[_speed]
       ..loopCount = _track0Once ? 1 : -1
       ..setTrackSync(0, _syncStart ? SsTrackSync.start : SsTrackSync.free)
-      ..setTrackOutgoingEventThreshold(0, _outgoingHalf ? 0.5 : double.infinity);
+      ..setTrackOutgoingEventThreshold(
+        0,
+        _outgoingHalf ? 0.5 : double.infinity,
+      );
     _baseFaded = false;
   }
 
@@ -133,7 +139,8 @@ class _MotionBlendCheckState extends State<MotionBlendCheck>
     final key = event.logicalKey;
     final n = names.length;
 
-    if (key == LogicalKeyboardKey.arrowUp || key == LogicalKeyboardKey.arrowDown) {
+    if (key == LogicalKeyboardKey.arrowUp ||
+        key == LogicalKeyboardKey.arrowDown) {
       final step = key == LogicalKeyboardKey.arrowUp ? -1 : 1;
       _player.setAnimation(names[(_current + step + n) % n]);
       _overlay = -1; // setAnimation folds the stack
@@ -146,23 +153,38 @@ class _MotionBlendCheckState extends State<MotionBlendCheck>
       if (_overlay < 0) {
         _player.clearTrack(1);
       } else {
-        _player.setTrackSync(1, _syncStart ? SsTrackSync.start : SsTrackSync.free);
+        _player.setTrackSync(
+          1,
+          _syncStart ? SsTrackSync.start : SsTrackSync.free,
+        );
         _player.setTrackAnimation(1, names[_overlay]);
         _applyTrackOne();
       }
-    } else if (key == LogicalKeyboardKey.digit1 || key == LogicalKeyboardKey.digit2) {
-      _alpha = (_alpha + (key == LogicalKeyboardKey.digit1 ? -0.1 : 0.1))
-          .clamp(0.0, 1.0);
+    } else if (key == LogicalKeyboardKey.digit1 ||
+        key == LogicalKeyboardKey.digit2) {
+      _alpha = (_alpha + (key == LogicalKeyboardKey.digit1 ? -0.1 : 0.1)).clamp(
+        0.0,
+        1.0,
+      );
       _player.setTrackAlpha(1, _alpha);
     } else if (key == LogicalKeyboardKey.keyA) {
       _additive = !_additive;
-      _player.setTrackBlend(1, _additive ? SsTrackBlend.additive : SsTrackBlend.mix);
+      _player.setTrackBlend(
+        1,
+        _additive ? SsTrackBlend.additive : SsTrackBlend.mix,
+      );
     } else if (key == LogicalKeyboardKey.digit0) {
       _baseFaded = !_baseFaded;
-      _player.fadeTrack(0, _baseFaded ? 0 : 1, const Duration(milliseconds: 600));
-    } else if (key == LogicalKeyboardKey.comma || key == LogicalKeyboardKey.period) {
+      _player.fadeTrack(
+        0,
+        _baseFaded ? 0 : 1,
+        const Duration(milliseconds: 600),
+      );
+    } else if (key == LogicalKeyboardKey.comma ||
+        key == LogicalKeyboardKey.period) {
       if (_overlay >= 0) {
-        _scrub = (_player.trackFrame(1) ?? 0) +
+        _scrub =
+            (_player.trackFrame(1) ?? 0) +
             (key == LogicalKeyboardKey.comma ? -1 : 1);
         _player
           ..setTrackSpeed(1, 0)
@@ -186,7 +208,9 @@ class _MotionBlendCheckState extends State<MotionBlendCheck>
     } else if (key == LogicalKeyboardKey.keyE) {
       _outgoingHalf = !_outgoingHalf;
       _player.setTrackOutgoingEventThreshold(
-          0, _outgoingHalf ? 0.5 : double.infinity);
+        0,
+        _outgoingHalf ? 0.5 : double.infinity,
+      );
     } else if (key == LogicalKeyboardKey.space) {
       _player.togglePlayPause();
     } else if (key == LogicalKeyboardKey.keyR) {

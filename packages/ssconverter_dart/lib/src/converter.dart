@@ -19,7 +19,8 @@ class SsConverterException implements Exception {
   SsConverterException(this.code, this.message, this.sspjPath);
 
   @override
-  String toString() => 'SsConverterException(${code.name}'
+  String toString() =>
+      'SsConverterException(${code.name}'
       '${message != null ? ': $message' : ''}) for $sspjPath';
 }
 

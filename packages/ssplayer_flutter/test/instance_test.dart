@@ -20,16 +20,20 @@ void main() {
     final ext = Uint8List.fromList(<int>[9, 9, 9]);
 
     InstancePart partWith(int packHash) => InstancePart(
-          partIndex: 0,
-          packName: 'Other',
-          packNameHash: packHash,
-          animeName: 'anime_1',
-          animeNameHash: 7,
-        );
+      partIndex: 0,
+      packName: 'Other',
+      packNameHash: packHash,
+      animeName: 'anime_1',
+      animeNameHash: 7,
+    );
 
     test('an external pack wins over the own binary', () {
-      final got = InstancePart.resolvePack(partWith(42),
-          ownBytes: own, ownPackHash: 1, packs: <int, Uint8List>{42: ext});
+      final got = InstancePart.resolvePack(
+        partWith(42),
+        ownBytes: own,
+        ownPackHash: 1,
+        packs: <int, Uint8List>{42: ext},
+      );
       expect(got, same(ext));
     });
 
@@ -37,45 +41,63 @@ void main() {
       // An animation instancing a sibling animation in the same .ssab. It is
       // deliberately absent from external_instances, so nothing would ever put
       // it in `packs`.
-      final got = InstancePart.resolvePack(partWith(1),
-          ownBytes: own, ownPackHash: 1);
+      final got = InstancePart.resolvePack(
+        partWith(1),
+        ownBytes: own,
+        ownPackHash: 1,
+      );
       expect(got, same(own));
     });
 
     test('a pack-less reference (hash 0) falls back to the own binary', () {
-      final got = InstancePart.resolvePack(partWith(0),
-          ownBytes: own, ownPackHash: 1);
+      final got = InstancePart.resolvePack(
+        partWith(0),
+        ownBytes: own,
+        ownPackHash: 1,
+      );
       expect(got, same(own));
     });
 
-    test('an unresolved external pack returns null rather than the own binary',
-        () {
-      // Guards against the tempting "just fall back to ourselves" bug, which
-      // would silently play the WRONG animation instead of drawing nothing.
-      final got = InstancePart.resolvePack(partWith(42),
-          ownBytes: own, ownPackHash: 1, packs: <int, Uint8List>{7: ext});
-      expect(got, isNull);
-    });
+    test(
+      'an unresolved external pack returns null rather than the own binary',
+      () {
+        // Guards against the tempting "just fall back to ourselves" bug, which
+        // would silently play the WRONG animation instead of drawing nothing.
+        final got = InstancePart.resolvePack(
+          partWith(42),
+          ownBytes: own,
+          ownPackHash: 1,
+          packs: <int, Uint8List>{7: ext},
+        );
+        expect(got, isNull);
+      },
+    );
 
-    test('an external pack wins even when its hash collides with the own pack',
-        () {
-      final got = InstancePart.resolvePack(partWith(1),
-          ownBytes: own, ownPackHash: 1, packs: <int, Uint8List>{1: ext});
-      expect(got, same(ext));
-    });
+    test(
+      'an external pack wins even when its hash collides with the own pack',
+      () {
+        final got = InstancePart.resolvePack(
+          partWith(1),
+          ownBytes: own,
+          ownPackHash: 1,
+          packs: <int, Uint8List>{1: ext},
+        );
+        expect(got, same(ext));
+      },
+    );
   });
 
   group('GeometryBuilder.world2dOf', () {
     // A world matrix with junk in every slot the 2D affine must ignore, so a
     // wholesale 4x4 copy would be caught.
     DrawFrame frameWithWorld(List<double> m) => DrawFrame(
-          frameData: _emptyFrameData(),
-          drawOrder: const <int>[0],
-          partByIndex: const [],
-          world: Float32List.fromList(m),
-          local: Float32List(10),
-          uv: Float32List(10),
-        );
+      frameData: _emptyFrameData(),
+      drawOrder: const <int>[0],
+      partByIndex: const [],
+      world: Float32List.fromList(m),
+      local: Float32List(10),
+      uv: Float32List(10),
+    );
 
     test('carries the 2D affine and ignores the source Z/W rows', () {
       final m = List<double>.filled(16, 0.0);
@@ -127,14 +149,18 @@ void main() {
 
       const x = 11.0, y = 13.0;
       final mapped = MatrixUtils.transformPoint(
-          Matrix4.fromFloat64List(got), const ui.Offset(x, y));
+        Matrix4.fromFloat64List(got),
+        const ui.Offset(x, y),
+      );
       expect(mapped.dx, closeTo(2.0 * x + 4.0 * y + 60.0, 1e-9));
       expect(mapped.dy, closeTo(3.0 * x + 5.0 * y + 70.0, 1e-9));
     });
 
     test('returns null for a part outside the SoA', () {
-      expect(GeometryBuilder.world2dOf(4, frameWithWorld(List.filled(16, 0.0))),
-          isNull);
+      expect(
+        GeometryBuilder.world2dOf(4, frameWithWorld(List.filled(16, 0.0))),
+        isNull,
+      );
     });
   });
 
@@ -180,14 +206,14 @@ void main() {
 
     test('DrawFrame.alphaScale multiplies each part alpha, defaulting to 1', () {
       DrawFrame frameWith(double scale) => DrawFrame(
-            frameData: _emptyFrameData(),
-            drawOrder: const <int>[0],
-            partByIndex: const [],
-            world: Float32List(16),
-            local: Float32List(10),
-            uv: Float32List(10),
-            alphaScale: scale,
-          );
+        frameData: _emptyFrameData(),
+        drawOrder: const <int>[0],
+        partByIndex: const [],
+        world: Float32List(16),
+        local: Float32List(10),
+        uv: Float32List(10),
+        alphaScale: scale,
+      );
 
       // A part absent from `parts` reads as alpha 1, so this isolates the scale.
       expect(frameWith(1.0).alphaOf(0), 1.0);
@@ -213,15 +239,18 @@ void main() {
           );
 
     SpriteStudioInternalPlayer loadPlayer(
-        ({Uint8List bytes, Uint8List child}) a) {
+      ({Uint8List bytes, Uint8List child}) a,
+    ) {
       final player = SpriteStudioInternalPlayer.load(
         a.bytes,
         instancePacks: <int, Uint8List>{
           InstancePart.packHashOf(a.child): a.child,
         },
       );
-      expect(player.setupAnimation(SsAnimeInfo(a.bytes).animationNames.first),
-          isTrue);
+      expect(
+        player.setupAnimation(SsAnimeInfo(a.bytes).animationNames.first),
+        isTrue,
+      );
       return player;
     }
 
@@ -250,8 +279,9 @@ void main() {
         markTestSkipped('Instance.ssab missing');
         return;
       }
-      expect(InstancePart.externalPackNames(a.bytes),
-          <String>['Instance_SourceAnime']);
+      expect(InstancePart.externalPackNames(a.bytes), <String>[
+        'Instance_SourceAnime',
+      ]);
       // The child is a leaf: it must not send the loader looking further.
       expect(InstancePart.externalPackNames(a.child), isEmpty);
     });
@@ -270,8 +300,11 @@ void main() {
       for (final p in parts) {
         final slot = player.instanceSlotFor(p.partIndex);
         expect(slot, isNotNull, reason: 'part ${p.partIndex} got no child');
-        expect(slot!.child.instanceContext, isNot(ffi.nullptr),
-            reason: 'the child must own a real Context to be stepped');
+        expect(
+          slot!.child.instanceContext,
+          isNot(ffi.nullptr),
+          reason: 'the child must own a real Context to be stepped',
+        );
         expect(slot.slot, isNot(ffi.nullptr));
         // Each part gets its OWN child: 21 parts share one source animation but
         // must not share a clock, or every INDEP_*/LOOP_* variant would play in
@@ -279,9 +312,14 @@ void main() {
         expect(
           player.instanceParts
               .where((o) => o.partIndex != p.partIndex)
-              .every((o) =>
-                  player.instanceSlotFor(o.partIndex)!.child.instanceContext !=
-                  slot.child.instanceContext),
+              .every(
+                (o) =>
+                    player
+                        .instanceSlotFor(o.partIndex)!
+                        .child
+                        .instanceContext !=
+                    slot.child.instanceContext,
+              ),
           isTrue,
           reason: 'instance children must not share a Context',
         );
@@ -297,10 +335,15 @@ void main() {
       // Instance_SourceAnime is external, so with no packs it cannot resolve.
       final player = SpriteStudioInternalPlayer.load(a.bytes);
       addTearDown(player.dispose);
-      expect(player.setupAnimation(SsAnimeInfo(a.bytes).animationNames.first),
-          isTrue);
-      expect(player.instanceParts, isNotEmpty,
-          reason: 'the bindings are still read');
+      expect(
+        player.setupAnimation(SsAnimeInfo(a.bytes).animationNames.first),
+        isTrue,
+      );
+      expect(
+        player.instanceParts,
+        isNotEmpty,
+        reason: 'the bindings are still read',
+      );
       for (final p in player.instanceParts) {
         expect(player.instanceSlotFor(p.partIndex), isNull);
       }
@@ -337,7 +380,11 @@ void main() {
           expect(slot.child.frameNo, closeTo(slot.childFrame, 1e-3));
         }
       }
-      expect(sawVisible, isTrue, reason: 'no instance child ever became visible');
+      expect(
+        sawVisible,
+        isTrue,
+        reason: 'no instance child ever became visible',
+      );
       expect(advanced, isNotEmpty, reason: 'no child clock ever advanced');
     });
 
@@ -354,10 +401,12 @@ void main() {
       addTearDown(player.dispose);
 
       expect(
-        player.instanceParts
-            .any((p) => player.instanceSlotFor(p.partIndex)!.visible),
+        player.instanceParts.any(
+          (p) => player.instanceSlotFor(p.partIndex)!.visible,
+        ),
         isTrue,
-        reason: 'no instance child was resolved for the idle pose — they would '
+        reason:
+            'no instance child was resolved for the idle pose — they would '
             'be missing until something advanced the clock',
       );
     });
@@ -388,9 +437,13 @@ void main() {
         // slot claims it is.
         expect(slot.child.frameNo, closeTo(slot.childFrame, 1e-3));
       }
-      expect(sawVisible, isTrue,
-          reason: 'seek left every instance slot unresolved — the children '
-              'would be dropped from a scrubbed frame');
+      expect(
+        sawVisible,
+        isTrue,
+        reason:
+            'seek left every instance slot unresolved — the children '
+            'would be dropped from a scrubbed frame',
+      );
     });
 
     test('a synced child follows the parent frame across seeks', () {
@@ -411,13 +464,13 @@ void main() {
       // Independent children ride their own real-time clock, which cannot rewind
       // — the SDK leaves seeking them undefined, so only synced slots are
       // asserted on here.
-      List<InstanceSlot<SpriteStudioInternalPlayer>> syncedVisible() => <
-          InstanceSlot<SpriteStudioInternalPlayer>>[
-        for (final p in player.instanceParts)
-          if (player.instanceSlotFor(p.partIndex)!.visible &&
-              !player.instanceSlotFor(p.partIndex)!.isIndependent)
-            player.instanceSlotFor(p.partIndex)!
-      ];
+      List<InstanceSlot<SpriteStudioInternalPlayer>> syncedVisible() =>
+          <InstanceSlot<SpriteStudioInternalPlayer>>[
+            for (final p in player.instanceParts)
+              if (player.instanceSlotFor(p.partIndex)!.visible &&
+                  !player.instanceSlotFor(p.partIndex)!.isIndependent)
+                player.instanceSlotFor(p.partIndex)!,
+          ];
 
       final span = player.endFrame - player.startFrame;
       final laterFrame = player.startFrame + span * 3 ~/ 4;
@@ -427,23 +480,31 @@ void main() {
       final atLater = <InstanceSlot<SpriteStudioInternalPlayer>, double>{
         for (final s in syncedVisible()) s: s.childFrame,
       };
-      expect(atLater, isNotEmpty,
-          reason: 'Instance.ssab authors synced parts; none were visible');
+      expect(
+        atLater,
+        isNotEmpty,
+        reason: 'Instance.ssab authors synced parts; none were visible',
+      );
 
       player.seek(earlierFrame.toDouble());
       final moved = atLater.entries
           .where((e) => e.key.visible)
           .where((e) => (e.key.childFrame - e.value).abs() > 1e-6);
-      expect(moved, isNotEmpty,
-          reason: 'seeking the parent backwards must move its synced children '
-              'with it — their frame is a pure function of the parent frame');
+      expect(
+        moved,
+        isNotEmpty,
+        reason:
+            'seeking the parent backwards must move its synced children '
+            'with it — their frame is a pure function of the parent frame',
+      );
       for (final s in syncedVisible()) {
         expect(s.child.frameNo, closeTo(s.childFrame, 1e-3));
       }
     });
 
-    testWidgets('pausing a vsync player stops its ticker, independent or not',
-        (tester) async {
+    testWidgets('pausing a vsync player stops its ticker, independent or not', (
+      tester,
+    ) async {
       final a = assets;
       if (a == null) {
         markTestSkipped('Instance.ssab missing');
@@ -451,8 +512,11 @@ void main() {
       }
       final player = SpriteStudioPlayer(vsync: tester);
       addTearDown(player.dispose);
-      await player.load(a.bytes,
-          instancePacks: {'Instance_SourceAnime': a.child}, loadTextures: false);
+      await player.load(
+        a.bytes,
+        instancePacks: {'Instance_SourceAnime': a.child},
+        loadTextures: false,
+      );
       player.setAnimation(player.animationNames.first);
       player.play();
       await tester.pump(const Duration(milliseconds: 33));

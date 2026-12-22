@@ -118,10 +118,10 @@ class BlendPass {
   /// A pass that only needs coverage may safely drop that tint: the tint is an
   /// rgb affine and cannot change *whether* a pixel is covered.
   ui.ColorFilter? get filter => switch (source) {
-        BlendPassSource.part => null,
-        BlendPassSource.coverage => _coverageFilter,
-        BlendPassSource.black => _blackFilter,
-      };
+    BlendPassSource.part => null,
+    BlendPassSource.coverage => _coverageFilter,
+    BlendPassSource.black => _blackFilter,
+  };
 }
 
 /// `rgb = white`, `α = saturate(255·α)` — see [BlendPassSource.coverage]. The
@@ -191,8 +191,8 @@ List<BlendPass> blendPassesFor(fbs.BlendType type) => _passPlans[type]!;
 /// allocated per batch on the paint hot path.
 final Map<fbs.BlendType, List<BlendPass>> _passPlans =
     <fbs.BlendType, List<BlendPass>>{
-  for (final type in fbs.BlendType.values) type: _planFor(type),
-};
+      for (final type in fbs.BlendType.values) type: _planFor(type),
+    };
 
 List<BlendPass> _planFor(fbs.BlendType type) {
   switch (type) {
@@ -260,39 +260,46 @@ void drawTexturedPass(
       (filter != null || maskedOut != null)) {
     openModulateLayer(canvas, bounds, paint: paint, layerPaint: layerPaint);
     canvas
-      ..drawVertices(vertices, ui.BlendMode.modulate,
-          paint..blendMode = ui.BlendMode.clear)
       ..drawVertices(
-          vertices,
-          ui.BlendMode.modulate,
-          paint
-            ..blendMode = ui.BlendMode.srcOver
-            ..shader = texture
-            ..imageFilter = filter);
+        vertices,
+        ui.BlendMode.modulate,
+        paint..blendMode = ui.BlendMode.clear,
+      )
+      ..drawVertices(
+        vertices,
+        ui.BlendMode.modulate,
+        paint
+          ..blendMode = ui.BlendMode.srcOver
+          ..shader = texture
+          ..imageFilter = filter,
+      );
     closeModulateLayer(canvas, maskedOut, paint: paint);
   } else if (filter == null) {
     canvas.drawVertices(
-        vertices,
-        ui.BlendMode.modulate,
-        paint
-          ..blendMode = pass.mode
-          ..shader = texture);
+      vertices,
+      ui.BlendMode.modulate,
+      paint
+        ..blendMode = pass.mode
+        ..shader = texture,
+    );
   } else if (pass.source == BlendPassSource.black) {
     canvas.drawVertices(
-        vertices,
-        ui.BlendMode.modulate,
-        paint
-          ..blendMode = pass.mode
-          ..shader = null
-          ..colorFilter = filter);
+      vertices,
+      ui.BlendMode.modulate,
+      paint
+        ..blendMode = pass.mode
+        ..shader = null
+        ..colorFilter = filter,
+    );
   } else {
     canvas.drawVertices(
-        vertices,
-        ui.BlendMode.modulate,
-        paint
-          ..blendMode = pass.mode
-          ..shader = texture
-          ..imageFilter = filter);
+      vertices,
+      ui.BlendMode.modulate,
+      paint
+        ..blendMode = pass.mode
+        ..shader = texture
+        ..imageFilter = filter,
+    );
   }
 }
 
@@ -304,21 +311,28 @@ void drawTexturedPass(
 /// there in source-over, and closes it with [closeModulateLayer].
 ///
 /// Every field [paint] and [layerPaint] are read for is set here.
-void openModulateLayer(ui.Canvas canvas, ui.Rect? bounds,
-    {required ui.Paint paint, required ui.Paint layerPaint}) {
+void openModulateLayer(
+  ui.Canvas canvas,
+  ui.Rect? bounds, {
+  required ui.Paint paint,
+  required ui.Paint layerPaint,
+}) {
   canvas
     ..saveLayer(
-        bounds,
-        layerPaint
-          ..blendMode = ui.BlendMode.modulate
-          ..colorFilter = null
-          ..imageFilter = null)
-    ..drawPaint(paint
-      ..blendMode = ui.BlendMode.srcOver
-      ..color = const ui.Color(0xFFFFFFFF)
-      ..shader = null
-      ..colorFilter = null
-      ..imageFilter = null);
+      bounds,
+      layerPaint
+        ..blendMode = ui.BlendMode.modulate
+        ..colorFilter = null
+        ..imageFilter = null,
+    )
+    ..drawPaint(
+      paint
+        ..blendMode = ui.BlendMode.srcOver
+        ..color = const ui.Color(0xFFFFFFFF)
+        ..shader = null
+        ..colorFilter = null
+        ..imageFilter = null,
+    );
 }
 
 /// Closes [openModulateLayer]'s layer. [maskedOut], opaque white wherever the
@@ -326,15 +340,20 @@ void openModulateLayer(ui.Canvas canvas, ui.Rect? bounds,
 /// there: a hidden fragment must leave the destination alone, as it does
 /// under every other mode, and `modulate` would otherwise zero it. Null for an
 /// unmasked part.
-void closeModulateLayer(ui.Canvas canvas, ui.Shader? maskedOut,
-    {required ui.Paint paint}) {
+void closeModulateLayer(
+  ui.Canvas canvas,
+  ui.Shader? maskedOut, {
+  required ui.Paint paint,
+}) {
   if (maskedOut != null) {
-    canvas.drawPaint(paint
-      ..blendMode = ui.BlendMode.srcOver
-      ..color = const ui.Color(0xFFFFFFFF)
-      ..shader = maskedOut
-      ..colorFilter = null
-      ..imageFilter = null);
+    canvas.drawPaint(
+      paint
+        ..blendMode = ui.BlendMode.srcOver
+        ..color = const ui.Color(0xFFFFFFFF)
+        ..shader = maskedOut
+        ..colorFilter = null
+        ..imageFilter = null,
+    );
   }
   canvas.restore();
 }

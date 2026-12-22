@@ -26,7 +26,6 @@ class EffectDrawCommandBuilder {
     fbBuilder.putUint32(cellmapHash);
     return fbBuilder.offset;
   }
-
 }
 
 class EffectDrawCommandObjectBuilder extends fb.ObjectBuilder {
@@ -40,11 +39,10 @@ class EffectDrawCommandObjectBuilder extends fb.ObjectBuilder {
     required int quadCount,
     required int particleOffset,
     required int blend,
-  })
-      : _cellmapHash = cellmapHash,
-        _quadCount = quadCount,
-        _particleOffset = particleOffset,
-        _blend = blend;
+  }) : _cellmapHash = cellmapHash,
+       _quadCount = quadCount,
+       _particleOffset = particleOffset,
+       _blend = blend;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -79,22 +77,27 @@ class EffectDrawPlanBuilder {
     fbBuilder.addOffset(0, offset);
     return fbBuilder.offset;
   }
+
   int addVertStride(int? vertStride) {
     fbBuilder.addUint8(1, vertStride);
     return fbBuilder.offset;
   }
+
   int addVertsOffset(int? offset) {
     fbBuilder.addOffset(2, offset);
     return fbBuilder.offset;
   }
+
   int addUvsOffset(int? offset) {
     fbBuilder.addOffset(3, offset);
     return fbBuilder.offset;
   }
+
   int addColorsOffset(int? offset) {
     fbBuilder.addOffset(4, offset);
     return fbBuilder.offset;
   }
+
   int addIndicesOffset(int? offset) {
     fbBuilder.addOffset(5, offset);
     return fbBuilder.offset;
@@ -120,26 +123,30 @@ class EffectDrawPlanObjectBuilder extends fb.ObjectBuilder {
     List<double>? uvs,
     List<double>? colors,
     List<int>? indices,
-  })
-      : _commands = commands,
-        _vertStride = vertStride,
-        _verts = verts,
-        _uvs = uvs,
-        _colors = colors,
-        _indices = indices;
+  }) : _commands = commands,
+       _vertStride = vertStride,
+       _verts = verts,
+       _uvs = uvs,
+       _colors = colors,
+       _indices = indices;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
-    final int? commandsOffset = _commands == null ? null
+    final int? commandsOffset = _commands == null
+        ? null
         : fbBuilder.writeListOfStructs(_commands!);
-    final int? vertsOffset = _verts == null ? null
+    final int? vertsOffset = _verts == null
+        ? null
         : fbBuilder.writeListFloat32(_verts!);
-    final int? uvsOffset = _uvs == null ? null
+    final int? uvsOffset = _uvs == null
+        ? null
         : fbBuilder.writeListFloat32(_uvs!);
-    final int? colorsOffset = _colors == null ? null
+    final int? colorsOffset = _colors == null
+        ? null
         : fbBuilder.writeListFloat32(_colors!);
-    final int? indicesOffset = _indices == null ? null
+    final int? indicesOffset = _indices == null
+        ? null
         : fbBuilder.writeListInt32(_indices!);
     fbBuilder.startTable(6);
     fbBuilder.addOffset(0, commandsOffset);

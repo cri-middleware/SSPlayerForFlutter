@@ -52,13 +52,15 @@ class InstancePart {
       // A binding with no target is authored garbage; skip it rather than
       // spawning a child that can never resolve.
       if (pack == null || anime == null) continue;
-      out.add(InstancePart(
-        partIndex: i,
-        packName: pack,
-        packNameHash: type.refAnimePackHash,
-        animeName: anime,
-        animeNameHash: type.refAnimeNameHash,
-      ));
+      out.add(
+        InstancePart(
+          partIndex: i,
+          packName: pack,
+          packNameHash: type.refAnimePackHash,
+          animeName: anime,
+          animeNameHash: type.refAnimeNameHash,
+        ),
+      );
     }
     return List<InstancePart>.unmodifiable(out);
   }
@@ -284,7 +286,10 @@ class InstanceSlots<T extends InstanceChild> {
       // speed too, or an independent grandchild or an effect in the child runs
       // slower than the child itself.
       state.child.instanceStepSlots(
-          childFrame, deltaMs * r.speed.abs(), r.childLooped);
+        childFrame,
+        deltaMs * r.speed.abs(),
+        r.childLooped,
+      );
     }
   }
 

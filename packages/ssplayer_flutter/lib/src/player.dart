@@ -438,7 +438,10 @@ class SpriteStudioPlayer extends ChangeNotifier {
     final serial = ++_loadSerial;
     final data = await bnd.load(assetKey);
     if (_disposed || serial != _loadSerial) return;
-    final bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+    final bytes = data.buffer.asUint8List(
+      data.offsetInBytes,
+      data.lengthInBytes,
+    );
     _pendingSourceLabel = assetKey;
     await load(
       bytes,
@@ -566,13 +569,20 @@ class SpriteStudioPlayer extends ChangeNotifier {
       // concurrently, which is where the parallelism is worth having.
       final reports = <TextureLoadReport>[];
       for (final pack in <Uint8List>[ssab, ...packs.packs.values]) {
-        reports.add(await SsTextureLoader.load(internal.textures, pack,
-            bundle: bundle, baseAssetDir: baseAssetDir));
+        reports.add(
+          await SsTextureLoader.load(
+            internal.textures,
+            pack,
+            bundle: bundle,
+            baseAssetDir: baseAssetDir,
+          ),
+        );
         // Guard against a concurrent reload/dispose while awaiting.
         if (_disposed || !identical(_internal, internal)) return;
       }
-      _lastTextureReport = TextureLoadReport(
-          <String>[for (final r in reports) ...r.unresolved]);
+      _lastTextureReport = TextureLoadReport(<String>[
+        for (final r in reports) ...r.unresolved,
+      ]);
       notifyListeners();
     }
   }
@@ -596,7 +606,10 @@ class SpriteStudioPlayer extends ChangeNotifier {
     final serial = ++_loadSerial;
     final data = await bnd.load(assetKey);
     if (_disposed || serial != _loadSerial) return;
-    final bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+    final bytes = data.buffer.asUint8List(
+      data.offsetInBytes,
+      data.lengthInBytes,
+    );
     _pendingSourceLabel = assetKey;
     await reload(
       bytes,
@@ -753,8 +766,9 @@ class SpriteStudioPlayer extends ChangeNotifier {
     final reason = _internal?.lastErrorMessage;
     final because = reason == null ? '' : ' — $reason';
     debugPrint(
-        'SpriteStudioPlayer: $where could not select animation "$name"$because. '
-        'Check animationNames for what it does have.');
+      'SpriteStudioPlayer: $where could not select animation "$name"$because. '
+      'Check animationNames for what it does have.',
+    );
   }
 
   /// Starts (or restarts) playback from the head — the Brain's `play` is a
@@ -908,7 +922,9 @@ class SpriteStudioPlayer extends ChangeNotifier {
   /// them as one call — pass the current value for whichever you are not
   /// changing. Can be set before [load], and survives [load] and [reload].
   void setPlaybackDirection(
-      SsPlaybackDirection direction, SsPlaybackStyle style) {
+    SsPlaybackDirection direction,
+    SsPlaybackStyle style,
+  ) {
     _direction = direction;
     _style = style;
     _internal?.setPlaybackDirection(direction, style);
@@ -921,7 +937,8 @@ class SpriteStudioPlayer extends ChangeNotifier {
   ///
   /// Turn it OFF when every frame matters — an animation whose events must all
   /// fire, or a deterministic recording. Re-applied across [setAnimation].
-  bool get frameSkipEnabled => _internal?.frameSkipEnabled ?? _skipFrames ?? true;
+  bool get frameSkipEnabled =>
+      _internal?.frameSkipEnabled ?? _skipFrames ?? true;
   set frameSkipEnabled(bool value) {
     _skipFrames = value;
     _internal?.frameSkipEnabled = value;
@@ -947,7 +964,10 @@ class SpriteStudioPlayer extends ChangeNotifier {
   /// playhead stay as they were. Before [load] it returns false and says
   /// nothing.
   bool setAnimationSection(int startFrame, int endFrame) => _applySection(
-      startFrame, endFrame, 'setAnimationSection($startFrame, $endFrame),');
+    startFrame,
+    endFrame,
+    'setAnimationSection($startFrame, $endFrame),',
+  );
 
   bool _applySection(int startFrame, int endFrame, String given) {
     final internal = _internal;
@@ -978,8 +998,12 @@ class SpriteStudioPlayer extends ChangeNotifier {
   /// log; the section stays as it was. Before [load], or with no animation
   /// selected, it returns false and says nothing. Like any section,
   /// [setAnimation] wipes it.
-  bool setAnimationSectionByLabel(String startLabel, String endLabel,
-      {int startOffset = 0, int endOffset = 0}) {
+  bool setAnimationSectionByLabel(
+    String startLabel,
+    String endLabel, {
+    int startOffset = 0,
+    int endOffset = 0,
+  }) {
     final internal = _live;
     final info = _animeInfo;
     final anim = _currentAnimation;
@@ -998,10 +1022,11 @@ class SpriteStudioPlayer extends ChangeNotifier {
     final from = start + startOffset;
     final to = end + endOffset;
     return _applySection(
-        from,
-        to,
-        'setAnimationSectionByLabel("$startLabel", "$endLabel"), '
-        'frames ($from, $to),');
+      from,
+      to,
+      'setAnimationSectionByLabel("$startLabel", "$endLabel"), '
+      'frames ($from, $to),',
+    );
   }
 
   /// Says that the Brain refused a section, once per start and end: a section
@@ -1011,8 +1036,10 @@ class SpriteStudioPlayer extends ChangeNotifier {
       return;
     }
     final where = _sourceLabel ?? 'the loaded pack';
-    debugPrint('SpriteStudioPlayer: $where refused $given whose end is before '
-        'its start, so the section stays as it was.');
+    debugPrint(
+      'SpriteStudioPlayer: $where refused $given whose end is before '
+      'its start, so the section stays as it was.',
+    );
   }
 
   void _reportMissingLabel(String animation, List<String> labels) {
@@ -1020,8 +1047,10 @@ class SpriteStudioPlayer extends ChangeNotifier {
     if (!_reportedRefusals.add(key)) return;
     final where = _sourceLabel ?? 'the loaded pack';
     final names = labels.map((l) => '"$l"').join(' or ');
-    debugPrint('SpriteStudioPlayer: animation "$animation" of $where has no '
-        'label $names, so the section stays as it was.');
+    debugPrint(
+      'SpriteStudioPlayer: animation "$animation" of $where has no '
+      'label $names, so the section stays as it was.',
+    );
   }
 
   /// Frames per second the animation advances at — the rate authored in the
@@ -1156,10 +1185,13 @@ class SpriteStudioPlayer extends ChangeNotifier {
   /// It starts per the track's [setTrackSync], with the track's playback
   /// settings, and loops forever — set [setTrackLoopCount] after laying it.
   /// On track 0 the player puts its [loopCount] back on it.
-  bool setTrackAnimation(int track, String animationName) =>
-      _mix('setTrackAnimation',
-          (i) => i.setTrackAnimation(track, animationName),
-          track: track, animation: animationName, switchesTrackZero: true);
+  bool setTrackAnimation(int track, String animationName) => _mix(
+    'setTrackAnimation',
+    (i) => i.setTrackAnimation(track, animationName),
+    track: track,
+    animation: animationName,
+    switchesTrackZero: true,
+  );
 
   /// How many tracks the stack has, track 0 included; 0 before [load].
   int get trackCount => _live?.trackCount ?? 0;
@@ -1186,9 +1218,11 @@ class SpriteStudioPlayer extends ChangeNotifier {
   /// Where the animations laid on [track] from now on start. Set it **before**
   /// laying them; a track with nothing on it is created for it. Reset by
   /// [setAnimation], like the alpha and the blend.
-  bool setTrackSync(int track, SsTrackSync sync) =>
-      _setting('setTrackSync', (i) => i.setTrackSync(track, sync),
-          track: track);
+  bool setTrackSync(int track, SsTrackSync sync) => _setting(
+    'setTrackSync',
+    (i) => i.setTrackSync(track, sync),
+    track: track,
+  );
 
   /// See [setTrackSync].
   SsTrackSync? trackSync(int track) => _live?.trackSync(track);
@@ -1207,15 +1241,21 @@ class SpriteStudioPlayer extends ChangeNotifier {
   /// plays with the speed, direction and frame rate track 0 already had, and
   /// with this player's [loopCount]. Its playback section is the whole
   /// animation.
-  bool crossfade(int track, String animationName, Duration duration) =>
-      _mix('crossfade', (i) => i.crossfade(track, animationName, duration),
-          track: track, animation: animationName, switchesTrackZero: true);
+  bool crossfade(int track, String animationName, Duration duration) => _mix(
+    'crossfade',
+    (i) => i.crossfade(track, animationName, duration),
+    track: track,
+    animation: animationName,
+    switchesTrackZero: true,
+  );
 
   /// Drives [track]'s alpha to [targetAlpha] over [duration]. Fading track 0 to
   /// 0 settles the pose onto the setup pose.
-  bool fadeTrack(int track, double targetAlpha, Duration duration) =>
-      _mix('fadeTrack', (i) => i.fadeTrack(track, targetAlpha, duration),
-          track: track);
+  bool fadeTrack(int track, double targetAlpha, Duration duration) => _mix(
+    'fadeTrack',
+    (i) => i.fadeTrack(track, targetAlpha, duration),
+    track: track,
+  );
 
   /// How far the fade on [track] has come, `0` to `1`, or null when it is not
   /// fading.
@@ -1243,11 +1283,11 @@ class SpriteStudioPlayer extends ChangeNotifier {
 
   /// [speedScale] for one track. A track with nothing on it is created for it.
   bool setTrackSpeed(int track, double speed) => _setting('setTrackSpeed', (i) {
-        if (!i.setTrackSpeed(track, speed)) return false;
-        // [setAnimation] puts the cached value back.
-        if (track == 0) _speed = speed;
-        return true;
-      }, track: track);
+    if (!i.setTrackSpeed(track, speed)) return false;
+    // [setAnimation] puts the cached value back.
+    if (track == 0) _speed = speed;
+    return true;
+  }, track: track);
 
   /// See [setTrackSpeed]. A speed set below 0 reads back as the `0` it became.
   double? trackSpeed(int track) => _live?.trackSpeed(track);
@@ -1277,15 +1317,17 @@ class SpriteStudioPlayer extends ChangeNotifier {
 
   /// [setPlaybackDirection] for one track.
   bool setTrackPlaybackDirection(
-          int track, SsPlaybackDirection direction, SsPlaybackStyle style) =>
-      _setting('setTrackPlaybackDirection', (i) {
-        if (!i.setTrackPlaybackDirection(track, direction, style)) return false;
-        if (track == 0) {
-          _direction = direction;
-          _style = style;
-        }
-        return true;
-      }, track: track);
+    int track,
+    SsPlaybackDirection direction,
+    SsPlaybackStyle style,
+  ) => _setting('setTrackPlaybackDirection', (i) {
+    if (!i.setTrackPlaybackDirection(track, direction, style)) return false;
+    if (track == 0) {
+      _direction = direction;
+      _style = style;
+    }
+    return true;
+  }, track: track);
 
   /// See [setTrackPlaybackDirection].
   SsPlaybackDirection? trackPlaybackDirection(int track) =>
@@ -1328,10 +1370,11 @@ class SpriteStudioPlayer extends ChangeNotifier {
   /// [threshold]. The default, infinity, silences it the moment the fade
   /// begins, when the incoming one starts firing; `0.5` keeps it firing for
   /// the first half. Kept by the track, across [setAnimation] too on track 0.
-  bool setTrackOutgoingEventThreshold(int track, double threshold) =>
-      _setting('setTrackOutgoingEventThreshold',
-          (i) => i.setTrackOutgoingEventThreshold(track, threshold),
-          track: track);
+  bool setTrackOutgoingEventThreshold(int track, double threshold) => _setting(
+    'setTrackOutgoingEventThreshold',
+    (i) => i.setTrackOutgoingEventThreshold(track, threshold),
+    track: track,
+  );
 
   /// See [setTrackOutgoingEventThreshold].
   double? trackOutgoingEventThreshold(int track) =>
@@ -1353,27 +1396,36 @@ class SpriteStudioPlayer extends ChangeNotifier {
   /// main source. It starts per the track's [setTrackSync].
   int? addTrackSource(int track, String animationName, double weight) {
     int? handle;
-    _mix('addTrackSource', (i) {
-      handle = i.addTrackSource(track, animationName, weight);
-      return handle != null;
-    }, track: track, animation: animationName);
+    _mix(
+      'addTrackSource',
+      (i) {
+        handle = i.addTrackSource(track, animationName, weight);
+        return handle != null;
+      },
+      track: track,
+      animation: animationName,
+    );
     return handle;
   }
 
   /// A source's share **within its track**: weights are ratios, so 0.7 / 0.3
   /// and 7 / 3 mix alike. The track's strength is [setTrackAlpha].
-  bool setSourceWeight(int source, double weight) =>
-      _mix('setSourceWeight', (i) => i.setSourceWeight(source, weight),
-          source: source);
+  bool setSourceWeight(int source, double weight) => _mix(
+    'setSourceWeight',
+    (i) => i.setSourceWeight(source, weight),
+    source: source,
+  );
 
   /// See [setSourceWeight].
   double? sourceWeight(int source) => _live?.sourceWeight(source);
 
   /// Seeks one source. Sources of different lengths drift apart; this is how
   /// to keep them in step.
-  bool setSourceFrame(int source, double frame) =>
-      _mix('setSourceFrame', (i) => i.setSourceFrame(source, frame),
-          source: source);
+  bool setSourceFrame(int source, double frame) => _mix(
+    'setSourceFrame',
+    (i) => i.setSourceFrame(source, frame),
+    source: source,
+  );
 
   /// See [setSourceFrame].
   double? sourceFrame(int source) => _live?.sourceFrame(source);
@@ -1381,10 +1433,11 @@ class SpriteStudioPlayer extends ChangeNotifier {
   /// The weight at or above which [source] fires its events. Only track 0's
   /// main source fires by default (the default is infinity); lower this to the
   /// source's weight or below to have it fire too.
-  bool setSourceEventThreshold(int source, double threshold) =>
-      _setting('setSourceEventThreshold',
-          (i) => i.setSourceEventThreshold(source, threshold),
-          source: source);
+  bool setSourceEventThreshold(int source, double threshold) => _setting(
+    'setSourceEventThreshold',
+    (i) => i.setSourceEventThreshold(source, threshold),
+    source: source,
+  );
 
   /// See [setSourceEventThreshold].
   double? sourceEventThreshold(int source) =>
@@ -1405,11 +1458,14 @@ class SpriteStudioPlayer extends ChangeNotifier {
   ///
   /// [call], [track], [source] and [animation] describe the call for
   /// [_reportRefused], should the Brain refuse it.
-  bool _mix(String call, bool Function(SpriteStudioInternalPlayer) apply,
-      {int? track,
-      int? source,
-      String? animation,
-      bool switchesTrackZero = false}) {
+  bool _mix(
+    String call,
+    bool Function(SpriteStudioInternalPlayer) apply, {
+    int? track,
+    int? source,
+    String? animation,
+    bool switchesTrackZero = false,
+  }) {
     final internal = _live;
     if (internal == null) return false;
     if (!apply(internal)) {
@@ -1431,8 +1487,12 @@ class SpriteStudioPlayer extends ChangeNotifier {
   /// Runs a track call that changes no pixel — a setting read when an
   /// animation is laid, or by the next [advance]. Reports a refusal as
   /// [_mix] does.
-  bool _setting(String call, bool Function(SpriteStudioInternalPlayer) apply,
-      {int? track, int? source}) {
+  bool _setting(
+    String call,
+    bool Function(SpriteStudioInternalPlayer) apply, {
+    int? track,
+    int? source,
+  }) {
     final internal = _live;
     if (internal == null) return false;
     if (apply(internal)) return true;
@@ -1450,8 +1510,12 @@ class SpriteStudioPlayer extends ChangeNotifier {
   /// character's speed) and a refusal repeats every frame. A second wrong
   /// name still gets its own line. Before [load] nothing reports: that is not
   /// a refusal, and a UI that fires while the pack loads is not a bug.
-  void _reportRefused(String call,
-      {int? track, int? source, String? animation}) {
+  void _reportRefused(
+    String call, {
+    int? track,
+    int? source,
+    String? animation,
+  }) {
     final target = track != null ? 'track $track' : 'source $source';
     final key = '$call|$target|${animation ?? ''}';
     if (!_reportedRefusals.add(key)) return;
@@ -1461,9 +1525,11 @@ class SpriteStudioPlayer extends ChangeNotifier {
     final hint = animation == null
         ? ''
         : ' Check animationNames for what it does have.';
-    debugPrint('SpriteStudioPlayer: $where refused $call on $target'
-        '${animation == null ? '' : ' with animation "$animation"'}'
-        '$because.$hint');
+    debugPrint(
+      'SpriteStudioPlayer: $where refused $call on $target'
+      '${animation == null ? '' : ' with animation "$animation"'}'
+      '$because.$hint',
+    );
   }
 
   /// What [_reportRefused], [_reportRefusedSection], [_reportMissingLabel] and
@@ -1610,7 +1676,9 @@ class SpriteStudioPlayer extends ChangeNotifier {
   /// different event, or none, as soon as anything else could fire: the outgoing
   /// side of a crossfade, an overlay with its threshold lowered.
   SsPassedEvents? _decodePassedEvents(
-      SpriteStudioInternalPlayer internal, List<int> passed) {
+    SpriteStudioInternalPlayer internal,
+    List<int> passed,
+  ) {
     if (passed.isEmpty) return null;
     if (onUserData == null && onSignal == null && onAudio == null) return null;
     final info = _animeInfo;
@@ -1633,8 +1701,11 @@ class SpriteStudioPlayer extends ChangeNotifier {
       final anim = index == null ? null : info.animationNameAt(index);
       if (anim != null) {
         final decoded = info.decodePassedEvents(
-            anim, passed.sublist(start, end),
-            partNames: partNames, source: source);
+          anim,
+          passed.sublist(start, end),
+          partNames: partNames,
+          source: source,
+        );
         userData.addAll(decoded.userData);
         signals.addAll(decoded.signals);
         audios.addAll(decoded.audios);
@@ -1736,7 +1807,8 @@ class SpriteStudioPlayer extends ChangeNotifier {
   }
 
   /// Index form of [isPartHidden].
-  bool isPartHiddenByIndex(int partIndex) => _internal?.partHidden(partIndex) ?? false;
+  bool isPartHiddenByIndex(int partIndex) =>
+      _internal?.partHidden(partIndex) ?? false;
 
   /// Whether the part named [partName] is a **bone-bound (skinned) mesh**, or
   /// false before [load] / for an unknown part.
@@ -1778,8 +1850,7 @@ class SpriteStudioPlayer extends ChangeNotifier {
   }
 
   /// Index form of [partQuad].
-  SsPartQuad? partQuadByIndex(int partIndex) =>
-      _internal?.partQuad(partIndex);
+  SsPartQuad? partQuadByIndex(int partIndex) => _internal?.partQuad(partIndex);
 
   /// The index of the front-most part whose [partQuad] holds [point], among
   /// the parts named in [parts] (every part when omitted), on the frame the
@@ -1788,8 +1859,10 @@ class SpriteStudioPlayer extends ChangeNotifier {
   int hitTestPart(ui.Offset point, {Iterable<String>? parts}) {
     final internal = _internal;
     if (internal == null) return -1;
-    return internal.hitTestPart(point,
-        parts: parts?.map(internal.findPartIndex));
+    return internal.hitTestPart(
+      point,
+      parts: parts?.map(internal.findPartIndex),
+    );
   }
 
   /// Index form of [hitTestPart].
@@ -1799,18 +1872,29 @@ class SpriteStudioPlayer extends ChangeNotifier {
   /// Force-hides a part, or reverts it to the animation. See
   /// [SpriteStudioInternalPlayer.setPartVisibilityOverride] for the cascade and
   /// instance-child caveats.
-  bool setPartVisibilityOverrideByIndex(int partIndex, bool hide,
-          {bool cascade = false}) =>
-      _setOverride('setPartVisibilityOverrideByIndex', partIndex,
-          'part index $partIndex', (i) =>
-          i.setPartVisibilityOverrideByIndex(partIndex, hide, cascade: cascade));
+  bool setPartVisibilityOverrideByIndex(
+    int partIndex,
+    bool hide, {
+    bool cascade = false,
+  }) => _setOverride(
+    'setPartVisibilityOverrideByIndex',
+    partIndex,
+    'part index $partIndex',
+    (i) =>
+        i.setPartVisibilityOverrideByIndex(partIndex, hide, cascade: cascade),
+  );
 
   /// Index form of [setPartVisibilityOverride].
-  bool setPartVisibilityOverride(String partName, bool hide,
-          {bool cascade = false}) =>
-      _setOverride('setPartVisibilityOverride', findPartIndex(partName),
-          'part "$partName"', (i) => i.setPartVisibilityOverride(partName, hide,
-          cascade: cascade));
+  bool setPartVisibilityOverride(
+    String partName,
+    bool hide, {
+    bool cascade = false,
+  }) => _setOverride(
+    'setPartVisibilityOverride',
+    findPartIndex(partName),
+    'part "$partName"',
+    (i) => i.setPartVisibilityOverride(partName, hide, cascade: cascade),
+  );
 
   /// Clears a part's visibility override (revert to the animation).
   bool clearPartVisibilityOverrideByIndex(int partIndex) =>
@@ -1828,44 +1912,80 @@ class SpriteStudioPlayer extends ChangeNotifier {
   /// family's order and lets the common
   /// case read `setPartColorOverride('hat', Colors.red)`. The C ABI puts the
   /// blend first; this face deliberately does not.
-  bool setPartColorOverride(String partName, ui.Color color,
-          {SsBlendOp blendOp = SsBlendOp.mix,
-          SsOverridePriority priority =
-              SsOverridePriority.holdUntilNextAnimation}) =>
-      _setOverride('setPartColorOverride', findPartIndex(partName),
-          'part "$partName"', (i) => i.setPartColorOverride(partName, color,
-          blendOp: blendOp, priority: priority));
+  bool setPartColorOverride(
+    String partName,
+    ui.Color color, {
+    SsBlendOp blendOp = SsBlendOp.mix,
+    SsOverridePriority priority = SsOverridePriority.holdUntilNextAnimation,
+  }) => _setOverride(
+    'setPartColorOverride',
+    findPartIndex(partName),
+    'part "$partName"',
+    (i) => i.setPartColorOverride(
+      partName,
+      color,
+      blendOp: blendOp,
+      priority: priority,
+    ),
+  );
 
   /// Index form of [setPartColorOverride].
-  bool setPartColorOverrideByIndex(int partIndex, ui.Color color,
-          {SsBlendOp blendOp = SsBlendOp.mix,
-          SsOverridePriority priority =
-              SsOverridePriority.holdUntilNextAnimation}) =>
-      _setOverride('setPartColorOverrideByIndex', partIndex,
-          'part index $partIndex', (i) => i.setPartColorOverrideByIndex(partIndex, color,
-          blendOp: blendOp, priority: priority));
+  bool setPartColorOverrideByIndex(
+    int partIndex,
+    ui.Color color, {
+    SsBlendOp blendOp = SsBlendOp.mix,
+    SsOverridePriority priority = SsOverridePriority.holdUntilNextAnimation,
+  }) => _setOverride(
+    'setPartColorOverrideByIndex',
+    partIndex,
+    'part index $partIndex',
+    (i) => i.setPartColorOverrideByIndex(
+      partIndex,
+      color,
+      blendOp: blendOp,
+      priority: priority,
+    ),
+  );
 
   /// Four-corner (gradient) form of [setPartColorOverride].
   ///
   /// [corners] is one argument rather than four, so the two colour methods read
   /// the same shape. Its fields are named, so the Brain's `lt, rt, lb, rb` order
   /// cannot be got wrong by position.
-  bool setPartColorOverrideCorners(String partName, SsCornerColors corners,
-          {SsBlendOp blendOp = SsBlendOp.mix,
-          SsOverridePriority priority =
-              SsOverridePriority.holdUntilNextAnimation}) =>
-      _setOverride('setPartColorOverrideCorners', findPartIndex(partName),
-          'part "$partName"', (i) => i.setPartColorOverrideCorners(partName, corners,
-          blendOp: blendOp, priority: priority));
+  bool setPartColorOverrideCorners(
+    String partName,
+    SsCornerColors corners, {
+    SsBlendOp blendOp = SsBlendOp.mix,
+    SsOverridePriority priority = SsOverridePriority.holdUntilNextAnimation,
+  }) => _setOverride(
+    'setPartColorOverrideCorners',
+    findPartIndex(partName),
+    'part "$partName"',
+    (i) => i.setPartColorOverrideCorners(
+      partName,
+      corners,
+      blendOp: blendOp,
+      priority: priority,
+    ),
+  );
 
   /// Index form of [setPartColorOverrideCorners].
-  bool setPartColorOverrideCornersByIndex(int partIndex, SsCornerColors corners,
-          {SsBlendOp blendOp = SsBlendOp.mix,
-          SsOverridePriority priority =
-              SsOverridePriority.holdUntilNextAnimation}) =>
-      _setOverride('setPartColorOverrideCornersByIndex', partIndex,
-          'part index $partIndex', (i) => i.setPartColorOverrideCornersByIndex(partIndex, corners,
-          blendOp: blendOp, priority: priority));
+  bool setPartColorOverrideCornersByIndex(
+    int partIndex,
+    SsCornerColors corners, {
+    SsBlendOp blendOp = SsBlendOp.mix,
+    SsOverridePriority priority = SsOverridePriority.holdUntilNextAnimation,
+  }) => _setOverride(
+    'setPartColorOverrideCornersByIndex',
+    partIndex,
+    'part index $partIndex',
+    (i) => i.setPartColorOverrideCornersByIndex(
+      partIndex,
+      corners,
+      blendOp: blendOp,
+      priority: priority,
+    ),
+  );
 
   /// Clears a part's colour override (revert to the animation).
   bool clearPartColorOverrideByIndex(int partIndex) =>
@@ -1878,23 +1998,40 @@ class SpriteStudioPlayer extends ChangeNotifier {
   /// Makes a part draw a different cell ([cellmapName] without `.ssce`).
   /// Resolved immediately — an unknown cell returns false. Two empty names
   /// revert the part to the animation.
-  bool setPartCellOverrideByIndex(int partIndex, String cellmapName, String cellName,
-          {SsOverridePriority priority =
-              SsOverridePriority.holdUntilNextAnimation}) =>
-      _setOverride('setPartCellOverrideByIndex', partIndex,
-          'part index $partIndex, cell "$cellmapName/$cellName"', (i) =>
-          i.setPartCellOverrideByIndex(partIndex, cellmapName, cellName,
-          priority: priority));
+  bool setPartCellOverrideByIndex(
+    int partIndex,
+    String cellmapName,
+    String cellName, {
+    SsOverridePriority priority = SsOverridePriority.holdUntilNextAnimation,
+  }) => _setOverride(
+    'setPartCellOverrideByIndex',
+    partIndex,
+    'part index $partIndex, cell "$cellmapName/$cellName"',
+    (i) => i.setPartCellOverrideByIndex(
+      partIndex,
+      cellmapName,
+      cellName,
+      priority: priority,
+    ),
+  );
 
   /// Index form of [setPartCellOverride].
   bool setPartCellOverride(
-          String partName, String cellmapName, String cellName,
-          {SsOverridePriority priority =
-              SsOverridePriority.holdUntilNextAnimation}) =>
-      _setOverride('setPartCellOverride', findPartIndex(partName),
-          'part "$partName", cell "$cellmapName/$cellName"', (i) => i.setPartCellOverride(
-          partName, cellmapName, cellName,
-          priority: priority));
+    String partName,
+    String cellmapName,
+    String cellName, {
+    SsOverridePriority priority = SsOverridePriority.holdUntilNextAnimation,
+  }) => _setOverride(
+    'setPartCellOverride',
+    findPartIndex(partName),
+    'part "$partName", cell "$cellmapName/$cellName"',
+    (i) => i.setPartCellOverride(
+      partName,
+      cellmapName,
+      cellName,
+      priority: priority,
+    ),
+  );
 
   /// Clears a part's cell override (revert to the animation).
   bool clearPartCellOverrideByIndex(int partIndex) =>
@@ -1934,8 +2071,12 @@ class SpriteStudioPlayer extends ChangeNotifier {
   ///
   /// [partIndex] says whether the part resolved, because an unresolved one never
   /// reaches the Brain, which then holds no reason for it.
-  bool _setOverride(String call, int partIndex, String given,
-      bool Function(SpriteStudioInternalPlayer) apply) {
+  bool _setOverride(
+    String call,
+    int partIndex,
+    String given,
+    bool Function(SpriteStudioInternalPlayer) apply,
+  ) {
     final internal = _live;
     if (internal == null) return false;
     if (_override(apply)) return true;

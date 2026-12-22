@@ -29,8 +29,10 @@ void main() {
         return _Buffer(created.length - 1, size);
       },
       write: (buffer, bytes, offset) => buffer.bytes.setRange(
-          offset, offset + bytes.lengthInBytes, bytes.buffer.asUint8List(
-              bytes.offsetInBytes, bytes.lengthInBytes)),
+        offset,
+        offset + bytes.lengthInBytes,
+        bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
+      ),
     );
     return (ring, created);
   }

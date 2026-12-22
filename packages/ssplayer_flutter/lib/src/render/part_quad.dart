@@ -12,7 +12,11 @@ import 'dart:ui' as ui;
 /// axis-aligned box around them.
 class SsPartQuad {
   const SsPartQuad(
-      this.leftTop, this.rightTop, this.leftBottom, this.rightBottom);
+    this.leftTop,
+    this.rightTop,
+    this.leftBottom,
+    this.rightBottom,
+  );
 
   final ui.Offset leftTop;
   final ui.Offset rightTop;
@@ -21,15 +25,23 @@ class SsPartQuad {
 
   /// The smallest axis-aligned rectangle that holds all four corners.
   ui.Rect get bounds => ui.Rect.fromLTRB(
-        math.min(math.min(leftTop.dx, rightTop.dx),
-            math.min(leftBottom.dx, rightBottom.dx)),
-        math.min(math.min(leftTop.dy, rightTop.dy),
-            math.min(leftBottom.dy, rightBottom.dy)),
-        math.max(math.max(leftTop.dx, rightTop.dx),
-            math.max(leftBottom.dx, rightBottom.dx)),
-        math.max(math.max(leftTop.dy, rightTop.dy),
-            math.max(leftBottom.dy, rightBottom.dy)),
-      );
+    math.min(
+      math.min(leftTop.dx, rightTop.dx),
+      math.min(leftBottom.dx, rightBottom.dx),
+    ),
+    math.min(
+      math.min(leftTop.dy, rightTop.dy),
+      math.min(leftBottom.dy, rightBottom.dy),
+    ),
+    math.max(
+      math.max(leftTop.dx, rightTop.dx),
+      math.max(leftBottom.dx, rightBottom.dx),
+    ),
+    math.max(
+      math.max(leftTop.dy, rightTop.dy),
+      math.max(leftBottom.dy, rightBottom.dy),
+    ),
+  );
 
   /// Whether [point] lies inside the outline `leftTop → rightTop → rightBottom
   /// → leftBottom`, by the even-odd rule, so a deform that folds the quad over

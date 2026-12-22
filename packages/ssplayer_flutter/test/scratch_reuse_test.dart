@@ -86,58 +86,65 @@ void main() {
       final fresh = await _record((c) {
         c.drawRect(a, ui.Paint()..color = const ui.Color(0xFFFF0000));
         c.drawRect(
-            b,
-            ui.Paint()
-              ..color = const ui.Color(0x8000FF00)
-              ..blendMode = ui.BlendMode.plus);
+          b,
+          ui.Paint()
+            ..color = const ui.Color(0x8000FF00)
+            ..blendMode = ui.BlendMode.plus,
+        );
       });
 
       final paint = ui.Paint();
       final reused = await _record((c) {
         c.drawRect(a, paint..color = const ui.Color(0xFFFF0000));
         c.drawRect(
-            b,
-            paint
-              ..color = const ui.Color(0x8000FF00)
-              ..blendMode = ui.BlendMode.plus);
+          b,
+          paint
+            ..color = const ui.Color(0x8000FF00)
+            ..blendMode = ui.BlendMode.plus,
+        );
       });
 
       expect(reused, fresh);
     });
 
-    test('reused ui.Paint across saveLayer + inner draws == fresh Paints',
-        () async {
-      const r = ui.Rect.fromLTWH(16, 16, 80, 80);
+    test(
+      'reused ui.Paint across saveLayer + inner draws == fresh Paints',
+      () async {
+        const r = ui.Rect.fromLTWH(16, 16, 80, 80);
 
-      final fresh = await _record((c) {
-        c.saveLayer(_kDst, ui.Paint()..blendMode = ui.BlendMode.srcOver);
-        c.drawRect(r, ui.Paint()..color = const ui.Color(0xFF3366CC));
-        c.drawRect(
+        final fresh = await _record((c) {
+          c.saveLayer(_kDst, ui.Paint()..blendMode = ui.BlendMode.srcOver);
+          c.drawRect(r, ui.Paint()..color = const ui.Color(0xFF3366CC));
+          c.drawRect(
             _kDst,
             ui.Paint()
               ..blendMode = ui.BlendMode.dstIn
-              ..color = const ui.Color(0x80000000));
-        c.restore();
-      });
+              ..color = const ui.Color(0x80000000),
+          );
+          c.restore();
+        });
 
-      final p = ui.Paint();
-      final reused = await _record((c) {
-        c.saveLayer(_kDst, p..blendMode = ui.BlendMode.srcOver);
-        c.drawRect(
+        final p = ui.Paint();
+        final reused = await _record((c) {
+          c.saveLayer(_kDst, p..blendMode = ui.BlendMode.srcOver);
+          c.drawRect(
             r,
             p
               ..blendMode = ui.BlendMode.srcOver
-              ..color = const ui.Color(0xFF3366CC));
-        c.drawRect(
+              ..color = const ui.Color(0xFF3366CC),
+          );
+          c.drawRect(
             _kDst,
             p
               ..blendMode = ui.BlendMode.dstIn
-              ..color = const ui.Color(0x80000000));
-        c.restore();
-      });
+              ..color = const ui.Color(0x80000000),
+          );
+          c.restore();
+        });
 
-      expect(reused, fresh);
-    });
+        expect(reused, fresh);
+      },
+    );
   });
 
   // Each of these drives a scratch-returning helper TWICE with different shapes,
@@ -164,8 +171,11 @@ void main() {
       final scratch = Float64List(16)..fillRange(0, 16, 99.0);
       final m = GeometryBuilder.world2dOf(0, frame, scratch)!;
 
-      expect(m, GeometryBuilder.world2dOf(0, frame),
-          reason: 'the scratch overload must equal the allocating one');
+      expect(
+        m,
+        GeometryBuilder.world2dOf(0, frame),
+        reason: 'the scratch overload must equal the allocating one',
+      );
       expect(m[2], 0.0);
       expect(m[3], 0.0);
       expect(m[10], 1.0);
@@ -215,8 +225,11 @@ void main() {
       // 8-float quad path must trim a buffer a longer outline grew as well.
       final wide = Float32List(32)..fillRange(0, 32, 77.0);
       final quad = GeometryBuilder.worldCornersOf(0, frame, wide)!;
-      expect(quad.length, 8,
-          reason: 'a quad outline in an oversized scratch must stay 8 floats');
+      expect(
+        quad.length,
+        8,
+        reason: 'a quad outline in an oversized scratch must stay 8 floats',
+      );
       expect(quad.contains(77.0), isFalse);
     });
 
@@ -233,8 +246,10 @@ void main() {
       final bytes = Uint8List.fromList(File(path).readAsBytesSync());
       final player = SpriteStudioInternalPlayer.load(bytes);
       addTearDown(player.dispose);
-      expect(player.setupAnimation(SsAnimeInfo(bytes).animationNames.first),
-          isTrue);
+      expect(
+        player.setupAnimation(SsAnimeInfo(bytes).animationNames.first),
+        isTrue,
+      );
       player.play();
       player.update(const Duration(milliseconds: 33));
       final fd = player.getFrameData(player.frameNo);
@@ -252,12 +267,21 @@ void main() {
         partByIndexScratch: stale,
       )!;
 
-      expect(identical(frame.partByIndex, stale), isTrue,
-          reason: 'a large-enough scratch must be adopted, not reallocated');
-      expect(frame.partCount, lessThan(stale.length),
-          reason: 'the scratch must really be oversized here');
-      expect(frame.partOf(frame.partCount), isNull,
-          reason: 'the stale tail belongs to a previous frame');
+      expect(
+        identical(frame.partByIndex, stale),
+        isTrue,
+        reason: 'a large-enough scratch must be adopted, not reallocated',
+      );
+      expect(
+        frame.partCount,
+        lessThan(stale.length),
+        reason: 'the scratch must really be oversized here',
+      );
+      expect(
+        frame.partOf(frame.partCount),
+        isNull,
+        reason: 'the stale tail belongs to a previous frame',
+      );
       expect(frame.partOf(stale.length - 1), isNull);
     });
 
@@ -269,28 +293,43 @@ void main() {
             0, 0, 1, 0, //
             tx, ty, 0, 1, //
           ]);
-      final local =
-          Float32List.fromList(<double>[0, 0, 1, 0, 0, 1, 1, 1, 0.5, 0.5]);
+      final local = Float32List.fromList(<double>[
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        1,
+        0.5,
+        0.5,
+      ]);
 
       DrawFrame frameWith(Float32List world, Float32List uv) => DrawFrame(
-            frameData: _emptyFrameData(),
-            drawOrder: const <int>[0],
-            partByIndex: const <fbs.PartState?>[],
-            world: world,
-            local: local,
-            uv: uv,
-          );
+        frameData: _emptyFrameData(),
+        drawOrder: const <int>[0],
+        partByIndex: const <fbs.PartState?>[],
+        world: world,
+        local: local,
+        uv: uv,
+      );
 
       final builder = GeometryBuilder();
       // First part primes every buffer the shared quad hands out.
       builder.buildPartColorQuad(
-          0,
-          frameWith(worldOf(2, 3, 10, 20),
-              Float32List.fromList(<double>[0, 0, 64, 0, 0, 64, 64, 64, 32, 32])));
+        0,
+        frameWith(
+          worldOf(2, 3, 10, 20),
+          Float32List.fromList(<double>[0, 0, 64, 0, 0, 64, 64, 64, 32, 32]),
+        ),
+      );
 
       // A second, differently shaped part must agree with a virgin builder.
-      final second = frameWith(worldOf(5, 7, -3, -4),
-          Float32List.fromList(<double>[1, 2, 3, 4, 5, 6, 7, 8, 0, 0]));
+      final second = frameWith(
+        worldOf(5, 7, -3, -4),
+        Float32List.fromList(<double>[1, 2, 3, 4, 5, 6, 7, 8, 0, 0]),
+      );
       final reused = builder.buildPartColorQuad(0, second)!;
       final fresh = GeometryBuilder().buildPartColorQuad(0, second)!;
 
@@ -301,8 +340,10 @@ void main() {
       expect(reused.center, fresh.center);
       expect(reused.originX, fresh.originX);
       expect(reused.originY, fresh.originY);
-      expect(builder.cellRectScratch(reused, 128, 64),
-          GeometryBuilder().cellRectScratch(fresh, 128, 64));
+      expect(
+        builder.cellRectScratch(reused, 128, 64),
+        GeometryBuilder().cellRectScratch(fresh, 128, 64),
+      );
     });
   });
 
@@ -330,11 +371,14 @@ void main() {
         // the paths this compares.
         for (final cellmap in info.cellmapNames) {
           final recorder = ui.PictureRecorder();
-          ui.Canvas(recorder)
-              .drawColor(const ui.Color(0xFFFFFFFF), ui.BlendMode.src);
+          ui.Canvas(
+            recorder,
+          ).drawColor(const ui.Color(0xFFFFFFFF), ui.BlendMode.src);
           final picture = recorder.endRecording();
-          player.textures
-              .register(info.cellmapTextureHash(cellmap)!, await picture.toImage(4, 4));
+          player.textures.register(
+            info.cellmapTextureHash(cellmap)!,
+            await picture.toImage(4, 4),
+          );
           picture.dispose();
         }
         player.play();
@@ -347,11 +391,18 @@ void main() {
         final second = await _record((c) => player.paint(c, dst: _kDst));
 
         // Without this the comparison could pass on two blank targets.
-        expect(first.any((px) => px != 0), isTrue,
-            reason: '$pack rendered nothing — the comparison would be vacuous');
-        expect(second, first,
-            reason: 'frame 2 differs from frame 1 at identical player state: '
-                'some per-frame scratch leaked across the frame boundary');
+        expect(
+          first.any((px) => px != 0),
+          isTrue,
+          reason: '$pack rendered nothing — the comparison would be vacuous',
+        );
+        expect(
+          second,
+          first,
+          reason:
+              'frame 2 differs from frame 1 at identical player state: '
+              'some per-frame scratch leaked across the frame boundary',
+        );
       });
     }
   });

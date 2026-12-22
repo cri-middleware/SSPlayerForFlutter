@@ -23,7 +23,10 @@ import 'support/framedata_builders.g.dart' as fbs;
 Float32List _replay() {
   final draw = MaskDraw(
     const MaskBits(
-        increment: <int>[5, 7], invert: <int>[6, 8], visibleInside: true),
+      increment: <int>[5, 7],
+      invert: <int>[6, 8],
+      visibleInside: true,
+    ),
     null,
     Float32List.fromList(<double>[2, 0, 0, 3]),
     Float32List.fromList(<double>[0.25, 0.5]),
@@ -51,8 +54,11 @@ void main() {
         fbs.BlendType.Invert,
         fbs.BlendType.Overlay2,
       ]) {
-        expect(partColorCoef(t), partColorCoef(fbs.BlendType.Mix),
-            reason: '$t should clamp to Mix');
+        expect(
+          partColorCoef(t),
+          partColorCoef(fbs.BlendType.Mix),
+          reason: '$t should clamp to Mix',
+        );
       }
     });
   });
@@ -67,10 +73,30 @@ void main() {
         0, 0, 1, 0, //
         10, 20, 0, 1, //
       ]);
-      final local = Float32List.fromList(
-          <double>[0, 0, 1, 0, 0, 1, 1, 1, 0.5, 0.5]);
-      final uv = Float32List.fromList(
-          <double>[0, 0, 64, 0, 0, 64, 64, 64, 32, 32]);
+      final local = Float32List.fromList(<double>[
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        1,
+        0.5,
+        0.5,
+      ]);
+      final uv = Float32List.fromList(<double>[
+        0,
+        0,
+        64,
+        0,
+        0,
+        64,
+        64,
+        64,
+        32,
+        32,
+      ]);
 
       final frame = DrawFrame(
         frameData: fbs.FrameData(fbs.FrameDataObjectBuilder().toBytes()),
@@ -139,10 +165,30 @@ void main() {
         0, 0, 1, 0, //
         0, 0, 0, 1, //
       ]);
-      final local = Float32List.fromList(
-          <double>[0, 0, 1, 0, 0, 1, 1, 1, cx, cy]);
-      final uv = Float32List.fromList(
-          <double>[0, 0, 8, 0, 0, 8, 8, 8, cx * 8, cy * 8]);
+      final local = Float32List.fromList(<double>[
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        1,
+        cx,
+        cy,
+      ]);
+      final uv = Float32List.fromList(<double>[
+        0,
+        0,
+        8,
+        0,
+        0,
+        8,
+        8,
+        8,
+        cx * 8,
+        cy * 8,
+      ]);
       return DrawFrame(
         frameData: fbs.FrameData(fbs.FrameDataObjectBuilder().toBytes()),
         drawOrder: const [0],
@@ -156,77 +202,133 @@ void main() {
     // A 4-corner gradient: each corner a distinct colour + rate, so the bake
     // must carry them per vertex (the rasteriser interpolates the gradient).
     PartColor gradient() => PartColor(
-          coef: partColorCoef(fbs.BlendType.Mix),
-          lt: const PartColorCorner(1, 0, 0, 1, 0.1),
-          rt: const PartColorCorner(0, 1, 0, 1, 0.2),
-          lb: const PartColorCorner(0, 0, 1, 1, 0.3),
-          rb: const PartColorCorner(1, 1, 0, 1, 0.4),
-        );
+      coef: partColorCoef(fbs.BlendType.Mix),
+      lt: const PartColorCorner(1, 0, 0, 1, 0.1),
+      rt: const PartColorCorner(0, 1, 0, 1, 0.2),
+      lb: const PartColorCorner(0, 0, 1, 1, 0.3),
+      rb: const PartColorCorner(1, 1, 0, 1, 0.4),
+    );
 
     const stride = GeometryBuilder.partColorStride; // 32
 
-    test('each corner carries its own colour + rate (the 4-corner gradient)', () {
-      final pc = gradient();
-      final g = GeometryBuilder().buildPartColorInterleaved(
-          <int>[0], <PartColor>[pc], <Float32List?>[null], frameWith(),
-          texWidth: 16, texHeight: 16);
-      expect(g, isNotNull);
-      expect(g!.vertexCount, 5);
-      final corners = <PartColorCorner>[pc.lt, pc.rt, pc.lb, pc.rb]; // lt,rt,lb,rb
-      for (var v = 0; v < 4; v++) {
-        final o = v * stride;
-        expect(g.vertices[o + 4], closeTo(corners[v].r, 1e-6), reason: 'r $v');
-        expect(g.vertices[o + 5], closeTo(corners[v].g, 1e-6), reason: 'g $v');
-        expect(g.vertices[o + 6], closeTo(corners[v].b, 1e-6), reason: 'b $v');
-        expect(g.vertices[o + 7], closeTo(corners[v].a, 1e-6), reason: 'a $v');
-        // coef.xyz is constant across the quad; rate is this corner's own.
+    test(
+      'each corner carries its own colour + rate (the 4-corner gradient)',
+      () {
+        final pc = gradient();
+        final g = GeometryBuilder().buildPartColorInterleaved(
+          <int>[0],
+          <PartColor>[pc],
+          <Float32List?>[null],
+          frameWith(),
+          texWidth: 16,
+          texHeight: 16,
+        );
+        expect(g, isNotNull);
+        expect(g!.vertexCount, 5);
+        final corners = <PartColorCorner>[
+          pc.lt,
+          pc.rt,
+          pc.lb,
+          pc.rb,
+        ]; // lt,rt,lb,rb
+        for (var v = 0; v < 4; v++) {
+          final o = v * stride;
+          expect(
+            g.vertices[o + 4],
+            closeTo(corners[v].r, 1e-6),
+            reason: 'r $v',
+          );
+          expect(
+            g.vertices[o + 5],
+            closeTo(corners[v].g, 1e-6),
+            reason: 'g $v',
+          );
+          expect(
+            g.vertices[o + 6],
+            closeTo(corners[v].b, 1e-6),
+            reason: 'b $v',
+          );
+          expect(
+            g.vertices[o + 7],
+            closeTo(corners[v].a, 1e-6),
+            reason: 'a $v',
+          );
+          // coef.xyz is constant across the quad; rate is this corner's own.
+          expect(g.vertices[o + 8], closeTo(pc.coef[0], 1e-6));
+          expect(g.vertices[o + 9], closeTo(pc.coef[1], 1e-6));
+          expect(g.vertices[o + 10], closeTo(pc.coef[2], 1e-6));
+          expect(
+            g.vertices[o + 11],
+            closeTo(corners[v].rate, 1e-6),
+            reason: 'rate $v',
+          );
+        }
+        // The fan's centre takes the corners' average colour and rate.
+        const o = 4 * stride;
+        expect(g.vertices[o + 4], closeTo(0.5, 1e-6));
+        expect(g.vertices[o + 5], closeTo(0.5, 1e-6));
+        expect(g.vertices[o + 6], closeTo(0.25, 1e-6));
+        expect(g.vertices[o + 7], closeTo(1, 1e-6));
         expect(g.vertices[o + 8], closeTo(pc.coef[0], 1e-6));
         expect(g.vertices[o + 9], closeTo(pc.coef[1], 1e-6));
         expect(g.vertices[o + 10], closeTo(pc.coef[2], 1e-6));
-        expect(g.vertices[o + 11], closeTo(corners[v].rate, 1e-6),
-            reason: 'rate $v');
-      }
-      // The fan's centre takes the corners' average colour and rate.
-      const o = 4 * stride;
-      expect(g.vertices[o + 4], closeTo(0.5, 1e-6));
-      expect(g.vertices[o + 5], closeTo(0.5, 1e-6));
-      expect(g.vertices[o + 6], closeTo(0.25, 1e-6));
-      expect(g.vertices[o + 7], closeTo(1, 1e-6));
-      expect(g.vertices[o + 8], closeTo(pc.coef[0], 1e-6));
-      expect(g.vertices[o + 9], closeTo(pc.coef[1], 1e-6));
-      expect(g.vertices[o + 10], closeTo(pc.coef[2], 1e-6));
-      expect(g.vertices[o + 11], closeTo(0.25, 1e-6));
-    });
+        expect(g.vertices[o + 11], closeTo(0.25, 1e-6));
+      },
+    );
 
     test('positions are world-transformed and UVs normalised', () {
       final g = GeometryBuilder().buildPartColorInterleaved(
-          <int>[0], <PartColor>[gradient()], <Float32List?>[null], frameWith(),
-          texWidth: 16, texHeight: 16);
+        <int>[0],
+        <PartColor>[gradient()],
+        <Float32List?>[null],
+        frameWith(),
+        texWidth: 16,
+        texHeight: 16,
+      );
       // lt: world (0,0), uv (0,0).
       expect(g!.vertices.sublist(0, 4), <double>[0, 0, 0, 0]);
       // rt: world (1,0), pixel uv (8,0) → normalised (0.5, 0).
       expect(g.vertices.sublist(stride, stride + 4), <double>[1, 0, 0.5, 0]);
       // centre: world (0.5,0.5), pixel uv (4,4) → (0.25, 0.25).
-      expect(g.vertices.sublist(4 * stride, 4 * stride + 4),
-          <double>[0.5, 0.5, 0.25, 0.25]);
+      expect(g.vertices.sublist(4 * stride, 4 * stride + 4), <double>[
+        0.5,
+        0.5,
+        0.25,
+        0.25,
+      ]);
       // Four triangles around the centre.
       expect(g.indices, <int>[4, 0, 1, 4, 1, 3, 4, 3, 2, 4, 2, 0]);
     });
 
-    test('a deformed part\'s centre is its own vertex, not the corners\' mean',
-        () {
-      final g = GeometryBuilder().buildPartColorInterleaved(
-          <int>[0], <PartColor>[gradient()], <Float32List?>[null],
+    test(
+      'a deformed part\'s centre is its own vertex, not the corners\' mean',
+      () {
+        final g = GeometryBuilder().buildPartColorInterleaved(
+          <int>[0],
+          <PartColor>[gradient()],
+          <Float32List?>[null],
           frameWith(cx: 0.25, cy: 0.75),
-          texWidth: 16, texHeight: 16);
-      expect(g!.vertices.sublist(4 * stride, 4 * stride + 4),
-          <double>[0.25, 0.75, 0.125, 0.375]);
-    });
+          texWidth: 16,
+          texHeight: 16,
+        );
+        expect(g!.vertices.sublist(4 * stride, 4 * stride + 4), <double>[
+          0.25,
+          0.75,
+          0.125,
+          0.375,
+        ]);
+      },
+    );
 
     test('an unmasked part writes mask enabled = 0 on every vertex', () {
       final g = GeometryBuilder().buildPartColorInterleaved(
-          <int>[0], <PartColor>[gradient()], <Float32List?>[null], frameWith(),
-          texWidth: 16, texHeight: 16);
+        <int>[0],
+        <PartColor>[gradient()],
+        <Float32List?>[null],
+        frameWith(),
+        texWidth: 16,
+        texHeight: 16,
+      );
       for (var v = 0; v < 5; v++) {
         expect(g!.vertices[v * stride + 15], 0.0, reason: 'enabled of $v');
       }
@@ -235,8 +337,13 @@ void main() {
     test('a masked part carries the replay set (flat) on every vertex', () {
       final mask = _replay();
       final g = GeometryBuilder().buildPartColorInterleaved(
-          <int>[0], <PartColor>[gradient()], <Float32List?>[mask], frameWith(),
-          texWidth: 16, texHeight: 16);
+        <int>[0],
+        <PartColor>[gradient()],
+        <Float32List?>[mask],
+        frameWith(),
+        texWidth: 16,
+        texHeight: 16,
+      );
       for (var v = 0; v < 5; v++) {
         final o = v * stride;
         expect(g!.vertices.sublist(o + 12, o + stride), mask);
@@ -257,10 +364,16 @@ void main() {
         uv: Float32List(10),
       );
       expect(
-          GeometryBuilder().buildPartColorInterleaved(
-              <int>[0], <PartColor>[gradient()], <Float32List?>[null], frame,
-              texWidth: 16, texHeight: 16),
-          isNull);
+        GeometryBuilder().buildPartColorInterleaved(
+          <int>[0],
+          <PartColor>[gradient()],
+          <Float32List?>[null],
+          frame,
+          texWidth: 16,
+          texHeight: 16,
+        ),
+        isNull,
+      );
     });
   });
 
@@ -278,17 +391,39 @@ void main() {
         drawOrder: const [0],
         partByIndex: const [],
         world: world,
-        local: Float32List.fromList(
-            <double>[0, 0, 1, 0, 0, 1, 1, 1, 0.25, 0.75]),
+        local: Float32List.fromList(<double>[
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0.25,
+          0.75,
+        ]),
         uv: Float32List.fromList(<double>[0, 0, 8, 0, 0, 8, 8, 8, 2, 6]),
       );
-      final g = GeometryBuilder()
-          .buildNormalInterleaved(<int>[0], frame, texWidth: 16, texHeight: 16);
+      final g = GeometryBuilder().buildNormalInterleaved(
+        <int>[0],
+        frame,
+        texWidth: 16,
+        texHeight: 16,
+      );
       expect(g!.vertexCount, 5);
       expect(g.indices, <int>[4, 0, 1, 4, 1, 3, 4, 3, 2, 4, 2, 0]);
       // centre: world (0.25,0.75), pixel uv (2,6) → (0.125, 0.375), white.
-      expect(g.vertices.sublist(4 * 8, 5 * 8),
-          <double>[0.25, 0.75, 0.125, 0.375, 1, 1, 1, 1]);
+      expect(g.vertices.sublist(4 * 8, 5 * 8), <double>[
+        0.25,
+        0.75,
+        0.125,
+        0.375,
+        1,
+        1,
+        1,
+        1,
+      ]);
     });
   });
 
@@ -313,22 +448,22 @@ void main() {
 
     // The matrix as a caller applies it: row-major 4×5, translation in 0..255.
     List<double> matrixRgb(List<double> m, List<double> pixel) => <double>[
-          for (var r = 0; r < 3; r++)
-            m[r * 5 + 0] * pixel[0] +
-                m[r * 5 + 1] * pixel[1] +
-                m[r * 5 + 2] * pixel[2] +
-                m[r * 5 + 4] / 255.0,
-        ];
+      for (var r = 0; r < 3; r++)
+        m[r * 5 + 0] * pixel[0] +
+            m[r * 5 + 1] * pixel[1] +
+            m[r * 5 + 2] * pixel[2] +
+            m[r * 5 + 4] / 255.0,
+    ];
 
     PartColor tint(fbs.BlendType blend, double rate) => PartColor(
-          coef: partColorCoef(blend),
-          lt: PartColorCorner(0.25, 0.5, 0.75, 1.0, rate),
-          // The other corners are deliberately different: whole-only means they
-          // must not influence the result.
-          rt: const PartColorCorner(1, 0, 0, 1, 1),
-          lb: const PartColorCorner(0, 1, 0, 1, 1),
-          rb: const PartColorCorner(0, 0, 1, 1, 1),
-        );
+      coef: partColorCoef(blend),
+      lt: PartColorCorner(0.25, 0.5, 0.75, 1.0, rate),
+      // The other corners are deliberately different: whole-only means they
+      // must not influence the result.
+      rt: const PartColorCorner(1, 0, 0, 1, 1),
+      lb: const PartColorCorner(0, 1, 0, 1, 1),
+      rb: const PartColorCorner(0, 0, 1, 1, 1),
+    );
 
     test('reproduces the shader formula for all four modes', () {
       const pixels = <List<double>>[
@@ -351,8 +486,11 @@ void main() {
             final want = shaderRgb(pc, pixel);
             final got = matrixRgb(m, pixel);
             for (var c = 0; c < 3; c++) {
-              expect(got[c], closeTo(want[c], 1e-6),
-                  reason: '$blend @ $rate, pixel $pixel, channel $c');
+              expect(
+                got[c],
+                closeTo(want[c], 1e-6),
+                reason: '$blend @ $rate, pixel $pixel, channel $c',
+              );
             }
           }
         }
@@ -380,7 +518,10 @@ void main() {
       // (coef₂ == 1) scales the pixel by the colour, the others add a constant.
       final mul = tint(fbs.BlendType.Mul, 1.0).wholeTintMatrix()!;
       expect(mul[4], 0.0); // no red offset
-      expect(mul[0], closeTo(0.25, 1e-6)); // scale == the colour itself at rate 1
+      expect(
+        mul[0],
+        closeTo(0.25, 1e-6),
+      ); // scale == the colour itself at rate 1
 
       final add = tint(fbs.BlendType.Add, 1.0).wholeTintMatrix()!;
       expect(add[0], closeTo(1.0, 1e-6)); // pixel passes through
@@ -427,8 +568,11 @@ void main() {
       }
     }
 
-    expect(found, isNotNull,
-        reason: 'PartsColor.ssab should have at least one PartColored part');
+    expect(
+      found,
+      isNotNull,
+      reason: 'PartsColor.ssab should have at least one PartColored part',
+    );
     final pc = found!;
     expect(pc.coef.length, 4);
     for (final c in [pc.lt, pc.rt, pc.lb, pc.rb]) {

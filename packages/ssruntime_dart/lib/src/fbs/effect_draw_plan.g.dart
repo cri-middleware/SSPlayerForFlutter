@@ -34,8 +34,8 @@ class _EffectDrawCommandReader extends fb.StructReader<EffectDrawCommand> {
   int get size => 16;
 
   @override
-  EffectDrawCommand createObject(fb.BufferContext bc, int offset) => 
-    EffectDrawCommand._(bc, offset);
+  EffectDrawCommand createObject(fb.BufferContext bc, int offset) =>
+      EffectDrawCommand._(bc, offset);
 }
 
 class EffectDrawPlan {
@@ -50,12 +50,23 @@ class EffectDrawPlan {
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  List<EffectDrawCommand>? get commands => const fb.ListReader<EffectDrawCommand>(EffectDrawCommand.reader).vTableGetNullable(_bc, _bcOffset, 4);
+  List<EffectDrawCommand>? get commands =>
+      const fb.ListReader<EffectDrawCommand>(
+        EffectDrawCommand.reader,
+      ).vTableGetNullable(_bc, _bcOffset, 4);
   int get vertStride => const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 6, 0);
-  List<double>? get verts => const fb.ListReader<double>(fb.Float32Reader()).vTableGetNullable(_bc, _bcOffset, 8);
-  List<double>? get uvs => const fb.ListReader<double>(fb.Float32Reader()).vTableGetNullable(_bc, _bcOffset, 10);
-  List<double>? get colors => const fb.ListReader<double>(fb.Float32Reader()).vTableGetNullable(_bc, _bcOffset, 12);
-  List<int>? get indices => const fb.ListReader<int>(fb.Int32Reader()).vTableGetNullable(_bc, _bcOffset, 14);
+  List<double>? get verts => const fb.ListReader<double>(
+    fb.Float32Reader(),
+  ).vTableGetNullable(_bc, _bcOffset, 8);
+  List<double>? get uvs => const fb.ListReader<double>(
+    fb.Float32Reader(),
+  ).vTableGetNullable(_bc, _bcOffset, 10);
+  List<double>? get colors => const fb.ListReader<double>(
+    fb.Float32Reader(),
+  ).vTableGetNullable(_bc, _bcOffset, 12);
+  List<int>? get indices => const fb.ListReader<int>(
+    fb.Int32Reader(),
+  ).vTableGetNullable(_bc, _bcOffset, 14);
 
   @override
   String toString() {
@@ -67,6 +78,6 @@ class _EffectDrawPlanReader extends fb.TableReader<EffectDrawPlan> {
   const _EffectDrawPlanReader();
 
   @override
-  EffectDrawPlan createObject(fb.BufferContext bc, int offset) => 
-    EffectDrawPlan._(bc, offset);
+  EffectDrawPlan createObject(fb.BufferContext bc, int offset) =>
+      EffectDrawPlan._(bc, offset);
 }

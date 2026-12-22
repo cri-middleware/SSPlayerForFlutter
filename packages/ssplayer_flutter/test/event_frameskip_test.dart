@@ -29,71 +29,85 @@ void main() {
 
   final path = _fixture('Sound.ssab');
 
-  test('one large advance batches every skipped frame\'s events into one poll',
-      () async {
-    if (path == null) {
-      markTestSkipped('Sound.ssab missing — run deploy-examples.sh');
-      return;
-    }
+  test(
+    'one large advance batches every skipped frame\'s events into one poll',
+    () async {
+      if (path == null) {
+        markTestSkipped('Sound.ssab missing — run deploy-examples.sh');
+        return;
+      }
 
-    final audios = <SsAudioEvent>[];
-    final player = SpriteStudioPlayer()..onAudio = audios.add;
-    addTearDown(player.dispose);
+      final audios = <SsAudioEvent>[];
+      final player = SpriteStudioPlayer()..onAudio = audios.add;
+      addTearDown(player.dispose);
 
-    final bytes = Uint8List.fromList(File(path).readAsBytesSync());
-    await player.load(bytes, animationName: 'anime_1', loadTextures: false);
-    player.loopCount = 1;
-    player.play();
+      final bytes = Uint8List.fromList(File(path).readAsBytesSync());
+      await player.load(bytes, animationName: 'anime_1', loadTextures: false);
+      player.loopCount = 1;
+      player.play();
 
-    // A SINGLE update with a delta large enough to cross frames 10 and 20 at
-    // once. Frame-skip is on by default, so the Brain steps over them and
-    // reports all their events in this one poll — the alternative (clamp to one
-    // frame per update) would surface at most one.
-    player.advance(const Duration(milliseconds: 1000));
+      // A SINGLE update with a delta large enough to cross frames 10 and 20 at
+      // once. Frame-skip is on by default, so the Brain steps over them and
+      // reports all their events in this one poll — the alternative (clamp to one
+      // frame per update) would surface at most one.
+      player.advance(const Duration(milliseconds: 1000));
 
-    final names = audios.map((a) => a.soundName).toSet();
-    expect(audios.length, greaterThanOrEqualTo(2),
-        reason: 'skipped-frame events must arrive together, not one per update');
-    expect(names, containsAll(<String>[_mp3, _wav]));
-  });
+      final names = audios.map((a) => a.soundName).toSet();
+      expect(
+        audios.length,
+        greaterThanOrEqualTo(2),
+        reason: 'skipped-frame events must arrive together, not one per update',
+      );
+      expect(names, containsAll(<String>[_mp3, _wav]));
+    },
+  );
 
-  test('sub-frame sampling fires each integer-frame event exactly once',
-      () async {
-    if (path == null) {
-      markTestSkipped('Sound.ssab missing — run deploy-examples.sh');
-      return;
-    }
+  test(
+    'sub-frame sampling fires each integer-frame event exactly once',
+    () async {
+      if (path == null) {
+        markTestSkipped('Sound.ssab missing — run deploy-examples.sh');
+        return;
+      }
 
-    final audios = <SsAudioEvent>[];
-    final player = SpriteStudioPlayer()..onAudio = audios.add;
-    addTearDown(player.dispose);
+      final audios = <SsAudioEvent>[];
+      final player = SpriteStudioPlayer()..onAudio = audios.add;
+      addTearDown(player.dispose);
 
-    final bytes = Uint8List.fromList(File(path).readAsBytesSync());
-    await player.load(bytes, animationName: 'anime_1', loadTextures: false);
-    expect(player.subFrameEnabled, isTrue, reason: 'sub-frame is on by default');
-    player.loopCount = 1;
-    player.play();
+      final bytes = Uint8List.fromList(File(path).readAsBytesSync());
+      await player.load(bytes, animationName: 'anime_1', loadTextures: false);
+      expect(
+        player.subFrameEnabled,
+        isTrue,
+        reason: 'sub-frame is on by default',
+      );
+      player.loopCount = 1;
+      player.play();
 
-    // Fine 4ms steps → several sub-frame samples per integer frame. If events
-    // re-fired per sub-step, the frame-10/20 sounds would each fire many times.
-    var completed = false;
-    player.onAnimationFinished = () => completed = true;
-    for (var i = 0; i < 4000 && !completed; i++) {
-      player.advance(const Duration(milliseconds: 4));
-    }
-    expect(completed, isTrue, reason: 'should reach the end within the budget');
+      // Fine 4ms steps → several sub-frame samples per integer frame. If events
+      // re-fired per sub-step, the frame-10/20 sounds would each fire many times.
+      var completed = false;
+      player.onAnimationFinished = () => completed = true;
+      for (var i = 0; i < 4000 && !completed; i++) {
+        player.advance(const Duration(milliseconds: 4));
+      }
+      expect(
+        completed,
+        isTrue,
+        reason: 'should reach the end within the budget',
+      );
 
-    int count(String name) =>
-        audios.where((a) => a.soundName == name).length;
-    expect(count(_mp3), 1, reason: 'no sub-frame double-fire');
-    expect(count(_wav), 1, reason: 'no sub-frame double-fire');
-  });
+      int count(String name) => audios.where((a) => a.soundName == name).length;
+      expect(count(_mp3), 1, reason: 'no sub-frame double-fire');
+      expect(count(_wav), 1, reason: 'no sub-frame double-fire');
+    },
+  );
 }
 
 String? _fixture(String name) => _firstExisting([
-      'examples/overall/assets/spritestudio/overall/$name',
-      '../../examples/overall/assets/spritestudio/overall/$name',
-    ]);
+  'examples/overall/assets/spritestudio/overall/$name',
+  '../../examples/overall/assets/spritestudio/overall/$name',
+]);
 
 String? _firstExisting(List<String> paths) {
   for (final p in paths) {

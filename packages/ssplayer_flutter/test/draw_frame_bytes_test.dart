@@ -36,18 +36,28 @@ void main() {
     final raw = build(bytes, fromBytes: true)!;
     final plain = build(bytes, fromBytes: false)!;
 
-    expect(raw.drawOrder, isA<Uint16List>(),
-        reason: 'the frame should have been built from its bytes');
+    expect(
+      raw.drawOrder,
+      isA<Uint16List>(),
+      reason: 'the frame should have been built from its bytes',
+    );
     expect(raw.drawOrder, plain.drawOrder);
     expect(raw.partCount, plain.partCount);
     for (var i = -1; i <= plain.partCount; i++) {
       expect(raw.alphaOf(i), plain.alphaOf(i), reason: 'alpha of $i');
-      expect(raw.partOf(i)?.partIndex, plain.partOf(i)?.partIndex,
-          reason: 'part $i');
+      expect(
+        raw.partOf(i)?.partIndex,
+        plain.partOf(i)?.partIndex,
+        reason: 'part $i',
+      );
       expect(raw.partOf(i)?.alpha, plain.partOf(i)?.alpha, reason: 'part $i');
     }
-    expect(<double?>[for (final p in raw.partByIndex) p?.alpha],
-        <double?>[for (var i = 0; i < plain.partCount; i++) plain.partOf(i)?.alpha]);
+    expect(
+      <double?>[for (final p in raw.partByIndex) p?.alpha],
+      <double?>[
+        for (var i = 0; i < plain.partCount; i++) plain.partOf(i)?.alpha,
+      ],
+    );
   });
 
   test('a frame without parts or a draw order builds nothing, as from the '
@@ -55,8 +65,9 @@ void main() {
     final noOrder = fbs.FrameDataObjectBuilder(
       parts: <fbs.PartStateObjectBuilder>[_part(0, 1)],
     ).toBytes();
-    final noParts =
-        fbs.FrameDataObjectBuilder(drawOrder: const <int>[0]).toBytes();
+    final noParts = fbs.FrameDataObjectBuilder(
+      drawOrder: const <int>[0],
+    ).toBytes();
     expect(build(noOrder, fromBytes: true), isNull);
     expect(build(noParts, fromBytes: true), isNull);
   });

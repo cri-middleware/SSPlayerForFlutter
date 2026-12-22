@@ -315,11 +315,14 @@ class _SpriteStudioAnimationState extends State<SpriteStudioAnimation>
     bool moved(Object? was, Object? now) => (was == null) != (now == null);
     final w = widget;
     if (moved(old?.onAnimationStarted, w.onAnimationStarted)) {
-      player.onAnimationStarted = w.onAnimationStarted == null ? null : _started;
+      player.onAnimationStarted = w.onAnimationStarted == null
+          ? null
+          : _started;
     }
     if (moved(old?.onAnimationFinished, w.onAnimationFinished)) {
-      player.onAnimationFinished =
-          w.onAnimationFinished == null ? null : _finished;
+      player.onAnimationFinished = w.onAnimationFinished == null
+          ? null
+          : _finished;
     }
     if (moved(old?.onAnimationLooped, w.onAnimationLooped)) {
       player.onAnimationLooped = w.onAnimationLooped == null ? null : _looped;
@@ -364,7 +367,8 @@ class _SpriteStudioAnimationState extends State<SpriteStudioAnimation>
   /// The pack's first animation is the default — see
   /// [SpriteStudioAnimation.animation].
   void _select(SpriteStudioPlayer player) {
-    final name = widget.animation ??
+    final name =
+        widget.animation ??
         (player.animationNames.isEmpty ? null : player.animationNames.first);
     if (name != null) player.setAnimation(name);
   }

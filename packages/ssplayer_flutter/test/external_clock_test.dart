@@ -59,8 +59,8 @@ void main() {
       final player = await oneShot();
       addTearDown(player.dispose);
       Future<void>? loading;
-      player.onAnimationFinished =
-          () => loading = player.load(bytes, loadTextures: false);
+      player.onAnimationFinished = () =>
+          loading = player.load(bytes, loadTextures: false);
       _advanceUntil(player, () => loading != null);
       await loading;
       expect(player.internal, isNotNull);
@@ -99,7 +99,11 @@ void main() {
     // Host-driven clock: advance in 16ms steps. frameNo must climb.
     player.advance(const Duration(milliseconds: 16));
     final afterOne = player.frameNo;
-    expect(afterOne, greaterThan(0), reason: 'advance() should drive the Brain');
+    expect(
+      afterOne,
+      greaterThan(0),
+      reason: 'advance() should drive the Brain',
+    );
 
     // Run well past the end of a single loop; onAnimationFinished fires exactly once on
     // the finished rising edge, with no Ticker involved. Budget matches
@@ -107,7 +111,11 @@ void main() {
     for (var i = 0; i < 2000 && completed == 0; i++) {
       player.advance(const Duration(milliseconds: 16));
     }
-    expect(completed, 1, reason: 'onAnimationFinished should fire once, host-clocked');
+    expect(
+      completed,
+      1,
+      reason: 'onAnimationFinished should fire once, host-clocked',
+    );
     expect(player.frameNo, greaterThan(afterOne));
   });
 

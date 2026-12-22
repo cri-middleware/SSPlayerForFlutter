@@ -47,10 +47,12 @@ abstract class RenderBackend {
   /// runtime-effect shaders (both of which work in that space) untouched.
   /// Instance children inherit it by construction: they draw through this same
   /// backend without ever beginning a frame of their own.
-  void beginFrame(ui.Canvas canvas,
-      {ui.Rect? dst,
-      ui.Size? sourceSize,
-      SsRootTransform root = SsRootTransform.identity});
+  void beginFrame(
+    ui.Canvas canvas, {
+    ui.Rect? dst,
+    ui.Size? sourceSize,
+    SsRootTransform root = SsRootTransform.identity,
+  });
 
   /// Ends the top-level frame. Canvas: restores. GPU: submits the command buffer
   /// and composites the render target onto [beginFrame]'s canvas.
@@ -79,25 +81,47 @@ abstract class RenderBackend {
   /// kind's path — peeled (Canvas) or folded into per-vertex attributes
   /// (GPU). A Mesh part's PartColor is *whole-only*: the `lt` corner tints the
   /// whole part.
-  void emitTextured(ui.Canvas canvas, List<fbs.DrawBatch> batches, int from,
-      int to, DrawFrame frame, RenderHost host, PlayerMask masking);
+  void emitTextured(
+    ui.Canvas canvas,
+    List<fbs.DrawBatch> batches,
+    int from,
+    int to,
+    DrawFrame frame,
+    RenderHost host,
+    PlayerMask masking,
+  );
 
   /// Emits one Shape batch: per-vertex colour, mask targets peeled.
-  void emitShape(ui.Canvas canvas, fbs.DrawBatch batch, DrawFrame frame,
-      RenderHost host, PlayerMask masking);
+  void emitShape(
+    ui.Canvas canvas,
+    fbs.DrawBatch batch,
+    DrawFrame frame,
+    RenderHost host,
+    PlayerMask masking,
+  );
 
   /// Emits the Effect batches `batches[from, to)` — consecutive effect parts
   /// — in draw order: their particle plans' commands, grouped per
   /// cellmap+blend, and a group runs on from one part's plan into the next.
-  void emitEffect(ui.Canvas canvas, List<fbs.DrawBatch> batches, int from,
-      int to, DrawFrame frame, RenderHost host);
+  void emitEffect(
+    ui.Canvas canvas,
+    List<fbs.DrawBatch> batches,
+    int from,
+    int to,
+    DrawFrame frame,
+    RenderHost host,
+  );
 
   /// Rasterises the mask writers' coverage for [plan] and returns the frame's
   /// [MaskContext], or null when nothing can be drawn yet (program still
   /// compiling) or no writer contributed. [textureByRank] maps each drawRank to
   /// its texture hash (writers take their texel from the batch that owns them).
-  MaskContext? renderCoverage(DrawFrame frame, RenderHost host, MaskPlan plan,
-      Map<int, int> textureByRank);
+  MaskContext? renderCoverage(
+    DrawFrame frame,
+    RenderHost host,
+    MaskPlan plan,
+    Map<int, int> textureByRank,
+  );
 
   /// Brackets an instance child's recursive draw with the child→parent
   /// world transform ([world], column-major 2D affine from `world2dOf`). Canvas:

@@ -21,21 +21,28 @@ void main() {
   group('SsPartQuad', () {
     // A 20x20 square turned 45°, centred on the origin.
     const diamond = SsPartQuad(
-        Offset(0, -14.14), Offset(14.14, 0), Offset(-14.14, 0), Offset(0, 14.14));
+      Offset(0, -14.14),
+      Offset(14.14, 0),
+      Offset(-14.14, 0),
+      Offset(0, 14.14),
+    );
 
     test('contains follows the turned outline, not its bounds', () {
       expect(diamond.contains(Offset.zero), isTrue);
       expect(diamond.contains(const Offset(6, 6)), isTrue);
       // Inside the bounds, outside the diamond.
       expect(diamond.contains(const Offset(10, 10)), isFalse);
-      expect(diamond.bounds,
-          const Rect.fromLTRB(-14.14, -14.14, 14.14, 14.14));
+      expect(diamond.bounds, const Rect.fromLTRB(-14.14, -14.14, 14.14, 14.14));
     });
 
     test('a quad folded over itself answers by the even-odd rule', () {
       // The right corners swapped: a bow tie crossing at x = 5.
       const bowTie = SsPartQuad(
-          Offset(0, 0), Offset(10, 10), Offset(0, 10), Offset(10, 0));
+        Offset(0, 0),
+        Offset(10, 10),
+        Offset(0, 10),
+        Offset(10, 0),
+      );
       expect(bowTie.contains(const Offset(1, 5)), isTrue);
       expect(bowTie.contains(const Offset(5, 1)), isFalse);
     });
@@ -47,7 +54,10 @@ void main() {
       if (p == null) return;
       addTearDown(p.dispose);
       p.rootTransform = const SsRootTransform(
-          flipX: true, offset: Offset(7, -3), scale: 0.5);
+        flipX: true,
+        offset: Offset(7, -3),
+        scale: 0.5,
+      );
       p.update(const Duration(milliseconds: 16));
 
       final apple = p.findPartIndex('apple');
@@ -55,8 +65,9 @@ void main() {
       final pose = p.partWorldMatrix(apple)!;
       final local = p.localVertices();
       Offset corner(int c) {
-        final v = pose.transform3(Vector3(
-            local[apple * 10 + c * 2], local[apple * 10 + c * 2 + 1], 0));
+        final v = pose.transform3(
+          Vector3(local[apple * 10 + c * 2], local[apple * 10 + c * 2 + 1], 0),
+        );
         return Offset(v.x, v.y);
       }
 
@@ -78,8 +89,12 @@ void main() {
       final at = p.meshVertexOffsets();
       expect(at[head + 1], greaterThan(at[head]), reason: 'head is a mesh');
       final xs = p.meshVerticesX(), ys = p.meshVerticesY();
-      var box = Rect.fromLTRB(xs[at[head]], ys[at[head]], xs[at[head]],
-          ys[at[head]]);
+      var box = Rect.fromLTRB(
+        xs[at[head]],
+        ys[at[head]],
+        xs[at[head]],
+        ys[at[head]],
+      );
       for (var v = at[head]; v < at[head + 1]; v++) {
         box = box.expandToInclude(Rect.fromLTWH(xs[v], ys[v], 0, 0));
       }
@@ -114,16 +129,20 @@ void main() {
       final both = head.intersect(body);
       expect(both.isEmpty, isFalse, reason: 'head overlaps body');
       // The head is drawn over the body.
-      expect(player.hitTestPart(both.center),
-          player.findPartIndex('head'));
-      expect(player.hitTestPart(both.center, parts: ['body']),
-          player.findPartIndex('body'));
+      expect(player.hitTestPart(both.center), player.findPartIndex('head'));
+      expect(
+        player.hitTestPart(both.center, parts: ['body']),
+        player.findPartIndex('body'),
+      );
       expect(player.hitTestPart(both.center, parts: ['nope']), -1);
       expect(player.hitTestPart(const Offset(5000, 5000)), -1);
       expect(
-          player.hitTestPartByIndex(both.center,
-              parts: [player.findPartIndex('body')]),
-          player.findPartIndex('body'));
+        player.hitTestPartByIndex(
+          both.center,
+          parts: [player.findPartIndex('body')],
+        ),
+        player.findPartIndex('body'),
+      );
     });
 
     test('is -1 and null before load', () {
@@ -139,8 +158,11 @@ void main() {
     if (bytes == null) return;
     final player = SpriteStudioPlayer(backend: SpriteStudioBackend.canvas);
     addTearDown(player.dispose);
-    await player.loadAsset('assets/x/Ringo.ssab',
-        animationName: 'attack1', bundle: _DirBundle(_ringoDir()!));
+    await player.loadAsset(
+      'assets/x/Ringo.ssab',
+      animationName: 'attack1',
+      bundle: _DirBundle(_ringoDir()!),
+    );
     const view = Size(200, 300);
     player.place(view, const SsPlacement(alignment: Alignment.bottomCenter));
     player.seek(5);
@@ -185,8 +207,10 @@ String? _ringoDir() {
 SpriteStudioInternalPlayer? _load() {
   final bytes = _ringo();
   if (bytes == null) return null;
-  final p = SpriteStudioInternalPlayer.load(bytes,
-      backend: SpriteStudioBackend.canvas);
+  final p = SpriteStudioInternalPlayer.load(
+    bytes,
+    backend: SpriteStudioBackend.canvas,
+  );
   p.setupAnimation('attack1');
   return p;
 }

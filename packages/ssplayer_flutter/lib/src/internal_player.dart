@@ -44,8 +44,8 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
     this._effects,
     this._backend,
     this._ownsTextures,
-  )   : _maskFlags = _pack.maskFlags,
-        _partNames = _pack.partNames {
+  ) : _maskFlags = _pack.maskFlags,
+      _partNames = _pack.partNames {
     // Backstop finalizer: if the caller forgets dispose(), the Brain-side
     // Context is still reclaimed on GC, and the pack's parse goes with the last
     // player that held it. The Arc refcount inside the runtime makes destroy
@@ -127,8 +127,9 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
 
   /// Whether any of this pack's parts can write coverage at all. Static: the
   /// flags are read once at load.
-  late final bool _hasWriterParts =
-      _maskFlags.any((f) => f.isWriter && f.drawableWriter);
+  late final bool _hasWriterParts = _maskFlags.any(
+    (f) => f.isWriter && f.drawableWriter,
+  );
 
   /// The instance part's world matrix in [_emitInstanceBatch]. One per player,
   /// not per part: an instance child recurses with its OWN player (and so its
@@ -160,6 +161,7 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
   /// on the other setting visibly stutters at integer frames while its parent
   /// runs smooth.
   bool get subFrameEnabled => _subFrame;
+
   /// See [SpriteStudioPlayer.subFrameEnabled].
   set subFrameEnabled(bool value) {
     _subFrame = value;
@@ -253,7 +255,8 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
       // the override is applied at the root only; children inherit it by drawing
       // through the same instance. Tests use it to observe the per-frame lifetime
       // contract without a real engine.
-      final renderBackend = renderBackendOverride ??
+      final renderBackend =
+          renderBackendOverride ??
           (resolveBackend(backend) == SpriteStudioBackend.gpu
               ? createFlutterGpuBackend()
               : CanvasBackend());
@@ -453,21 +456,28 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
   /// Which way the playhead is actually travelling — see
   /// [SpriteStudioPlayer.isPlayingForward].
   bool get isPlayingForward => ssRuntime.isPlayingForward(_context);
+
   /// See [SpriteStudioPlayer.frameNo].
   double get frameNo => ssRuntime.frameNo(_context);
+
   /// See [SpriteStudioPlayer.startFrame].
   int get startFrame => ssRuntime.startFrame(_context);
+
   /// See [SpriteStudioPlayer.endFrame].
   int get endFrame => ssRuntime.endFrame(_context);
+
   /// See [SpriteStudioPlayer.frameRate].
   int get frameRate => ssRuntime.frameRate(_context);
 
   /// See [SpriteStudioPlayer.loopCount].
   set loopCount(int count) => ssRuntime.setLoopCount(_context, count);
+
   /// See [SpriteStudioPlayer.speedScale].
   set speedScale(double rate) => ssRuntime.setSpeedScale(_context, rate);
+
   /// See [SpriteStudioPlayer.frameRate].
   set frameRate(int fps) => ssRuntime.setFrameRate(_context, fps);
+
   /// Moves the playhead, then re-resolves the slot-based kinds *at the new
   /// frame*. Without that second half an instance child keeps whatever
   /// visibility and child frame the last [updateMs] left it on, so a scrubbed or
@@ -514,9 +524,10 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
   }
 
   /// See [SpriteStudioPlayer.setPlaybackDirection].
-  void setPlaybackDirection(SsPlaybackDirection direction,
-          SsPlaybackStyle style) =>
-      ssRuntime.setPlaybackDirection(_context, direction.value, style.value);
+  void setPlaybackDirection(
+    SsPlaybackDirection direction,
+    SsPlaybackStyle style,
+  ) => ssRuntime.setPlaybackDirection(_context, direction.value, style.value);
 
   /// See [SpriteStudioPlayer.playbackDirection].
   SsPlaybackDirection get playbackDirection =>
@@ -528,6 +539,7 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
 
   /// See [SpriteStudioPlayer.frameSkipEnabled].
   set frameSkipEnabled(bool skip) => ssRuntime.setSkipFrames(_context, skip);
+
   /// See [SpriteStudioPlayer.frameSkipEnabled].
   bool get frameSkipEnabled => ssRuntime.skipFrames(_context);
 
@@ -560,7 +572,8 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
     // tick that moved nothing — paused, or between two frames with sub-frame
     // off — keeps the one it has. While this player plays, effects and
     // instances move between its frames too, and are stepped every tick.
-    _keptFrame = !rebuild &&
+    _keptFrame =
+        !rebuild &&
         !_poseDue &&
         !stackMoves &&
         _frameData != null &&
@@ -811,7 +824,9 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
     final count = ssRuntime.passedEventCount(_context);
     if (count <= 0) return const [];
     return List<int>.generate(
-        count, (i) => ssRuntime.passedEventIndex(_context, i));
+      count,
+      (i) => ssRuntime.passedEventIndex(_context, i),
+    );
   }
 
   /// The source that fired each of [passedEventIndices], in the same order;
@@ -820,8 +835,10 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
     _ensureAlive();
     final count = ssRuntime.passedEventCount(_context);
     if (count <= 0) return const [];
-    return List<int>.generate(count,
-        (i) => ssRuntime.passedEventSourceHandle(_context, i) ?? -1);
+    return List<int>.generate(
+      count,
+      (i) => ssRuntime.passedEventSourceHandle(_context, i) ?? -1,
+    );
   }
 
   // --- Animation mixing (the track stack) ----------------------------------
@@ -913,16 +930,27 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
   bool crossfade(int track, String name, Duration duration) {
     _ensureAlive();
     return _laid(
+      track,
+      ssRuntime.crossfade(
+        _context,
         track,
-        ssRuntime.crossfade(
-            _context, track, name, duration.inMicroseconds / 1000.0));
+        name,
+        duration.inMicroseconds / 1000.0,
+      ),
+    );
   }
 
   /// See [SpriteStudioPlayer.fadeTrack].
   bool fadeTrack(int track, double targetAlpha, Duration duration) {
     _ensureAlive();
-    return _posed(ssRuntime.fadeTrack(
-        _context, track, targetAlpha, duration.inMicroseconds / 1000.0));
+    return _posed(
+      ssRuntime.fadeTrack(
+        _context,
+        track,
+        targetAlpha,
+        duration.inMicroseconds / 1000.0,
+      ),
+    );
   }
 
   /// See [SpriteStudioPlayer.trackFadeProgress].
@@ -976,10 +1004,17 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
 
   /// See [SpriteStudioPlayer.setTrackPlaybackDirection].
   bool setTrackPlaybackDirection(
-      int track, SsPlaybackDirection direction, SsPlaybackStyle style) {
+    int track,
+    SsPlaybackDirection direction,
+    SsPlaybackStyle style,
+  ) {
     _ensureAlive();
     return ssRuntime.setTrackPlaybackDirection(
-        _context, track, direction.value, style.value);
+      _context,
+      track,
+      direction.value,
+      style.value,
+    );
   }
 
   /// See [SpriteStudioPlayer.trackPlaybackDirection].
@@ -1026,7 +1061,9 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
   /// See [SpriteStudioPlayer.addTrackSource].
   int? addTrackSource(int track, String name, double weight) {
     _ensureAlive();
-    return _posedSource(ssRuntime.addTrackSource(_context, track, name, weight));
+    return _posedSource(
+      ssRuntime.addTrackSource(_context, track, name, weight),
+    );
   }
 
   /// See [SpriteStudioPlayer.setSourceWeight].
@@ -1114,20 +1151,34 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
   ///
   /// An instance part's own force-hide does NOT reach into its child animation
   /// (a separate context); skipping the child's drawing is the Body's job.
-  bool setPartVisibilityOverrideByIndex(int partIndex, bool hide,
-      {bool cascade = false}) {
+  bool setPartVisibilityOverrideByIndex(
+    int partIndex,
+    bool hide, {
+    bool cascade = false,
+  }) {
     _ensureAlive();
     if (partIndex < 0) return false;
     // force: 0 = clear/revert, 1 = force-hide (2 = force-visible is reserved).
-    return _posed(ssRuntime.setPartVisibilityOverride(
-        _context, partIndex, hide ? 1 : 0,
-        cascade: cascade));
+    return _posed(
+      ssRuntime.setPartVisibilityOverride(
+        _context,
+        partIndex,
+        hide ? 1 : 0,
+        cascade: cascade,
+      ),
+    );
   }
 
   /// Index form of [setPartVisibilityOverride].
-  bool setPartVisibilityOverride(String partName, bool hide,
-          {bool cascade = false}) =>
-      setPartVisibilityOverrideByIndex(findPartIndex(partName), hide, cascade: cascade);
+  bool setPartVisibilityOverride(
+    String partName,
+    bool hide, {
+    bool cascade = false,
+  }) => setPartVisibilityOverrideByIndex(
+    findPartIndex(partName),
+    hide,
+    cascade: cascade,
+  );
 
   /// Clears [partIndex]'s visibility override (revert to the animation).
   bool clearPartVisibilityOverrideByIndex(int partIndex) {
@@ -1148,22 +1199,37 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
   /// gamma-convert it or fold `PartState.alpha` in. Overriding a part the
   /// animation gave no PartColor makes the Brain emit it as a 5-vertex fan
   /// instead of a quad; the bake path handles both, so nothing else changes.
-  bool setPartColorOverrideByIndex(int partIndex, ui.Color color,
-      {SsBlendOp blendOp = SsBlendOp.mix,
-      SsOverridePriority priority = SsOverridePriority.holdUntilNextAnimation}) {
+  bool setPartColorOverrideByIndex(
+    int partIndex,
+    ui.Color color, {
+    SsBlendOp blendOp = SsBlendOp.mix,
+    SsOverridePriority priority = SsOverridePriority.holdUntilNextAnimation,
+  }) {
     _ensureAlive();
     if (partIndex < 0) return false;
-    return _posed(ssRuntime.setPartColorOverride(
-        _context, partIndex, blendOp.value, packRgba(color), priority.value));
+    return _posed(
+      ssRuntime.setPartColorOverride(
+        _context,
+        partIndex,
+        blendOp.value,
+        packRgba(color),
+        priority.value,
+      ),
+    );
   }
 
   /// Index form of [setPartColorOverride].
-  bool setPartColorOverride(String partName, ui.Color color,
-          {SsBlendOp blendOp = SsBlendOp.mix,
-          SsOverridePriority priority =
-              SsOverridePriority.holdUntilNextAnimation}) =>
-      setPartColorOverrideByIndex(findPartIndex(partName), color,
-          blendOp: blendOp, priority: priority);
+  bool setPartColorOverride(
+    String partName,
+    ui.Color color, {
+    SsBlendOp blendOp = SsBlendOp.mix,
+    SsOverridePriority priority = SsOverridePriority.holdUntilNextAnimation,
+  }) => setPartColorOverrideByIndex(
+    findPartIndex(partName),
+    color,
+    blendOp: blendOp,
+    priority: priority,
+  );
 
   /// Four-corner form of [setPartColorOverride] (a gradient). The corner order
   /// is the Brain's: left-top, right-top, left-bottom, right-bottom — swapping
@@ -1181,8 +1247,15 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
       ..[1] = packRgba(corners.rightTop)
       ..[2] = packRgba(corners.leftBottom)
       ..[3] = packRgba(corners.rightBottom);
-    return _posed(ssRuntime.setPartColorOverrideCorners(
-        _context, partIndex, blendOp.value, packed, priority.value));
+    return _posed(
+      ssRuntime.setPartColorOverrideCorners(
+        _context,
+        partIndex,
+        blendOp.value,
+        packed,
+        priority.value,
+      ),
+    );
   }
 
   /// Index form of [setPartColorOverrideCorners].
@@ -1191,9 +1264,12 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
     SsCornerColors corners, {
     SsBlendOp blendOp = SsBlendOp.mix,
     SsOverridePriority priority = SsOverridePriority.holdUntilNextAnimation,
-  }) =>
-      setPartColorOverrideCornersByIndex(findPartIndex(partName), corners,
-          blendOp: blendOp, priority: priority);
+  }) => setPartColorOverrideCornersByIndex(
+    findPartIndex(partName),
+    corners,
+    blendOp: blendOp,
+    priority: priority,
+  );
 
   /// Clears [partIndex]'s colour override (revert to the animation).
   bool clearPartColorOverrideByIndex(int partIndex) {
@@ -1214,27 +1290,39 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
   /// two empty names reverts the part to the animation. If the new cell lives on
   /// another texture the batch split changes; [paint] just re-reads
   /// `draw_batches`, so only a caller that assumed a fixed batch count breaks.
-  bool setPartCellOverrideByIndex(int partIndex, String cellmapName, String cellName,
-      {SsOverridePriority priority = SsOverridePriority.holdUntilNextAnimation}) {
+  bool setPartCellOverrideByIndex(
+    int partIndex,
+    String cellmapName,
+    String cellName, {
+    SsOverridePriority priority = SsOverridePriority.holdUntilNextAnimation,
+  }) {
     _ensureAlive();
     if (partIndex < 0) return false;
     // (0, 0) is the Brain's "follow the animation" sentinel, and an empty name
     // hashes to 0 — so empty/empty reverts, exactly as documented.
-    return _posed(ssRuntime.setPartCellOverride(
+    return _posed(
+      ssRuntime.setPartCellOverride(
         _context,
         partIndex,
         _hashName(cellmapName),
         _hashName(cellName),
-        priority.value));
+        priority.value,
+      ),
+    );
   }
 
   /// Index form of [setPartCellOverride].
   bool setPartCellOverride(
-          String partName, String cellmapName, String cellName,
-          {SsOverridePriority priority =
-              SsOverridePriority.holdUntilNextAnimation}) =>
-      setPartCellOverrideByIndex(findPartIndex(partName), cellmapName, cellName,
-          priority: priority);
+    String partName,
+    String cellmapName,
+    String cellName, {
+    SsOverridePriority priority = SsOverridePriority.holdUntilNextAnimation,
+  }) => setPartCellOverrideByIndex(
+    findPartIndex(partName),
+    cellmapName,
+    cellName,
+    priority: priority,
+  );
 
   /// Clears [partIndex]'s cell override (revert to the animation).
   bool clearPartCellOverrideByIndex(int partIndex) {
@@ -1411,8 +1499,9 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
     ui.Offset drawn(double x, double y) =>
         ui.Offset(sx * x + o.dx, sy * y + o.dy);
     ui.Offset placed(double x, double y) => drawn(
-        w[m] * x + w[m + 4] * y + w[m + 12],
-        w[m + 1] * x + w[m + 5] * y + w[m + 13]);
+      w[m] * x + w[m + 4] * y + w[m + 12],
+      w[m + 1] * x + w[m + 5] * y + w[m + 13],
+    );
 
     final meshAt = meshVertexOffsets();
     if (part + 1 < meshAt.length && meshAt[part + 1] > meshAt[part]) {
@@ -1432,17 +1521,22 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
       final v = part * DrawFrame.vertexStride;
       if (v + 8 > local.length) return null;
       return SsPartQuad(
-          placed(local[v], local[v + 1]),
-          placed(local[v + 2], local[v + 3]),
-          placed(local[v + 4], local[v + 5]),
-          placed(local[v + 6], local[v + 7]));
+        placed(local[v], local[v + 1]),
+        placed(local[v + 2], local[v + 3]),
+        placed(local[v + 4], local[v + 5]),
+        placed(local[v + 6], local[v + 7]),
+      );
     }
     final width = state.sizeX, height = state.sizeY;
     if (width <= 0 || height <= 0) return null;
     final left = -(0.5 + state.pivotX) * width;
     final top = -(0.5 + state.pivotY) * height;
-    return SsPartQuad(placed(left, top), placed(left + width, top),
-        placed(left, top + height), placed(left + width, top + height));
+    return SsPartQuad(
+      placed(left, top),
+      placed(left + width, top),
+      placed(left, top + height),
+      placed(left + width, top + height),
+    );
   }
 
   // --- Runtime texture replacement -----------------------------------------
@@ -1533,8 +1627,12 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
     // uniforms get overwritten before it is rasterised).
     _backend.releaseCoverage();
     _backend.rewindShaderPools();
-    _backend.beginFrame(canvas,
-        dst: dst, sourceSize: sourceSize, root: rootTransform);
+    _backend.beginFrame(
+      canvas,
+      dst: dst,
+      sourceSize: sourceSize,
+      root: rootTransform,
+    );
     // The whole tree draws through THIS player's backend — including instance
     // children, which share it so their geometry lands in the same target
     // (GPU) / on the same canvas (Canvas) under a pushed transform.
@@ -1560,7 +1658,9 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
     // OFF: snap to the integer frame. This is the ONLY place a frame gets
     // rounded — the playback state that feeds `ss_instance_slot_step` stays raw.
     final sampled = frameOverride ?? frameNo;
-    final frameData = getFrameData(subFrameEnabled ? sampled : sampled.floorToDouble());
+    final frameData = getFrameData(
+      subFrameEnabled ? sampled : sampled.floorToDouble(),
+    );
     final batches = frameData?.drawBatches;
     if (frameData == null || batches == null) return;
 
@@ -1696,11 +1796,12 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
   /// interleave with this player's other parts. Painting it recursively at this
   /// point in the batch loop reproduces that ordering for free.
   void _emitInstanceBatch(
-      ui.Canvas canvas,
-      RenderBackend backend,
-      fbs.DrawBatch batch,
-      DrawFrame frame,
-      PlayerMask masking) {
+    ui.Canvas canvas,
+    RenderBackend backend,
+    fbs.DrawBatch batch,
+    DrawFrame frame,
+    PlayerMask masking,
+  ) {
     for (var k = 0; k < batch.count; k++) {
       final rank = batch.startRank + k;
       if (rank >= frame.drawOrder.length) break;
@@ -1724,8 +1825,11 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
       // tree walk numbered for it. The instance part's `mask_influence` /
       // `visible_inside_mask` compose with each child part's own — one level
       // only, and whether or not anything masks here.
-      final childMask = masking.forInstance(flagsFor(part), world,
-          masking.tree == null ? null : state.child._maskSeq);
+      final childMask = masking.forInstance(
+        flagsFor(part),
+        world,
+        masking.tree == null ? null : state.child._maskSeq,
+      );
 
       // The child draws through THIS player's [backend] (shared across the
       // recursion) under the composed transform — Canvas: save+transform; GPU:
@@ -1765,7 +1869,10 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
   /// ([MaskPlan.collect]), then bake them all into one bitmap in this player's
   /// local space — a descendant's through the chain of instance matrices.
   PlayerMask _buildTreeMask(
-      RenderBackend backend, DrawFrame frame, List<fbs.DrawBatch> batches) {
+    RenderBackend backend,
+    DrawFrame frame,
+    List<fbs.DrawBatch> batches,
+  ) {
     if (!_treeCanWriteMask()) return PlayerMask.none;
 
     final nodes = <_MaskTreeNode>[];
@@ -1793,11 +1900,15 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
 
     var dropped = false;
     if (_hasWriterParts) {
-      dropped = MaskPlan.collect(frame, _maskFlags, seq: _maskSeq,
-          add: (w, outline) {
-        writers.add(w);
-        fold(outline, null);
-      });
+      dropped = MaskPlan.collect(
+        frame,
+        _maskFlags,
+        seq: _maskSeq,
+        add: (w, outline) {
+          writers.add(w);
+          fold(outline, null);
+        },
+      );
     }
     for (final n in nodes) {
       if (dropped) break;
@@ -1813,27 +1924,31 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
         add: (w, outline) {
           // Scope, bit and op are the writer's own; only its geometry lives
           // elsewhere — in the descendant, placed by [n.toRoot].
-          writers.add(MaskWriter(
-            partIndex: kBubbledWriterPart,
-            drawRank: w.drawRank,
-            bit: w.bit,
-            opInvert: w.opInvert,
-            isClipping: w.isClipping,
-            threshold: w.threshold,
-            open: w.open,
-            close: w.close,
-          ));
-          bakes.add(BubbledWriter(
-            geometry: child.geometry,
-            textures: child.textures,
-            frame: n.frame,
-            flags: child.flagsFor(w.partIndex),
-            childPartIndex: w.partIndex,
-            bit: w.bit,
-            threshold: w.threshold,
-            textureHash: n.textureByRank[w.drawRank],
-            slot: n.toRoot,
-          ));
+          writers.add(
+            MaskWriter(
+              partIndex: kBubbledWriterPart,
+              drawRank: w.drawRank,
+              bit: w.bit,
+              opInvert: w.opInvert,
+              isClipping: w.isClipping,
+              threshold: w.threshold,
+              open: w.open,
+              close: w.close,
+            ),
+          );
+          bakes.add(
+            BubbledWriter(
+              geometry: child.geometry,
+              textures: child.textures,
+              frame: n.frame,
+              flags: child.flagsFor(w.partIndex),
+              childPartIndex: w.partIndex,
+              bit: w.bit,
+              threshold: w.threshold,
+              textureHash: n.textureByRank[w.drawRank],
+              slot: n.toRoot,
+            ),
+          );
           fold(outline, n.toRoot);
         },
       );
@@ -1841,9 +1956,11 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
 
     if (dropped && !_warnedMaskCap) {
       _warnedMaskCap = true;
-      debugPrint('[ssplayer] an animation masks with more than '
-          '$kMaxMaskWriters mask parts at once (instances count each time '
-          'they are placed); the rest are ignored.');
+      debugPrint(
+        '[ssplayer] an animation masks with more than '
+        '$kMaxMaskWriters mask parts at once (instances count each time '
+        'they are placed); the rest are ignored.',
+      );
     }
     if (writers.isEmpty) return PlayerMask.none;
     if (!(right > left) || !(bottom > top)) return PlayerMask.none;
@@ -1872,7 +1989,8 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
   /// Whether this player, or any instance under it at any depth, has a part
   /// that can write a mask. The whole mask pre-pass is skipped when not.
   /// Static — the instance children are fixed at load — so it is decided once.
-  bool _treeCanWriteMask() => _treeCanWriteMaskCache ??= _hasWriterParts ||
+  bool _treeCanWriteMask() => _treeCanWriteMaskCache ??=
+      _hasWriterParts ||
       _instances.slots.any((s) => s.child._treeCanWriteMask());
   bool? _treeCanWriteMaskCache;
 
@@ -1888,8 +2006,12 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
   ///
   /// The children's frames are fetched at the clock they will be drawn at, so
   /// the draw orders numbered here are the ones [_paintTree] then walks.
-  int _numberMaskTree(DrawFrame frame, int counter, Float64List? toRoot,
-      List<_MaskTreeNode> out) {
+  int _numberMaskTree(
+    DrawFrame frame,
+    int counter,
+    Float64List? toRoot,
+    List<_MaskTreeNode> out,
+  ) {
     final order = frame.drawOrder;
     if (_maskSeq.length != order.length) _maskSeq = Int32List(order.length);
     for (var rank = 0; rank < order.length; rank++) {
@@ -1905,14 +2027,16 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
       final built = child._buildChildMaskFrame(state.childFrame);
       if (built == null) continue;
       final placed = toRoot == null ? slot : _mulCol4(toRoot, slot);
-      out.add(_MaskTreeNode(
-        player: child,
-        frame: built.frame,
-        textureByRank: built.textureByRank,
-        toRoot: placed,
-        startSeq: seq,
-        comp: MaskComposition.ofInstancePart(flagsFor(part)),
-      ));
+      out.add(
+        _MaskTreeNode(
+          player: child,
+          frame: built.frame,
+          textureByRank: built.textureByRank,
+          toRoot: placed,
+          startSeq: seq,
+          comp: MaskComposition.ofInstancePart(flagsFor(part)),
+        ),
+      );
       counter = child._numberMaskTree(built.frame, counter, placed, out);
     }
     return counter;
@@ -1938,8 +2062,11 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
   /// into the top-level player's coverage. A lighter mirror of [_paintTree]'s
   /// gather — alpha is irrelevant to a coverage bit, so it is left at 1.
   ({DrawFrame frame, Map<int, int> textureByRank})? _buildChildMaskFrame(
-      double sampled) {
-    final fd = getFrameData(subFrameEnabled ? sampled : sampled.floorToDouble());
+    double sampled,
+  ) {
+    final fd = getFrameData(
+      subFrameEnabled ? sampled : sampled.floorToDouble(),
+    );
     final batches = fd?.drawBatches;
     if (fd == null || batches == null) return null;
     var hasMesh = false, hasShapeGeom = false;

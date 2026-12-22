@@ -40,13 +40,15 @@ class CanvasBackend implements RenderBackend {
 
   /// PartColor + mask-replay fragment program — the shader every
   /// *peeled* part goes through. Compiled once, shared across players.
-  static final _LazyProgram _partColorProgram =
-      _LazyProgram('packages/ssplayer_flutter/shaders/partcolor.frag');
+  static final _LazyProgram _partColorProgram = _LazyProgram(
+    'packages/ssplayer_flutter/shaders/partcolor.frag',
+  );
 
   /// Mask coverage writer. Only loaded once an animation actually has
   /// mask writers.
-  static final _LazyProgram _maskWriteProgram =
-      _LazyProgram('packages/ssplayer_flutter/shaders/mask_write.frag');
+  static final _LazyProgram _maskWriteProgram = _LazyProgram(
+    'packages/ssplayer_flutter/shaders/mask_write.frag',
+  );
 
   /// The built-in integration shaders (`SHDR`), one fragment program per effect,
   /// each compiled the first time a part actually uses it.
@@ -59,9 +61,11 @@ class CanvasBackend implements RenderBackend {
   /// list. Shared across players; a load failure latches per effect.
   static final Map<SsShaderId, _LazyProgram> _ssPrograms =
       <SsShaderId, _LazyProgram>{
-    for (final id in SsShaderId.values)
-      id: _LazyProgram('packages/ssplayer_flutter/shaders/${id.asset}.frag'),
-  };
+        for (final id in SsShaderId.values)
+          id: _LazyProgram(
+            'packages/ssplayer_flutter/shaders/${id.asset}.frag',
+          ),
+      };
 
   /// One [ui.Paint] reused across every textured Normal/Mesh `drawVertices`
   /// instead of allocating one per batch. `Canvas.drawVertices` snapshots the
@@ -105,8 +109,7 @@ class CanvasBackend implements RenderBackend {
   final List<int> _shapeRunScratch = <int>[];
   final List<efbs.EffectDrawCommand> _effectGroupScratch =
       <efbs.EffectDrawCommand>[];
-  final List<efbs.EffectDrawPlan> _effectPlansScratch =
-      <efbs.EffectDrawPlan>[];
+  final List<efbs.EffectDrawPlan> _effectPlansScratch = <efbs.EffectDrawPlan>[];
   final List<int> _effectPartsScratch = <int>[];
   final ui.Path _quadPathScratch = ui.Path();
   final ui.Path _trianglesPathScratch = ui.Path();
@@ -121,8 +124,9 @@ class CanvasBackend implements RenderBackend {
   /// interleaving two parts' geometry into one draw.
   bool get _noEmitInFlight {
     assert(
-        _texturedRunScratch.isEmpty && _shapeRunScratch.isEmpty,
-        'emit* re-entered — the per-frame scratch is not re-entrant');
+      _texturedRunScratch.isEmpty && _shapeRunScratch.isEmpty,
+      'emit* re-entered — the per-frame scratch is not re-entrant',
+    );
     return true;
   }
 
@@ -166,7 +170,9 @@ class CanvasBackend implements RenderBackend {
     final existing = _whitePixel;
     if (existing != null) return existing;
     final recorder = ui.PictureRecorder();
-    ui.Canvas(recorder).drawPaint(ui.Paint()..color = const ui.Color(0xFFFFFFFF));
+    ui.Canvas(
+      recorder,
+    ).drawPaint(ui.Paint()..color = const ui.Color(0xFFFFFFFF));
     final picture = recorder.endRecording();
     final image = picture.toImageSync(1, 1);
     picture.dispose();
@@ -192,12 +198,15 @@ class CanvasBackend implements RenderBackend {
   double _coverageScale = 1.0;
 
   @override
-  void beginFrame(ui.Canvas canvas,
-      {ui.Rect? dst,
-      ui.Size? sourceSize,
-      SsRootTransform root = SsRootTransform.identity}) {
+  void beginFrame(
+    ui.Canvas canvas, {
+    ui.Rect? dst,
+    ui.Size? sourceSize,
+    SsRootTransform root = SsRootTransform.identity,
+  }) {
     // Place the animation's world origin at the center of the destination box.
-    final origin = dst?.center ??
+    final origin =
+        dst?.center ??
         ui.Offset((sourceSize?.width ?? 0) / 2, (sourceSize?.height ?? 0) / 2);
     canvas.save();
     canvas.translate(origin.dx, origin.dy);
@@ -252,7 +261,9 @@ class CanvasBackend implements RenderBackend {
 
   ui.ColorFilter _tintFilter(List<double> matrix) {
     if (matrix.length != _lastTintMatrix.length) {
-      return ui.ColorFilter.matrix(matrix); // not the 4×5 shape — do not memoise
+      return ui.ColorFilter.matrix(
+        matrix,
+      ); // not the 4×5 shape — do not memoise
     }
     final cached = _lastTintFilter;
     if (cached != null) {
@@ -307,10 +318,16 @@ class CanvasBackend implements RenderBackend {
   }
 
   @override
-  MaskContext? renderCoverage(DrawFrame frame, RenderHost host, MaskPlan plan,
-      Map<int, int> textureByRank) {
+  MaskContext? renderCoverage(
+    DrawFrame frame,
+    RenderHost host,
+    MaskPlan plan,
+    Map<int, int> textureByRank,
+  ) {
     final program = _maskWriteProgram.get(this);
-    if (program == null) return null; // still compiling — draw unmasked this frame
+    if (program == null) {
+      return null; // still compiling — draw unmasked this frame
+    }
     final coverage = _renderCoverage(plan, frame, host, program, textureByRank);
     if (coverage == null) return null;
     // Kept alive until the next frame releases it; the MaskContext is what the
@@ -354,7 +371,8 @@ class CanvasBackend implements RenderBackend {
     // tile holding [bit]. The clip keeps a writer strictly inside its tile.
     void enterTile(int bit) {
       final tile = bit ~/ kMaskTileBits;
-      final ox = (tile % cols) * tw.toDouble(), oy = (tile ~/ cols) * th.toDouble();
+      final ox = (tile % cols) * tw.toDouble(),
+          oy = (tile ~/ cols) * th.toDouble();
       canvas.save();
       canvas.clipRect(ui.Rect.fromLTWH(ox, oy, tw.toDouble(), th.toDouble()));
       canvas.translate(ox, oy);
@@ -442,8 +460,10 @@ class CanvasBackend implements RenderBackend {
     required int? textureHash,
   }) {
     if (flags.shapeGeometry) {
-      final geo =
-          geometry.buildShapeParts(geometry.singlePart(partIndex), frame);
+      final geo = geometry.buildShapeParts(
+        geometry.singlePart(partIndex),
+        frame,
+      );
       if (geo == null) return false;
       canvas.drawPath(
         _trianglesPath(geo),
@@ -457,8 +477,10 @@ class CanvasBackend implements RenderBackend {
       return true;
     }
     if (flags.meshGeometry) {
-      final geo =
-          geometry.buildMeshGeometry(geometry.singlePart(partIndex), frame);
+      final geo = geometry.buildMeshGeometry(
+        geometry.singlePart(partIndex),
+        frame,
+      );
       if (geo == null) return false;
       canvas.drawPath(
         _trianglesPath(geo),
@@ -476,26 +498,40 @@ class CanvasBackend implements RenderBackend {
     final image = textureHash == null ? null : textures.imageFor(textureHash);
     if (image == null) return false;
     final shader = _maskWriteShaders.next(program);
-    _setMaskWriteUniforms(shader, bit, threshold, quad,
-        texWidth: image.width.toDouble(), texHeight: image.height.toDouble());
+    _setMaskWriteUniforms(
+      shader,
+      bit,
+      threshold,
+      quad,
+      texWidth: image.width.toDouble(),
+      texHeight: image.height.toDouble(),
+    );
     shader.setImageSampler(0, image);
     canvas.drawPath(
-        _quadPath(quad),
-        _maskWritePaint
-          ..blendMode = ui.BlendMode.plus
-          // Opaque white, NOT the bit colour a previous writer left here: with a
-          // shader bound the paint's RGB is unused but its ALPHA still modulates
-          // the shader's output, and the bit must land undimmed.
-          ..color = const ui.Color(0xFFFFFFFF)
-          ..colorFilter = null
-          ..isAntiAlias = false
-          ..shader = shader);
+      _quadPath(quad),
+      _maskWritePaint
+        ..blendMode = ui.BlendMode.plus
+        // Opaque white, NOT the bit colour a previous writer left here: with a
+        // shader bound the paint's RGB is unused but its ALPHA still modulates
+        // the shader's output, and the bit must land undimmed.
+        ..color = const ui.Color(0xFFFFFFFF)
+        ..colorFilter = null
+        ..isAntiAlias = false
+        ..shader = shader,
+    );
     return true;
   }
 
   @override
-  void emitTextured(ui.Canvas canvas, List<fbs.DrawBatch> batches, int from,
-      int to, DrawFrame frame, RenderHost host, PlayerMask masking) {
+  void emitTextured(
+    ui.Canvas canvas,
+    List<fbs.DrawBatch> batches,
+    int from,
+    int to,
+    DrawFrame frame,
+    RenderHost host,
+    PlayerMask masking,
+  ) {
     assert(_noEmitInFlight);
     final first = batches[from];
     // Without its texture a `drawVertices` would fill the part with flat white.
@@ -583,8 +619,13 @@ class CanvasBackend implements RenderBackend {
   }
 
   @override
-  void emitShape(ui.Canvas canvas, fbs.DrawBatch batch, DrawFrame frame,
-      RenderHost host, PlayerMask masking) {
+  void emitShape(
+    ui.Canvas canvas,
+    fbs.DrawBatch batch,
+    DrawFrame frame,
+    RenderHost host,
+    PlayerMask masking,
+  ) {
     assert(_noEmitInFlight);
     if (batch.count == 0 || frame.shape == null) return;
     final passes = blendPassesFor(batch.blendType);
@@ -597,13 +638,14 @@ class CanvasBackend implements RenderBackend {
         final vertices = v.toVertices();
         for (final pass in passes) {
           canvas.drawVertices(
-              vertices,
-              ui.BlendMode.modulate,
-              _shapePaint
-                ..blendMode = pass.mode
-                ..colorFilter = pass.filter
-                ..shader = null
-                ..color = const ui.Color(0xFFFFFFFF));
+            vertices,
+            ui.BlendMode.modulate,
+            _shapePaint
+              ..blendMode = pass.mode
+              ..colorFilter = pass.filter
+              ..shader = null
+              ..color = const ui.Color(0xFFFFFFFF),
+          );
         }
       }
       run.clear();
@@ -641,24 +683,33 @@ class CanvasBackend implements RenderBackend {
   /// texel) rather than a second program: the mask replay is intricate enough
   /// (scope, polarity, invert/increment) that a copy of it would be a
   /// standing invitation to drift.
-  void _drawMaskedShape(ui.Canvas canvas, int part, DrawFrame frame,
-      RenderHost host, List<BlendPass> passes, MaskDraw mask) {
+  void _drawMaskedShape(
+    ui.Canvas canvas,
+    int part,
+    DrawFrame frame,
+    RenderHost host,
+    List<BlendPass> passes,
+    MaskDraw mask,
+  ) {
     final program = _partColorProgram.get(this);
-    final geometry =
-        host.geometry.buildShapeParts(host.geometry.singlePart(part), frame);
+    final geometry = host.geometry.buildShapeParts(
+      host.geometry.singlePart(part),
+      frame,
+    );
     if (geometry == null) return;
     if (program == null) {
       // Still compiling — draw unmasked rather than dropping the shape.
       final vertices = geometry.toVertices();
       for (final pass in passes) {
         canvas.drawVertices(
-            vertices,
-            ui.BlendMode.modulate,
-            _shapePaint
-              ..blendMode = pass.mode
-              ..colorFilter = pass.filter
-              ..shader = null
-              ..color = const ui.Color(0xFFFFFFFF));
+          vertices,
+          ui.BlendMode.modulate,
+          _shapePaint
+            ..blendMode = pass.mode
+            ..colorFilter = pass.filter
+            ..shader = null
+            ..color = const ui.Color(0xFFFFFFFF),
+        );
       }
       return;
     }
@@ -675,27 +726,37 @@ class CanvasBackend implements RenderBackend {
         // Invert's `modulate` would zero the destination wherever the mask
         // hides the shape (see [closeModulateLayer]).
         hidden ??= _maskGate(program, mask, hidden: true);
-        openModulateLayer(canvas, geometry.bounds.inflate(1.0),
-            paint: _shapePaint, layerPaint: _filterLayerPaint);
+        openModulateLayer(
+          canvas,
+          geometry.bounds.inflate(1.0),
+          paint: _shapePaint,
+          layerPaint: _filterLayerPaint,
+        );
         canvas
-          ..drawVertices(vertices, ui.BlendMode.modulate,
-              _shapePaint..blendMode = ui.BlendMode.clear)
           ..drawVertices(
-              vertices, ui.BlendMode.modulate,
-              _shapePaint..blendMode = ui.BlendMode.srcOver);
+            vertices,
+            ui.BlendMode.modulate,
+            _shapePaint..blendMode = ui.BlendMode.clear,
+          )
+          ..drawVertices(
+            vertices,
+            ui.BlendMode.modulate,
+            _shapePaint..blendMode = ui.BlendMode.srcOver,
+          );
         closeModulateLayer(canvas, hidden, paint: _shapePaint);
         continue;
       }
       canvas.drawVertices(
-          vertices,
-          ui.BlendMode.modulate,
-          _shapePaint
-            ..blendMode = pass.mode
-            ..colorFilter = pass.filter
-            // Opaque white: with a shader bound the RGB is unused, but the alpha
-            // modulates it — and the unmasked branch above leaves a colour here.
-            ..color = const ui.Color(0xFFFFFFFF)
-            ..shader = shader);
+        vertices,
+        ui.BlendMode.modulate,
+        _shapePaint
+          ..blendMode = pass.mode
+          ..colorFilter = pass.filter
+          // Opaque white: with a shader bound the RGB is unused, but the alpha
+          // modulates it — and the unmasked branch above leaves a colour here.
+          ..color = const ui.Color(0xFFFFFFFF)
+          ..shader = shader,
+      );
     }
   }
 
@@ -704,18 +765,25 @@ class CanvasBackend implements RenderBackend {
   /// only thing the shader still decides is the mask test — opaque white where
   /// [mask] lets a fragment through and transparent where it does not, or the
   /// reverse when [hidden]. A fresh pool instance per call.
-  ui.Shader _maskGate(ui.FragmentProgram program, MaskDraw mask,
-      {bool hidden = false}) {
+  ui.Shader _maskGate(
+    ui.FragmentProgram program,
+    MaskDraw mask, {
+    bool hidden = false,
+  }) {
     final shader = _partColorShaders.next(program);
-    _setPartColorUniforms(shader, PartColor.identity, _unitQuad,
-        texWidth: 1.0,
-        texHeight: 1.0,
-        maskBits: mask.bits,
-        invertMask: hidden,
-        maskUvBasis: mask.uvBasis,
-        maskUvOffset: mask.uvOffset,
-        maskTilesX: mask.tilesX,
-        maskTilesY: mask.tilesY);
+    _setPartColorUniforms(
+      shader,
+      PartColor.identity,
+      _unitQuad,
+      texWidth: 1.0,
+      texHeight: 1.0,
+      maskBits: mask.bits,
+      invertMask: hidden,
+      maskUvBasis: mask.uvBasis,
+      maskUvOffset: mask.uvOffset,
+      maskTilesX: mask.tilesX,
+      maskTilesY: mask.tilesY,
+    );
     shader.setImageSampler(0, _ensureWhitePixel());
     // The Canvas backend always provides a ui.Image coverage (only the GPU
     // backend passes null, and it never runs this path).
@@ -764,8 +832,10 @@ class CanvasBackend implements RenderBackend {
     // part's own alpha applies as usual.
     final tinted = pc?.scaleAlpha(frame.alphaScale);
     final geometry = host.geometry.buildMeshGeometry(
-        host.geometry.singlePart(part), frame,
-        alphaOverride: tinted?.lt.a);
+      host.geometry.singlePart(part),
+      frame,
+      alphaOverride: tinted?.lt.a,
+    );
     if (geometry == null) return;
     final matrix = tinted?.wholeTintMatrix();
     // Built once for the whole part: a `ColorFilter` is immutable, so building
@@ -782,8 +852,15 @@ class CanvasBackend implements RenderBackend {
       // Unmasked (or the gate program is still compiling — draw ungated rather
       // than dropping the part): one plain draw per pass, tint and all.
       for (final pass in passes) {
-        _drawTexturedPass(canvas, vertices, batch, host, pass,
-            tint: tint, bounds: bounds);
+        _drawTexturedPass(
+          canvas,
+          vertices,
+          batch,
+          host,
+          pass,
+          tint: tint,
+          bounds: bounds,
+        );
       }
       return;
     }
@@ -811,18 +888,27 @@ class CanvasBackend implements RenderBackend {
         // Invert's `modulate` composites no layer of its own: one transparent
         // outside the part would zero the destination across [bounds].
         hidden ??= _maskGate(program, mask, hidden: true);
-        _drawTexturedPass(canvas, vertices, batch, host, pass,
-            tint: tint, maskedOut: hidden, bounds: bounds);
+        _drawTexturedPass(
+          canvas,
+          vertices,
+          batch,
+          host,
+          pass,
+          tint: tint,
+          maskedOut: hidden,
+          bounds: bounds,
+        );
         continue;
       }
       final filter = pass.filter ?? tint;
       final black = pass.source == BlendPassSource.black;
       canvas.saveLayer(
-          bounds,
-          _maskedMeshLayerPaint
-            ..blendMode = pass.mode
-            ..colorFilter = black ? filter : null
-            ..imageFilter = black ? null : filter);
+        bounds,
+        _maskedMeshLayerPaint
+          ..blendMode = pass.mode
+          ..colorFilter = black ? filter : null
+          ..imageFilter = black ? null : filter,
+      );
       canvas.drawVertices(
         vertices,
         ui.BlendMode.modulate,
@@ -833,19 +919,26 @@ class CanvasBackend implements RenderBackend {
           ..colorFilter = null,
       );
       canvas.drawRect(
-          bounds,
-          _peeledPaint
-            ..blendMode = ui.BlendMode.dstIn
-            ..isAntiAlias = false
-            ..colorFilter = null
-            ..shader = shader);
+        bounds,
+        _peeledPaint
+          ..blendMode = ui.BlendMode.dstIn
+          ..isAntiAlias = false
+          ..colorFilter = null
+          ..shader = shader,
+      );
       canvas.restore();
     }
   }
 
   @override
-  void emitEffect(ui.Canvas canvas, List<fbs.DrawBatch> batches, int from,
-      int to, DrawFrame frame, RenderHost host) {
+  void emitEffect(
+    ui.Canvas canvas,
+    List<fbs.DrawBatch> batches,
+    int from,
+    int to,
+    DrawFrame frame,
+    RenderHost host,
+  ) {
     if (!host.hasEffects) return;
     final drawOrder = frame.drawOrder;
 
@@ -861,9 +954,14 @@ class CanvasBackend implements RenderBackend {
     void flushGroup() {
       if (group.isEmpty) return;
       final cellImage = image!;
-      final geometry = host.geometry.buildEffectRun(plans, group, parts, frame,
-          texWidth: cellImage.width.toDouble(),
-          texHeight: cellImage.height.toDouble());
+      final geometry = host.geometry.buildEffectRun(
+        plans,
+        group,
+        parts,
+        frame,
+        texWidth: cellImage.width.toDouble(),
+        texHeight: cellImage.height.toDouble(),
+      );
       if (geometry != null) {
         canvas.drawVertices(
           geometry.toVertices(),
@@ -949,8 +1047,10 @@ class CanvasBackend implements RenderBackend {
     final quad = host.geometry.buildPartColorQuad(part, frame);
     if (program == null || image == null || quad == null) {
       // Fallback: plain textured draw so the part stays visible.
-      final v = host.geometry
-          .buildNormalParts(host.geometry.singlePart(part), frame);
+      final v = host.geometry.buildNormalParts(
+        host.geometry.singlePart(part),
+        frame,
+      );
       if (v != null) {
         for (final pass in passes) {
           _drawTexturedPass(canvas, v, batch, host, pass);
@@ -974,21 +1074,27 @@ class CanvasBackend implements RenderBackend {
         : pc.scaleAlpha(frame.alphaScale);
 
     final shader = _partColorShaders.next(program);
-    _setPartColorUniforms(shader, effective, quad,
-        texWidth: image.width.toDouble(),
-        texHeight: image.height.toDouble(),
-        maskBits: mask?.bits,
-        maskUvBasis: mask?.uvBasis,
-        maskUvOffset: mask?.uvOffset,
-        maskTilesX: mask?.tilesX ?? 1,
-        maskTilesY: mask?.tilesY ?? 1);
+    _setPartColorUniforms(
+      shader,
+      effective,
+      quad,
+      texWidth: image.width.toDouble(),
+      texHeight: image.height.toDouble(),
+      maskBits: mask?.bits,
+      maskUvBasis: mask?.uvBasis,
+      maskUvOffset: mask?.uvOffset,
+      maskTilesX: mask?.tilesX ?? 1,
+      maskTilesY: mask?.tilesY ?? 1,
+    );
     // The part's own texture wants bilinear like the batched ImageShader path —
     // the peeled shader's sampler defaults to nearest (jaggy) otherwise. The
     // coverage sampler (1) must stay nearest: its texels are bit fields, so any
     // interpolation would corrupt the mask stencil decode.
     shader.setImageSampler(0, image, filterQuality: ui.FilterQuality.low);
     shader.setImageSampler(
-        1, mask == null ? _ensureDummyCoverage() : mask.coverage!);
+      1,
+      mask == null ? _ensureDummyCoverage() : mask.coverage!,
+    );
 
     // One path + one shader across the passes (identical uniforms every time, so
     // the pool's distinct-instance rule is satisfied), which also guarantees the
@@ -1002,30 +1108,37 @@ class CanvasBackend implements RenderBackend {
         // Invert's `modulate` would zero the destination there (see
         // [closeModulateLayer]).
         hidden ??= _maskGate(program, mask, hidden: true);
-        openModulateLayer(canvas, path.getBounds().inflate(1.0),
-            paint: _peeledPaint, layerPaint: _filterLayerPaint);
+        openModulateLayer(
+          canvas,
+          path.getBounds().inflate(1.0),
+          paint: _peeledPaint,
+          layerPaint: _filterLayerPaint,
+        );
         canvas
           ..drawPath(
-              path,
-              _peeledPaint
-                ..blendMode = ui.BlendMode.clear
-                ..isAntiAlias = antiAlias)
+            path,
+            _peeledPaint
+              ..blendMode = ui.BlendMode.clear
+              ..isAntiAlias = antiAlias,
+          )
           ..drawPath(
-              path,
-              _peeledPaint
-                ..blendMode = ui.BlendMode.srcOver
-                ..colorFilter = pass.filter
-                ..shader = shader);
+            path,
+            _peeledPaint
+              ..blendMode = ui.BlendMode.srcOver
+              ..colorFilter = pass.filter
+              ..shader = shader,
+          );
         closeModulateLayer(canvas, hidden, paint: _peeledPaint);
         continue;
       }
       canvas.drawPath(
-          path,
-          _peeledPaint
-            ..blendMode = pass.mode
-            ..colorFilter = pass.filter
-            ..isAntiAlias = antiAlias
-            ..shader = shader);
+        path,
+        _peeledPaint
+          ..blendMode = pass.mode
+          ..colorFilter = pass.filter
+          ..isAntiAlias = antiAlias
+          ..shader = shader,
+      );
     }
   }
 
@@ -1079,26 +1192,35 @@ class CanvasBackend implements RenderBackend {
     final texWidth = image.width.toDouble();
     final texHeight = image.height.toDouble();
 
-    final shader =
-        _ssShaders.putIfAbsent(sh.id, _ShaderPool.new).next(program);
+    final shader = _ssShaders.putIfAbsent(sh.id, _ShaderPool.new).next(program);
     final cell = host.geometry.cellRectScratch(quad, texWidth, texHeight);
-    _setSsShaderUniforms(shader, effective, quad, sh,
-        texWidth: texWidth, texHeight: texHeight, cellRect: cell);
+    _setSsShaderUniforms(
+      shader,
+      effective,
+      quad,
+      sh,
+      texWidth: texWidth,
+      texHeight: texHeight,
+      cellRect: cell,
+    );
     // Bilinear, like the batched ImageShader path — the peeled sampler defaults
     // to nearest, which the multi-tap effects (blur / outline / move) would
     // turn into visible stair-stepping.
     shader.setImageSampler(0, image, filterQuality: ui.FilterQuality.low);
 
-    final path = _quadPath(quad); // same geometry every pass — see [_drawPeeledPart]
+    final path = _quadPath(
+      quad,
+    ); // same geometry every pass — see [_drawPeeledPart]
     final antiAlias = _antiAliasFor(passes); // see [_antiAliasFor]
     for (final pass in passes) {
       canvas.drawPath(
-          path,
-          _peeledPaint
-            ..blendMode = pass.mode
-            ..colorFilter = pass.filter
-            ..isAntiAlias = antiAlias
-            ..shader = shader);
+        path,
+        _peeledPaint
+          ..blendMode = pass.mode
+          ..colorFilter = pass.filter
+          ..isAntiAlias = antiAlias
+          ..shader = shader,
+      );
     }
   }
 
@@ -1349,16 +1471,26 @@ class CanvasBackend implements RenderBackend {
   /// ([_drawPeeledMesh]). A pass that wants coverage or a flat fill overrides it
   /// ([BlendPass.filter]). [bounds] is what [vertices] cover; only a tinted
   /// `modulate` pass reads it.
-  void _drawTexturedPass(ui.Canvas canvas, ui.Vertices vertices,
-          fbs.DrawBatch batch, RenderHost host, BlendPass pass,
-          {ui.ColorFilter? tint, ui.Shader? maskedOut, ui.Rect? bounds}) =>
-      drawTexturedPass(canvas, vertices, pass,
-          host.textures.shaderFor(batch.textureHash),
-          tint: tint,
-          maskedOut: maskedOut,
-          bounds: bounds,
-          paint: _batchPaint,
-          layerPaint: _filterLayerPaint);
+  void _drawTexturedPass(
+    ui.Canvas canvas,
+    ui.Vertices vertices,
+    fbs.DrawBatch batch,
+    RenderHost host,
+    BlendPass pass, {
+    ui.ColorFilter? tint,
+    ui.Shader? maskedOut,
+    ui.Rect? bounds,
+  }) => drawTexturedPass(
+    canvas,
+    vertices,
+    pass,
+    host.textures.shaderFor(batch.textureHash),
+    tint: tint,
+    maskedOut: maskedOut,
+    bounds: bounds,
+    paint: _batchPaint,
+    layerPaint: _filterLayerPaint,
+  );
 }
 
 /// A `FragmentProgram` loaded lazily from an asset and cached process-wide.
@@ -1384,19 +1516,22 @@ class _LazyProgram {
     _waiters.add(backend);
     if (_loading) return null;
     _loading = true;
-    ui.FragmentProgram.fromAsset(_asset).then((p) {
-      _program = p;
-      _loading = false;
-      final waiters = _waiters.toList(growable: false);
-      _waiters.clear();
-      for (final waiter in waiters) {
-        waiter._onResourcesReady?.call();
-      }
-    }, onError: (Object _) {
-      _failed = true;
-      _loading = false;
-      _waiters.clear();
-    });
+    ui.FragmentProgram.fromAsset(_asset).then(
+      (p) {
+        _program = p;
+        _loading = false;
+        final waiters = _waiters.toList(growable: false);
+        _waiters.clear();
+        for (final waiter in waiters) {
+          waiter._onResourcesReady?.call();
+        }
+      },
+      onError: (Object _) {
+        _failed = true;
+        _loading = false;
+        _waiters.clear();
+      },
+    );
     return null;
   }
 }

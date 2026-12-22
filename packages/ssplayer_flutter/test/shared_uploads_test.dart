@@ -47,9 +47,14 @@ void main() {
     uploads.lookup(first, () async => 'first', backend.onReady);
     uploads.lookup(replacement, () async => 'replacement', backend.onReady);
     await pumpEventQueue();
-    expect(uploads.lookup(first, () async => 'again', backend.onReady), 'first');
-    expect(uploads.lookup(replacement, () async => 'again', backend.onReady),
-        'replacement');
+    expect(
+      uploads.lookup(first, () async => 'again', backend.onReady),
+      'first',
+    );
+    expect(
+      uploads.lookup(replacement, () async => 'again', backend.onReady),
+      'replacement',
+    );
   });
 
   test('an upload that fails or makes nothing is tried again', () async {
@@ -68,15 +73,20 @@ void main() {
       return null;
     }, backend.onReady);
     await pumpEventQueue();
-    expect(uploads.lookup(image, () async {
-      started++;
-      return 'texture';
-    }, backend.onReady), isNull);
+    expect(
+      uploads.lookup(image, () async {
+        started++;
+        return 'texture';
+      }, backend.onReady),
+      isNull,
+    );
     await pumpEventQueue();
 
     expect(started, 3);
     expect(backend.ready, 1, reason: 'only the upload that landed is news');
-    expect(uploads.lookup(image, () async => 'again', backend.onReady),
-        'texture');
+    expect(
+      uploads.lookup(image, () async => 'again', backend.onReady),
+      'texture',
+    );
   });
 }

@@ -74,14 +74,17 @@ class SsRootTransform {
   bool get isMirrored => flipX != flipY;
 
   /// This transform with the given fields replaced.
-  SsRootTransform copyWith(
-          {bool? flipX, bool? flipY, ui.Offset? offset, double? scale}) =>
-      SsRootTransform(
-        flipX: flipX ?? this.flipX,
-        flipY: flipY ?? this.flipY,
-        offset: offset ?? this.offset,
-        scale: scale ?? this.scale,
-      );
+  SsRootTransform copyWith({
+    bool? flipX,
+    bool? flipY,
+    ui.Offset? offset,
+    double? scale,
+  }) => SsRootTransform(
+    flipX: flipX ?? this.flipX,
+    flipY: flipY ?? this.flipY,
+    offset: offset ?? this.offset,
+    scale: scale ?? this.scale,
+  );
 
   /// [partWorld] with this root transform folded in — the same pose the geometry
   /// is drawn at, so a follower lands on the part it is pinned to.
@@ -127,6 +130,7 @@ class SsRootTransform {
   int get hashCode => Object.hash(flipX, flipY, offset, scale);
 
   @override
-  String toString() => 'SsRootTransform(flipX: $flipX, flipY: $flipY, '
+  String toString() =>
+      'SsRootTransform(flipX: $flipX, flipY: $flipY, '
       'offset: $offset, scale: $scale)';
 }

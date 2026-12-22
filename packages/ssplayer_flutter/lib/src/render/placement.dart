@@ -26,8 +26,9 @@ class SsPlacement {
     this.alignment = Alignment.center,
     this.frame,
   }) : assert(
-            fit == BoxFit.contain || fit == BoxFit.cover || fit == BoxFit.none,
-            'fit takes BoxFit.contain, BoxFit.cover or BoxFit.none');
+         fit == BoxFit.contain || fit == BoxFit.cover || fit == BoxFit.none,
+         'fit takes BoxFit.contain, BoxFit.cover or BoxFit.none',
+       );
 
   /// How the box is scaled to the view. `none` is no fit: the caller's scale,
   /// with the origin at the view's centre.
@@ -54,12 +55,23 @@ class SsPlacement {
     }
     final sx = view.width / box.width;
     final sy = view.height / box.height;
-    final s = (fit == BoxFit.contain ? math.min(sx, sy) : math.max(sx, sy)) *
+    final s =
+        (fit == BoxFit.contain ? math.min(sx, sy) : math.max(sx, sy)) *
         root.scale;
-    final x = _origin(view.width, root.flipX ? -s : s, box.left, box.width,
-        alignment.x);
-    final y = _origin(view.height, root.flipY ? -s : s, box.top, box.height,
-        alignment.y);
+    final x = _origin(
+      view.width,
+      root.flipX ? -s : s,
+      box.left,
+      box.width,
+      alignment.x,
+    );
+    final y = _origin(
+      view.height,
+      root.flipY ? -s : s,
+      box.top,
+      box.height,
+      alignment.y,
+    );
     return root.copyWith(
       scale: s,
       offset: ui.Offset(x - view.width / 2, y - view.height / 2) + root.offset,
@@ -75,7 +87,12 @@ class SsPlacement {
   /// left-most pixel on the view's left edge. Mirroring an unflipped solution
   /// afterwards would move it off.
   static double _origin(
-      double view, double s, double lo, double size, double side) {
+    double view,
+    double s,
+    double lo,
+    double size,
+    double side,
+  ) {
     final drawnLow = math.min(s * lo, s * (lo + size));
     return (view - s.abs() * size) * (side + 1) / 2 - drawnLow;
   }

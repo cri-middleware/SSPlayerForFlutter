@@ -32,11 +32,15 @@ void main() {
   /// The part indices the coverage pass was asked to bake, over a few frames.
   Set<int> bakedWriters(Uint8List bytes, {required bool hide}) {
     final spy = _WriterSpy();
-    final player =
-        SpriteStudioInternalPlayer.load(bytes, renderBackendOverride: spy);
+    final player = SpriteStudioInternalPlayer.load(
+      bytes,
+      renderBackendOverride: spy,
+    );
     addTearDown(player.dispose);
-    expect(player.setupAnimation(SsAnimeInfo(bytes).animationNames.first),
-        isTrue);
+    expect(
+      player.setupAnimation(SsAnimeInfo(bytes).animationNames.first),
+      isTrue,
+    );
     if (hide) {
       expect(player.setPartVisibilityOverride(_writer, true), isTrue);
     }
@@ -44,8 +48,10 @@ void main() {
     for (var i = 0; i < 5; i++) {
       player.update(const Duration(milliseconds: 33));
       final recorder = ui.PictureRecorder();
-      player.paint(ui.Canvas(recorder),
-          dst: const ui.Rect.fromLTWH(0, 0, 256, 256));
+      player.paint(
+        ui.Canvas(recorder),
+        dst: const ui.Rect.fromLTWH(0, 0, 256, 256),
+      );
       recorder.endRecording().dispose();
     }
     return spy.writers;
@@ -61,8 +67,11 @@ void main() {
     final probe = SpriteStudioInternalPlayer.load(bytes);
     addTearDown(probe.dispose);
     final index = probe.findPartIndex(_writer);
-    expect(index, greaterThanOrEqualTo(0),
-        reason: 'Mask.ssab must carry $_writer, or this asserts nothing');
+    expect(
+      index,
+      greaterThanOrEqualTo(0),
+      reason: 'Mask.ssab must carry $_writer, or this asserts nothing',
+    );
 
     // Guard the guard: shown, it is a writer.
     expect(bakedWriters(bytes, hide: false), contains(index));
@@ -76,8 +85,12 @@ class _WriterSpy implements RenderBackend {
   final Set<int> writers = <int>{};
 
   @override
-  MaskContext? renderCoverage(DrawFrame frame, RenderHost host, MaskPlan plan,
-      Map<int, int> textureByRank) {
+  MaskContext? renderCoverage(
+    DrawFrame frame,
+    RenderHost host,
+    MaskPlan plan,
+    Map<int, int> textureByRank,
+  ) {
     for (final w in plan.writers) {
       writers.add(w.partIndex);
     }
@@ -85,22 +98,42 @@ class _WriterSpy implements RenderBackend {
   }
 
   @override
-  void beginFrame(ui.Canvas canvas,
-      {ui.Rect? dst,
-      ui.Size? sourceSize,
-      SsRootTransform root = SsRootTransform.identity}) {}
+  void beginFrame(
+    ui.Canvas canvas, {
+    ui.Rect? dst,
+    ui.Size? sourceSize,
+    SsRootTransform root = SsRootTransform.identity,
+  }) {}
 
   @override
-  void emitTextured(ui.Canvas canvas, List<fbs.DrawBatch> batches, int from,
-      int to, DrawFrame frame, RenderHost host, PlayerMask masking) {}
+  void emitTextured(
+    ui.Canvas canvas,
+    List<fbs.DrawBatch> batches,
+    int from,
+    int to,
+    DrawFrame frame,
+    RenderHost host,
+    PlayerMask masking,
+  ) {}
 
   @override
-  void emitShape(ui.Canvas canvas, fbs.DrawBatch batch, DrawFrame frame,
-      RenderHost host, PlayerMask masking) {}
+  void emitShape(
+    ui.Canvas canvas,
+    fbs.DrawBatch batch,
+    DrawFrame frame,
+    RenderHost host,
+    PlayerMask masking,
+  ) {}
 
   @override
-  void emitEffect(ui.Canvas canvas, List<fbs.DrawBatch> batches, int from,
-      int to, DrawFrame frame, RenderHost host) {}
+  void emitEffect(
+    ui.Canvas canvas,
+    List<fbs.DrawBatch> batches,
+    int from,
+    int to,
+    DrawFrame frame,
+    RenderHost host,
+  ) {}
 
   @override
   set onResourcesReady(ui.VoidCallback? callback) {}

@@ -88,25 +88,33 @@ void main() {
       }
     });
 
-    test('an instance part hands down its own flags, not what it inherited',
-        () {
-      expect(MaskComposition.ofInstancePart(_plain), MaskComposition.identity);
-      final out = MaskComposition.ofInstancePart(_optedOut);
-      expect(out.influence, isFalse);
-      expect(out.visibleInside, isFalse);
-      final inside = MaskComposition.ofInstancePart(_inside);
-      expect(inside.influence, isTrue);
-      expect(inside.visibleInside, isTrue);
-      // There is nothing to chain: the value depends on the instance part
-      // alone, so a grandchild under an opted-in instance part is back to the
-      // identity however its grandparent was set.
-      expect(MaskComposition.ofInstancePart(_plain).targets(_plain), isTrue);
-    });
+    test(
+      'an instance part hands down its own flags, not what it inherited',
+      () {
+        expect(
+          MaskComposition.ofInstancePart(_plain),
+          MaskComposition.identity,
+        );
+        final out = MaskComposition.ofInstancePart(_optedOut);
+        expect(out.influence, isFalse);
+        expect(out.visibleInside, isFalse);
+        final inside = MaskComposition.ofInstancePart(_inside);
+        expect(inside.influence, isTrue);
+        expect(inside.visibleInside, isTrue);
+        // There is nothing to chain: the value depends on the instance part
+        // alone, so a grandchild under an opted-in instance part is back to the
+        // identity however its grandparent was set.
+        expect(MaskComposition.ofInstancePart(_plain).targets(_plain), isTrue);
+      },
+    );
 
     test('mask_influence composes with AND, visible_inside_mask with OR', () {
       final out = MaskComposition.ofInstancePart(_optedOut);
-      expect(out.targets(_plain), isFalse,
-          reason: 'the instance part opted its sub-animation out');
+      expect(
+        out.targets(_plain),
+        isFalse,
+        reason: 'the instance part opted its sub-animation out',
+      );
       final inside = MaskComposition.ofInstancePart(_inside);
       expect(inside.visibleInsideFor(_plain), isTrue);
       // And a callee asking for inside puts itself there under a plain caller.
@@ -117,14 +125,16 @@ void main() {
       // Own mask_influence AND the instance part's: under an opted-out
       // instance a writer moves to the increment plane…
       expect(
-          MaskComposition.ofInstancePart(_optedOut)
-              .opInvertFor(_clippingInfluence),
-          isFalse);
+        MaskComposition.ofInstancePart(
+          _optedOut,
+        ).opInvertFor(_clippingInfluence),
+        isFalse,
+      );
       // …and under an opted-in one it keeps its own OP.
       expect(
-          MaskComposition.ofInstancePart(_plain)
-              .opInvertFor(_clippingInfluence),
-          isTrue);
+        MaskComposition.ofInstancePart(_plain).opInvertFor(_clippingInfluence),
+        isTrue,
+      );
       expect(MaskComposition.identity.opInvertFor(_clipping), isFalse);
     });
 
@@ -165,11 +175,13 @@ void main() {
       expect(plan.bitsFor(0, _optedOut), isNull);
     });
 
-    test('an opted-out caller unmasks a target the plan would otherwise claim',
-        () {
-      final out = MaskComposition.ofInstancePart(_optedOut);
-      expect(plan.bitsFor(0, _plain, comp: out), isNull);
-    });
+    test(
+      'an opted-out caller unmasks a target the plan would otherwise claim',
+      () {
+        final out = MaskComposition.ofInstancePart(_optedOut);
+        expect(plan.bitsFor(0, _plain, comp: out), isNull);
+      },
+    );
 
     test('the caller\'s polarity reaches a part that did not ask for it', () {
       final inside = MaskComposition.ofInstancePart(_inside);
@@ -179,7 +191,10 @@ void main() {
     test('a part keeps its own polarity under a plain caller', () {
       // The callee asked to draw inside, the caller did not: the callee wins.
       final plainCaller = MaskComposition.ofInstancePart(_plain);
-      expect(plan.bitsFor(0, _inside, comp: plainCaller)!.visibleInside, isTrue);
+      expect(
+        plan.bitsFor(0, _inside, comp: plainCaller)!.visibleInside,
+        isTrue,
+      );
     });
 
     test('visible_inside still forces the test out of scope', () {
@@ -234,8 +249,10 @@ void main() {
       ],
       bounds: const ui.Rect.fromLTRB(0, 0, 10, 10),
     );
-    final root = PlayerMask.root(MaskContext(plan, null),
-        seq: <int>[0, 1, 2, 7, 8]); // the child's parts took 3..6
+    final root = PlayerMask.root(
+      MaskContext(plan, null),
+      seq: <int>[0, 1, 2, 7, 8],
+    ); // the child's parts took 3..6
     final slot = Float64List(16)
       ..[0] = 1
       ..[5] = 1
@@ -244,8 +261,11 @@ void main() {
 
     test('a pure mask inside an instance reaches only its own animation', () {
       final child = root.forInstance(_plain, slot, <int>[3, 4, 5, 6]);
-      expect(child.drawFor(0, _plain)!.bits.invertOf(0), 0x1,
-          reason: 'drawn before the pure mask, in the same animation');
+      expect(
+        child.drawFor(0, _plain)!.bits.invertOf(0),
+        0x1,
+        reason: 'drawn before the pure mask, in the same animation',
+      );
       // The caller's parts before the instance are outside its interval.
       expect(root.drawFor(1, _plain), isNull);
     });
@@ -267,12 +287,13 @@ void main() {
       expect(PlayerMask.none.drawFor(0, _inside)!.drawsNothing, isTrue);
       expect(PlayerMask.none.drawFor(0, _plain), isNull);
       // The same under an instance part that asks for inside, coverage or not.
-      final child =
-          PlayerMask.none.forInstance(_inside, slot, null);
+      final child = PlayerMask.none.forInstance(_inside, slot, null);
       expect(child.drawFor(0, _plain)!.drawsNothing, isTrue);
       // …but not when the instance part opted out of masking.
-      expect(PlayerMask.none.forInstance(_optedOut, slot, null)
-          .drawFor(0, _inside), isNull);
+      expect(
+        PlayerMask.none.forInstance(_optedOut, slot, null).drawFor(0, _inside),
+        isNull,
+      );
     });
 
     test('a part drawing inside that no writer reaches draws nothing', () {

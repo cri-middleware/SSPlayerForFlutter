@@ -69,12 +69,12 @@ class PartColor {
   /// it), but on this path there is no such value to inherit, so passing the
   /// shared α=1 [identity] here silently renders the part fully opaque.
   static PartColor passthrough(double alpha) => PartColor(
-        coef: const <double>[-1.0, 1.0, 0.0, 0.0], // Mix
-        lt: _white.withAlpha(alpha),
-        rt: _white.withAlpha(alpha),
-        lb: _white.withAlpha(alpha),
-        rb: _white.withAlpha(alpha),
-      );
+    coef: const <double>[-1.0, 1.0, 0.0, 0.0], // Mix
+    lt: _white.withAlpha(alpha),
+    rt: _white.withAlpha(alpha),
+    lb: _white.withAlpha(alpha),
+    rb: _white.withAlpha(alpha),
+  );
 
   /// This PartColor with every corner's alpha scaled by [scale].
   ///
@@ -138,7 +138,13 @@ class PartColor {
     ];
   }
 
-  static const PartColorCorner _white = PartColorCorner(1.0, 1.0, 1.0, 1.0, 0.0);
+  static const PartColorCorner _white = PartColorCorner(
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+  );
 
   /// `(fSrc, fDst, fDstSrc/mulFlag, 0)` — see [partColorCoef].
   final List<double> coef;
@@ -161,7 +167,9 @@ class PartColor {
   /// way to test it (the generated `bit_flags` enum throws on OR-combined
   /// values), and the index alone is an equivalent, simpler signal.
   static PartColor? read(
-      List<fbs.PartAttributePartColor>? partsColor, fbs.PartState part) {
+    List<fbs.PartAttributePartColor>? partsColor,
+    fbs.PartState part,
+  ) {
     final idx = part.partColor;
     if (idx < 0) return null;
     if (partsColor == null || idx >= partsColor.length) return null;

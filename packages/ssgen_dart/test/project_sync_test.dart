@@ -12,42 +12,52 @@ void main() {
   final overallSspj = File('${overallDir.path}/overall.sspj');
 
   group('SsProjectSync.reconvert (stale-only)', () {
-    test('converts cold, skips when fresh, reconverts after a source touch',
-        () async {
-      if (!overallSspj.existsSync()) {
-        markTestSkipped('overall.sspj not found at ${overallSspj.path}');
-        return;
-      }
-      final tmp = await Directory.systemTemp.createTemp('ssgen_test_');
-      addTearDown(() => tmp.delete(recursive: true));
-      // Copy the project into temp so mtime edits stay hermetic (never mutate
-      // the shared SDK fixture — that races other tests / reruns).
-      final srcRoot = Directory('${tmp.path}/src');
-      _copyDir(overallDir, srcRoot);
-      final sspj = '${srcRoot.path}/overall.sspj';
-      final out = '${tmp.path}/assets';
+    test(
+      'converts cold, skips when fresh, reconverts after a source touch',
+      () async {
+        if (!overallSspj.existsSync()) {
+          markTestSkipped('overall.sspj not found at ${overallSspj.path}');
+          return;
+        }
+        final tmp = await Directory.systemTemp.createTemp('ssgen_test_');
+        addTearDown(() => tmp.delete(recursive: true));
+        // Copy the project into temp so mtime edits stay hermetic (never mutate
+        // the shared SDK fixture — that races other tests / reruns).
+        final srcRoot = Directory('${tmp.path}/src');
+        _copyDir(overallDir, srcRoot);
+        final sspj = '${srcRoot.path}/overall.sspj';
+        final out = '${tmp.path}/assets';
 
-      // 1) cold: no output yet → converts into <out>/overall/.
-      final first = await const SsProjectSync()
-          .reconvert(sourceDir: srcRoot.path, outputDir: out);
-      expect(first.converted.keys, contains(sspj));
-      final basic = File('$out/overall/Basic.ssab');
-      expect(basic.existsSync(), isTrue, reason: 'Basic.ssab emitted');
+        // 1) cold: no output yet → converts into <out>/overall/.
+        final first = await const SsProjectSync().reconvert(
+          sourceDir: srcRoot.path,
+          outputDir: out,
+        );
+        expect(first.converted.keys, contains(sspj));
+        final basic = File('$out/overall/Basic.ssab');
+        expect(basic.existsSync(), isTrue, reason: 'Basic.ssab emitted');
 
-      // 2) warm: outputs newer than every source → skips.
-      final second = await const SsProjectSync()
-          .reconvert(sourceDir: srcRoot.path, outputDir: out);
-      expect(second.converted, isEmpty, reason: 'nothing stale');
-      expect(second.upToDate, contains(sspj));
+        // 2) warm: outputs newer than every source → skips.
+        final second = await const SsProjectSync().reconvert(
+          sourceDir: srcRoot.path,
+          outputDir: out,
+        );
+        expect(second.converted, isEmpty, reason: 'nothing stale');
+        expect(second.upToDate, contains(sspj));
 
-      // 3) a source edit newer than the output → reconverts (mirrors saving
-      //    the project in SpriteStudio while the watcher runs).
-      final outMtime = basic.statSync().modified;
-      File(sspj).setLastModifiedSync(outMtime.add(const Duration(seconds: 10)));
-      final third = await const SsProjectSync()
-          .reconvert(sourceDir: srcRoot.path, outputDir: out);
-      expect(third.converted.keys, contains(sspj));
-    });
+        // 3) a source edit newer than the output → reconverts (mirrors saving
+        //    the project in SpriteStudio while the watcher runs).
+        final outMtime = basic.statSync().modified;
+        File(
+          sspj,
+        ).setLastModifiedSync(outMtime.add(const Duration(seconds: 10)));
+        final third = await const SsProjectSync().reconvert(
+          sourceDir: srcRoot.path,
+          outputDir: out,
+        );
+        expect(third.converted.keys, contains(sspj));
+      },
+    );
   });
 
   group('SsProjectSyncConfig.resolve', () {

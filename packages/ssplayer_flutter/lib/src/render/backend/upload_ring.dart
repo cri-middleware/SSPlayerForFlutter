@@ -28,9 +28,9 @@ class UploadRing<B> {
     required B Function(int sizeInBytes) create,
     required void Function(B buffer, ByteData bytes, int offset) write,
     this.initialSize = 32 * 1024,
-  })  : assert(depth > 0),
-        _create = create,
-        _write = write;
+  }) : assert(depth > 0),
+       _create = create,
+       _write = write;
 
   /// How many frames own blocks of their own.
   final int depth;

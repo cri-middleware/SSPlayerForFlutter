@@ -85,37 +85,42 @@ class FlutterGpuBackend implements RenderBackend {
     gpu.BlendFactor src,
     gpu.BlendFactor dst, {
     gpu.BlendOperation op = gpu.BlendOperation.add,
-  }) =>
-      gpu.ColorBlendEquation(
-        colorBlendOperation: op,
-        sourceColorBlendFactor: src,
-        destinationColorBlendFactor: dst,
-        alphaBlendOperation: gpu.BlendOperation.add,
-        sourceAlphaBlendFactor: _kSrcAlpha,
-        destinationAlphaBlendFactor: _kDstAlpha,
-      );
+  }) => gpu.ColorBlendEquation(
+    colorBlendOperation: op,
+    sourceColorBlendFactor: src,
+    destinationColorBlendFactor: dst,
+    alphaBlendOperation: gpu.BlendOperation.add,
+    sourceAlphaBlendFactor: _kSrcAlpha,
+    destinationAlphaBlendFactor: _kDstAlpha,
+  );
 
   /// Premultiplied source-over (SS Mix; Div2 / Overlay2 clamp to it upstream):
   /// `Cs + Cb·(1-αs)`. Exactly the [gpu.ColorBlendEquation] default.
   static final gpu.ColorBlendEquation _srcOver = gpu.ColorBlendEquation();
 
   /// SS Add: `Cs + Cb`.
-  static final gpu.ColorBlendEquation _add =
-      _ssBlend(gpu.BlendFactor.one, gpu.BlendFactor.one);
+  static final gpu.ColorBlendEquation _add = _ssBlend(
+    gpu.BlendFactor.one,
+    gpu.BlendFactor.one,
+  );
 
   /// SS Sub: `Cb - Cs` (reverse-subtract). One state here; the Canvas path needs
   /// a multi-pass reconstruction to reach the same pixels (`blendPassesFor`), so
   /// the two agree over an opaque destination and diverge in alpha over
   /// transparency, where that reconstruction can only force alpha to 1.
   static final gpu.ColorBlendEquation _sub = _ssBlend(
-      gpu.BlendFactor.one, gpu.BlendFactor.one,
-      op: gpu.BlendOperation.reverseSubtract);
+    gpu.BlendFactor.one,
+    gpu.BlendFactor.one,
+    op: gpu.BlendOperation.reverseSubtract,
+  );
 
   /// SS Screen: `Cs·(1-Cb) + Cb` — algebraically `Cs + Cb - Cs·Cb`, which is
   /// exactly Skia's premultiplied `screen`, so it matches Canvas bit-for-bit
   /// (measured in `test/blend_pixel_test.dart`).
   static final gpu.ColorBlendEquation _screen = _ssBlend(
-      gpu.BlendFactor.oneMinusDestinationColor, gpu.BlendFactor.one);
+    gpu.BlendFactor.oneMinusDestinationColor,
+    gpu.BlendFactor.one,
+  );
 
   /// SS Mul / Mulalpha / Mul2: `Cs·Cb + Cb·(1-αs)`.
   ///
@@ -124,20 +129,25 @@ class FlutterGpuBackend implements RenderBackend {
   /// assumes — and diverge over transparency, where this (reference) form drops
   /// the part and Canvas keeps it. Not fixable in fixed function; documented.
   static final gpu.ColorBlendEquation _multiply = _ssBlend(
-      gpu.BlendFactor.destinationColor, gpu.BlendFactor.oneMinusSourceAlpha);
+    gpu.BlendFactor.destinationColor,
+    gpu.BlendFactor.oneMinusSourceAlpha,
+  );
 
   /// SS Exclusion: `Cs·(1-Cb) + Cb·(1-Cs)` — algebraically `Cs + Cb - 2·Cs·Cb`,
   /// i.e. Skia's `exclusion`, so this too matches Canvas exactly.
   static final gpu.ColorBlendEquation _exclusion = _ssBlend(
-      gpu.BlendFactor.oneMinusDestinationColor,
-      gpu.BlendFactor.oneMinusSourceColor);
+    gpu.BlendFactor.oneMinusDestinationColor,
+    gpu.BlendFactor.oneMinusSourceColor,
+  );
 
   /// SS Invert: `Cs·(1-Cb)` with the destination **replaced** (dst factor zero) —
   /// so the part blacks out its own quad wherever its cell is transparent, which
   /// is the mode's real behaviour, not a bug. Skia has no dst-replace, hence the
   /// Canvas path's multi-pass reconstruction; same caveat as [_sub].
   static final gpu.ColorBlendEquation _invert = _ssBlend(
-      gpu.BlendFactor.oneMinusDestinationColor, gpu.BlendFactor.zero);
+    gpu.BlendFactor.oneMinusDestinationColor,
+    gpu.BlendFactor.zero,
+  );
 
   /// Straight additive on **all four** channels — `src + dst`, alpha included.
   ///
@@ -398,8 +408,8 @@ class FlutterGpuBackend implements RenderBackend {
 
   /// Where every frame's vertices, indices and uniforms go, four frames deep
   /// like flutter_gpu's own `HostBuffer` (see [UploadRing]).
-  late final UploadRing<gpu.DeviceBuffer> _uploads =
-      UploadRing<gpu.DeviceBuffer>(
+  late final UploadRing<gpu.DeviceBuffer>
+  _uploads = UploadRing<gpu.DeviceBuffer>(
     4,
     create: (size) =>
         gpu.gpuContext.createDeviceBuffer(gpu.StorageMode.hostVisible, size),
@@ -424,8 +434,11 @@ class FlutterGpuBackend implements RenderBackend {
       _view(_uploads.put(ByteData.sublistView(data), 16));
 
   static gpu.BufferView _view(UploadSlice<gpu.DeviceBuffer> slice) =>
-      gpu.BufferView(slice.buffer,
-          offsetInBytes: slice.offset, lengthInBytes: slice.length);
+      gpu.BufferView(
+        slice.buffer,
+        offsetInBytes: slice.offset,
+        lengthInBytes: slice.length,
+      );
 
   ui.VoidCallback? _onResourcesReady;
 
@@ -496,13 +509,11 @@ class FlutterGpuBackend implements RenderBackend {
   final List<Float32List?> _maskSetsScratch = <Float32List?>[];
   final List<efbs.EffectDrawCommand> _effectGroupScratch =
       <efbs.EffectDrawCommand>[];
-  final List<efbs.EffectDrawPlan> _effectPlansScratch =
-      <efbs.EffectDrawPlan>[];
+  final List<efbs.EffectDrawPlan> _effectPlansScratch = <efbs.EffectDrawPlan>[];
   final List<int> _effectPartsScratch = <int>[];
   final Float32List _orthoMvpScratch = Float32List(16);
   final Float32List _shaderInfoScratch = Float32List(12);
-  final Float32List _shapeMaskUboScratch =
-      Float32List(MaskDraw.replayFloats);
+  final Float32List _shapeMaskUboScratch = Float32List(MaskDraw.replayFloats);
   final Float32List _writerVertsScratch = Float32List(20);
   final Float32List _bitColorScratch = Float32List(4);
   final Float32List _childMvpScratch = Float32List(16);
@@ -534,18 +545,21 @@ class FlutterGpuBackend implements RenderBackend {
   /// interleaving two parts' geometry into one draw.
   bool get _noEmitInFlight {
     assert(
-        _texturedRunScratch.isEmpty &&
-            _shapeRunScratch.isEmpty &&
-            _pcPartsScratch.isEmpty,
-        'emit* re-entered — the per-frame scratch is not re-entrant');
+      _texturedRunScratch.isEmpty &&
+          _shapeRunScratch.isEmpty &&
+          _pcPartsScratch.isEmpty,
+      'emit* re-entered — the per-frame scratch is not re-entrant',
+    );
     return true;
   }
 
   @override
-  void beginFrame(ui.Canvas canvas,
-      {ui.Rect? dst,
-      ui.Size? sourceSize,
-      SsRootTransform root = SsRootTransform.identity}) {
+  void beginFrame(
+    ui.Canvas canvas, {
+    ui.Rect? dst,
+    ui.Size? sourceSize,
+    SsRootTransform root = SsRootTransform.identity,
+  }) {
     _active = false;
     _frameCoverages.clear();
     _canvas = canvas;
@@ -586,7 +600,12 @@ class FlutterGpuBackend implements RenderBackend {
       // stack. Built from the LOGICAL box (not the device pixel count): NDC maps
       // to the full render target either way. Each draw re-binds the top to its
       // pipeline's FrameInfo slot.
-      final mvp = _orthoMvp(logical.width, logical.height, root, _orthoMvpScratch);
+      final mvp = _orthoMvp(
+        logical.width,
+        logical.height,
+        root,
+        _orthoMvpScratch,
+      );
       final baseView = _uniform(mvp);
       _matStack
         ..clear()
@@ -610,7 +629,8 @@ class FlutterGpuBackend implements RenderBackend {
         // Scale the device-resolution offscreen back into the logical dst; the
         // engine's later DPR upscale then lands it ~1:1 on the framebuffer, so
         // edges stay crisp instead of being nearest-upscaled by that transform.
-        final dst = _compositeRect ??
+        final dst =
+            _compositeRect ??
             (ui.Offset.zero &
                 ui.Size(img.width.toDouble(), img.height.toDouble()));
         _canvas!.drawImageRect(
@@ -629,7 +649,8 @@ class FlutterGpuBackend implements RenderBackend {
     _target = null;
     _cmd = null;
     _pass = null;
-    _frameCoverages.clear(); // submitted; the composited image holds the main target
+    _frameCoverages
+        .clear(); // submitted; the composited image holds the main target
     _releaseScratchRefs();
   }
 
@@ -659,8 +680,15 @@ class FlutterGpuBackend implements RenderBackend {
   }
 
   @override
-  void emitTextured(ui.Canvas canvas, List<fbs.DrawBatch> batches, int from,
-      int to, DrawFrame frame, RenderHost host, PlayerMask masking) {
+  void emitTextured(
+    ui.Canvas canvas,
+    List<fbs.DrawBatch> batches,
+    int from,
+    int to,
+    DrawFrame frame,
+    RenderHost host,
+    PlayerMask masking,
+  ) {
     if (!_active) return;
     assert(_noEmitInFlight);
 
@@ -701,8 +729,13 @@ class FlutterGpuBackend implements RenderBackend {
 
     void flushRun() {
       if (run.isEmpty) return;
-      final geo = geometry.buildTexturedInterleaved(run, runMesh, frame,
-          texWidth: texW, texHeight: texH);
+      final geo = geometry.buildTexturedInterleaved(
+        run,
+        runMesh,
+        frame,
+        texWidth: texW,
+        texHeight: texH,
+      );
       if (geo != null) _drawInterleaved(geo, tex, blend);
       run.clear();
       runMesh.clear();
@@ -712,11 +745,31 @@ class FlutterGpuBackend implements RenderBackend {
     void flushPc() {
       if (pcParts.isEmpty) return;
       if (pcMesh) {
-        _drawMeshPartColorRun(pcParts, pcColors, pcMasks, pcCoverage, frame,
-            host, tex, texW, texH, blend);
+        _drawMeshPartColorRun(
+          pcParts,
+          pcColors,
+          pcMasks,
+          pcCoverage,
+          frame,
+          host,
+          tex,
+          texW,
+          texH,
+          blend,
+        );
       } else {
-        _drawPartColorRun(pcParts, pcColors, pcMasks, pcCoverage, frame, host,
-            tex, texW, texH, blend);
+        _drawPartColorRun(
+          pcParts,
+          pcColors,
+          pcMasks,
+          pcCoverage,
+          frame,
+          host,
+          tex,
+          texW,
+          texH,
+          blend,
+        );
       }
       pcParts.clear();
       pcColors.clear();
@@ -752,17 +805,18 @@ class FlutterGpuBackend implements RenderBackend {
           flushRun();
           flushPc();
           _drawSsShaderPart(
-              p,
-              sh,
-              pc == null
-                  ? PartColor.passthrough(frame.alphaOf(p))
-                  : pc.scaleAlpha(frame.alphaScale),
-              frame,
-              host,
-              tex,
-              texW,
-              texH,
-              blend);
+            p,
+            sh,
+            pc == null
+                ? PartColor.passthrough(frame.alphaOf(p))
+                : pc.scaleAlpha(frame.alphaScale),
+            frame,
+            host,
+            tex,
+            texW,
+            texH,
+            blend,
+          );
           continue;
         }
         if (pc == null && mask == null) {
@@ -784,9 +838,11 @@ class FlutterGpuBackend implements RenderBackend {
           }
           if (ht != null) pcCoverage = ht;
           pcParts.add(p);
-          pcColors.add(pc == null
-              ? PartColor.passthrough(frame.alphaOf(p))
-              : pc.scaleAlpha(frame.alphaScale));
+          pcColors.add(
+            pc == null
+                ? PartColor.passthrough(frame.alphaOf(p))
+                : pc.scaleAlpha(frame.alphaScale),
+          );
           pcMasks.add(mask);
         }
       }
@@ -808,22 +864,27 @@ class FlutterGpuBackend implements RenderBackend {
   /// buffer. A part with a degenerate quad is dropped. Falls back to plain sprite
   /// draws when the pipeline is unavailable, so parts stay visible.
   void _drawPartColorRun(
-      List<int> parts,
-      List<PartColor> pcs,
-      List<MaskDraw?> masks,
-      gpu.Texture? coverage,
-      DrawFrame frame,
-      RenderHost host,
-      gpu.Texture tex,
-      double texW,
-      double texH,
-      gpu.ColorBlendEquation blend) {
+    List<int> parts,
+    List<PartColor> pcs,
+    List<MaskDraw?> masks,
+    gpu.Texture? coverage,
+    DrawFrame frame,
+    RenderHost host,
+    gpu.Texture tex,
+    double texW,
+    double texH,
+    gpu.ColorBlendEquation blend,
+  ) {
     final pass = _pass!;
     final pipeline = _ensurePartColorPipeline();
     final dummyCov = _ensureDummyCoverage();
     if (pipeline == null || dummyCov == null) {
-      final geo = host.geometry
-          .buildNormalInterleaved(parts, frame, texWidth: texW, texHeight: texH);
+      final geo = host.geometry.buildNormalInterleaved(
+        parts,
+        frame,
+        texWidth: texW,
+        texHeight: texH,
+      );
       if (geo != null) _drawInterleaved(geo, tex, blend);
       return;
     }
@@ -833,15 +894,22 @@ class FlutterGpuBackend implements RenderBackend {
       maskSets.add(_maskSet(masks[i], coverage, i));
     }
     final geo = host.geometry.buildPartColorInterleaved(
-        parts, pcs, maskSets, frame,
-        texWidth: texW, texHeight: texH);
+      parts,
+      pcs,
+      maskSets,
+      frame,
+      texWidth: texW,
+      texHeight: texH,
+    );
     if (geo == null) return;
 
     try {
       final cov = coverage ?? dummyCov;
       _beginDraw(pass, pipeline);
       pass.bindUniform(
-          pipeline.vertexShader.getUniformSlot('FrameInfo'), _mvpView!);
+        pipeline.vertexShader.getUniformSlot('FrameInfo'),
+        _mvpView!,
+      );
       pass.setColorBlendEquation(blend);
 
       pass.bindVertexBuffer(_vertexData(geo.vertices));
@@ -856,7 +924,9 @@ class FlutterGpuBackend implements RenderBackend {
       );
       // Coverage MUST stay nearest — its texels are bit fields.
       pass.bindTexture(
-          pipeline.fragmentShader.getUniformSlot('u_coverage'), cov);
+        pipeline.fragmentShader.getUniformSlot('u_coverage'),
+        cov,
+      );
       pass.drawIndexed(geo.indexCount);
     } catch (_) {
       // Skip this draw; keep the rest of the frame.
@@ -877,26 +947,42 @@ class FlutterGpuBackend implements RenderBackend {
   /// PartColor path — effect dropped, colours intact — when the pipeline is
   /// unavailable, mirroring what the Canvas backend does.
   void _drawSsShaderPart(
-      int part,
-      PartShader sh,
-      PartColor pc,
-      DrawFrame frame,
-      RenderHost host,
-      gpu.Texture tex,
-      double texW,
-      double texH,
-      gpu.ColorBlendEquation blend) {
+    int part,
+    PartShader sh,
+    PartColor pc,
+    DrawFrame frame,
+    RenderHost host,
+    gpu.Texture tex,
+    double texW,
+    double texH,
+    gpu.ColorBlendEquation blend,
+  ) {
     final pipeline = _ensureSsShaderPipeline();
-    final quad =
-        pipeline == null ? null : host.geometry.buildPartColorQuad(part, frame);
+    final quad = pipeline == null
+        ? null
+        : host.geometry.buildPartColorQuad(part, frame);
     if (pipeline == null || quad == null) {
-      _drawPartColorRun(host.geometry.singlePart(part), <PartColor>[pc],
-          const <MaskDraw?>[null], null, frame, host, tex, texW, texH, blend);
+      _drawPartColorRun(
+        host.geometry.singlePart(part),
+        <PartColor>[pc],
+        const <MaskDraw?>[null],
+        null,
+        frame,
+        host,
+        tex,
+        texW,
+        texH,
+        blend,
+      );
       return;
     }
 
-    final geo = host.geometry
-        .buildSsShaderInterleaved(quad, pc, texWidth: texW, texHeight: texH);
+    final geo = host.geometry.buildSsShaderInterleaved(
+      quad,
+      pc,
+      texWidth: texW,
+      texHeight: texH,
+    );
     if (geo == null) return;
 
     // `ShaderInfo` — three vec4s, so every field lands on a 16-byte boundary
@@ -905,11 +991,13 @@ class FlutterGpuBackend implements RenderBackend {
     // DPR-scaled underneath them.
     final cell = host.geometry.cellRectScratch(quad, texW, texH);
     final info = _shaderInfoScratch
-      ..[0] = sh.param0 // params
+      ..[0] = sh
+          .param0 // params
       ..[1] = sh.param1
       ..[2] = sh.param2
       ..[3] = sh.param3
-      ..[4] = cell[0] // cell_rect
+      ..[4] =
+          cell[0] // cell_rect
       ..[5] = cell[1]
       ..[6] = cell[2]
       ..[7] = cell[3]
@@ -924,9 +1012,13 @@ class FlutterGpuBackend implements RenderBackend {
       final pass = _pass!;
       _beginDraw(pass, pipeline);
       pass.bindUniform(
-          pipeline.vertexShader.getUniformSlot('FrameInfo'), _mvpView!);
-      pass.bindUniform(pipeline.fragmentShader.getUniformSlot('ShaderInfo'),
-          _uniform(info));
+        pipeline.vertexShader.getUniformSlot('FrameInfo'),
+        _mvpView!,
+      );
+      pass.bindUniform(
+        pipeline.fragmentShader.getUniformSlot('ShaderInfo'),
+        _uniform(info),
+      );
       pass.setColorBlendEquation(blend);
 
       pass.bindVertexBuffer(_vertexData(geo.vertices));
@@ -945,8 +1037,9 @@ class FlutterGpuBackend implements RenderBackend {
     }
   }
 
-  static final Uint16List _fanIndices =
-      Uint16List.fromList(GeometryBuilder.fanIndices);
+  static final Uint16List _fanIndices = Uint16List.fromList(
+    GeometryBuilder.fanIndices,
+  );
 
   /// A Normal mask writer's vertices, `[x, y, u, v]` each, for [_fanIndices]:
   /// its four corners and its centre, the fan its colour pass draws. On two
@@ -1001,7 +1094,10 @@ class FlutterGpuBackend implements RenderBackend {
   }
 
   void _drawInterleaved(
-      InterleavedGeometry geo, gpu.Texture tex, gpu.ColorBlendEquation blend) {
+    InterleavedGeometry geo,
+    gpu.Texture tex,
+    gpu.ColorBlendEquation blend,
+  ) {
     final pass = _pass!;
     final pipeline = _spritePipeline!;
     try {
@@ -1011,7 +1107,9 @@ class FlutterGpuBackend implements RenderBackend {
       // the next batch).
       _beginDraw(pass, pipeline);
       pass.bindUniform(
-          pipeline.vertexShader.getUniformSlot('FrameInfo'), _mvpView!);
+        pipeline.vertexShader.getUniformSlot('FrameInfo'),
+        _mvpView!,
+      );
       pass.setColorBlendEquation(blend);
       pass.bindVertexBuffer(_vertexData(geo.vertices));
       pass.bindIndexBuffer(_vertexData(geo.indices), gpu.IndexType.int16);
@@ -1051,7 +1149,10 @@ class FlutterGpuBackend implements RenderBackend {
     // Default coordinate system (renderToTexture, top-left) matches toByteData's
     // top-to-bottom rows and the Brain's top-left UVs, so no vertical flip.
     final tex = gpu.gpuContext.createTexture(
-        gpu.StorageMode.hostVisible, image.width, image.height);
+      gpu.StorageMode.hostVisible,
+      image.width,
+      image.height,
+    );
     tex.overwrite(bytes); // throws on failure, which forgets the upload
     return tex;
   }
@@ -1082,8 +1183,11 @@ class FlutterGpuBackend implements RenderBackend {
       final img = await _decodeSolidRgba(w, h, 0xFF, 0xFF, 0xFF, 0xFF);
       final bytes = await img.toByteData(format: ui.ImageByteFormat.rawRgba);
       img.dispose();
-      final tex =
-          gpu.gpuContext.createTexture(gpu.StorageMode.hostVisible, w, h);
+      final tex = gpu.gpuContext.createTexture(
+        gpu.StorageMode.hostVisible,
+        w,
+        h,
+      );
       tex.overwrite(bytes!);
       _whiteTexture = tex;
       // Same as the atlas path: the frame that needed this drew without it, and
@@ -1113,10 +1217,14 @@ class FlutterGpuBackend implements RenderBackend {
     final existing = _dummyCoverage;
     if (existing != null) return existing;
     try {
-      final tex =
-          gpu.gpuContext.createTexture(gpu.StorageMode.hostVisible, 1, 1);
+      final tex = gpu.gpuContext.createTexture(
+        gpu.StorageMode.hostVisible,
+        1,
+        1,
+      );
       tex.overwrite(
-          ByteData.sublistView(Uint8List.fromList(const [0, 0, 0, 0])));
+        ByteData.sublistView(Uint8List.fromList(const [0, 0, 0, 0])),
+      );
       return _dummyCoverage = tex;
     } catch (_) {
       return null;
@@ -1135,7 +1243,11 @@ class FlutterGpuBackend implements RenderBackend {
   /// feature on this backend — the shaders and the geometry bake never learn of
   /// it.
   static Float32List _orthoMvp(
-      double w, double h, SsRootTransform root, [Float32List? out]) {
+    double w,
+    double h,
+    SsRootTransform root, [
+    Float32List? out,
+  ]) {
     final m = out ?? Float32List(16);
     final sx = 2.0 / w; // x: [-w/2, w/2] → [-1, 1]
     final sy = _kNdcYSign * 2.0 / h; // y
@@ -1168,22 +1280,27 @@ class FlutterGpuBackend implements RenderBackend {
   /// geometry source. Falls back to the plain textured draw when the pipeline is
   /// unavailable.
   void _drawMeshPartColorRun(
-      List<int> parts,
-      List<PartColor> pcs,
-      List<MaskDraw?> masks,
-      gpu.Texture? coverage,
-      DrawFrame frame,
-      RenderHost host,
-      gpu.Texture tex,
-      double texW,
-      double texH,
-      gpu.ColorBlendEquation blend) {
+    List<int> parts,
+    List<PartColor> pcs,
+    List<MaskDraw?> masks,
+    gpu.Texture? coverage,
+    DrawFrame frame,
+    RenderHost host,
+    gpu.Texture tex,
+    double texW,
+    double texH,
+    gpu.ColorBlendEquation blend,
+  ) {
     final pass = _pass!;
     final pipeline = _ensurePartColorPipeline();
     final dummyCov = _ensureDummyCoverage();
     if (pipeline == null || dummyCov == null) {
-      final plain = host.geometry
-          .buildMeshInterleaved(parts, frame, texWidth: texW, texHeight: texH);
+      final plain = host.geometry.buildMeshInterleaved(
+        parts,
+        frame,
+        texWidth: texW,
+        texHeight: texH,
+      );
       if (plain != null) _drawInterleaved(plain, tex, blend);
       return;
     }
@@ -1193,15 +1310,22 @@ class FlutterGpuBackend implements RenderBackend {
       maskSets.add(_maskSet(masks[i], coverage, i));
     }
     final geo = host.geometry.buildMeshPartColorInterleaved(
-        parts, pcs, maskSets, frame,
-        texWidth: texW, texHeight: texH);
+      parts,
+      pcs,
+      maskSets,
+      frame,
+      texWidth: texW,
+      texHeight: texH,
+    );
     if (geo == null) return;
 
     try {
       final cov = coverage ?? dummyCov;
       _beginDraw(pass, pipeline);
       pass.bindUniform(
-          pipeline.vertexShader.getUniformSlot('FrameInfo'), _mvpView!);
+        pipeline.vertexShader.getUniformSlot('FrameInfo'),
+        _mvpView!,
+      );
       pass.setColorBlendEquation(blend);
 
       pass.bindVertexBuffer(_vertexData(geo.vertices));
@@ -1216,7 +1340,9 @@ class FlutterGpuBackend implements RenderBackend {
       );
       // Coverage MUST stay nearest — its texels are bit fields.
       pass.bindTexture(
-          pipeline.fragmentShader.getUniformSlot('u_coverage'), cov);
+        pipeline.fragmentShader.getUniformSlot('u_coverage'),
+        cov,
+      );
       pass.drawIndexed(geo.indexCount);
     } catch (_) {
       // Skip this draw; keep the rest of the frame.
@@ -1224,8 +1350,13 @@ class FlutterGpuBackend implements RenderBackend {
   }
 
   @override
-  void emitShape(ui.Canvas canvas, fbs.DrawBatch batch, DrawFrame frame,
-      RenderHost host, PlayerMask masking) {
+  void emitShape(
+    ui.Canvas canvas,
+    fbs.DrawBatch batch,
+    DrawFrame frame,
+    RenderHost host,
+    PlayerMask masking,
+  ) {
     if (!_active) return;
     assert(_noEmitInFlight);
     if (batch.count == 0) return;
@@ -1275,8 +1406,13 @@ class FlutterGpuBackend implements RenderBackend {
   /// is a run of plain shapes batched into one draw. Either way there is **no
   /// texture sample for the colour** — matching the Godot/WebGL siblings. Falls
   /// back to sprite + white only if the mask pipeline is unavailable.
-  void _drawShapeBatch(List<int> parts, MaskDraw? mask, DrawFrame frame,
-      RenderHost host, gpu.ColorBlendEquation blend) {
+  void _drawShapeBatch(
+    List<int> parts,
+    MaskDraw? mask,
+    DrawFrame frame,
+    RenderHost host,
+    gpu.ColorBlendEquation blend,
+  ) {
     final pass = _pass!;
     final pipeline = _ensureShapeMaskPipeline();
     // A sampler must always be bound; when unmasked the shader never reads it.
@@ -1301,15 +1437,21 @@ class FlutterGpuBackend implements RenderBackend {
 
       _beginDraw(pass, pipeline);
       pass.bindUniform(
-          pipeline.vertexShader.getUniformSlot('FrameInfo'), _mvpView!);
-      pass.bindUniform(pipeline.fragmentShader.getUniformSlot('MaskInfo'),
-          _uniform(ubo));
+        pipeline.vertexShader.getUniformSlot('FrameInfo'),
+        _mvpView!,
+      );
+      pass.bindUniform(
+        pipeline.fragmentShader.getUniformSlot('MaskInfo'),
+        _uniform(ubo),
+      );
       pass.setColorBlendEquation(blend);
 
       pass.bindVertexBuffer(_vertexData(geo.vertices));
       pass.bindIndexBuffer(_vertexData(geo.indices), gpu.IndexType.int16);
       pass.bindTexture(
-          pipeline.fragmentShader.getUniformSlot('u_coverage'), coverage);
+        pipeline.fragmentShader.getUniformSlot('u_coverage'),
+        coverage,
+      );
       pass.drawIndexed(geo.indexCount);
     } catch (_) {
       // Skip this draw; keep the rest of the frame.
@@ -1317,8 +1459,14 @@ class FlutterGpuBackend implements RenderBackend {
   }
 
   @override
-  void emitEffect(ui.Canvas canvas, List<fbs.DrawBatch> batches, int from,
-      int to, DrawFrame frame, RenderHost host) {
+  void emitEffect(
+    ui.Canvas canvas,
+    List<fbs.DrawBatch> batches,
+    int from,
+    int to,
+    DrawFrame frame,
+    RenderHost host,
+  ) {
     if (!_active) return;
     if (!host.hasEffects) return;
     final drawOrder = frame.drawOrder;
@@ -1338,9 +1486,13 @@ class FlutterGpuBackend implements RenderBackend {
       if (group.isEmpty) return;
       final cellImage = image!;
       final geo = host.geometry.buildEffectRunInterleaved(
-          plans, group, parts, frame,
-          texWidth: cellImage.width.toDouble(),
-          texHeight: cellImage.height.toDouble());
+        plans,
+        group,
+        parts,
+        frame,
+        texWidth: cellImage.width.toDouble(),
+        texHeight: cellImage.height.toDouble(),
+      );
       // Effect blend byte: 1 = Add → additive, else Mix → source-over. The
       // reference writes the additive case as `(ONE, ONE, ONE, ONE)` — alpha
       // included — so it takes [_additive], not the batch-level [_add].
@@ -1395,22 +1547,31 @@ class FlutterGpuBackend implements RenderBackend {
   }
 
   @override
-  MaskContext? renderCoverage(DrawFrame frame, RenderHost host, MaskPlan plan,
-      Map<int, int> textureByRank) {
+  MaskContext? renderCoverage(
+    DrawFrame frame,
+    RenderHost host,
+    MaskPlan plan,
+    Map<int, int> textureByRank,
+  ) {
     if (!_active) return null;
     final pipeline = _ensureMaskWritePipeline();
-    final dummyTex = _ensureDummyCoverage(); // "no cell" bind for shape/mesh writers
+    final dummyTex =
+        _ensureDummyCoverage(); // "no cell" bind for shape/mesh writers
     if (pipeline == null || dummyTex == null) return null;
 
     final bounds = plan.bounds;
     if (bounds.width <= 0 || bounds.height <= 0) return null;
-    final longEdge =
-        bounds.width > bounds.height ? bounds.width : bounds.height;
+    final longEdge = bounds.width > bounds.height
+        ? bounds.width
+        : bounds.height;
     final scale = longEdge * _coverageScale > _kMaxCoverageDim
         ? _kMaxCoverageDim / longEdge
         : _coverageScale;
     final pw = (bounds.width * scale).ceil().clamp(1, _kMaxCoverageDim.toInt());
-    final ph = (bounds.height * scale).ceil().clamp(1, _kMaxCoverageDim.toInt());
+    final ph = (bounds.height * scale).ceil().clamp(
+      1,
+      _kMaxCoverageDim.toInt(),
+    );
     // Past 24 writers the texture splits into tiles rather than growing: each
     // tile holds the whole box at a fraction of the resolution.
     final cols = plan.tilesX, rows = plan.tilesY;
@@ -1420,13 +1581,18 @@ class FlutterGpuBackend implements RenderBackend {
       // A dedicated command buffer / render pass: the coverage texture is written
       // here and sampled by the main pass, so it is submitted before the main
       // command buffer records its sampling draws.
-      final target = gpu.gpuContext
-          .createTexture(gpu.StorageMode.devicePrivate, tw * cols, th * rows);
+      final target = gpu.gpuContext.createTexture(
+        gpu.StorageMode.devicePrivate,
+        tw * cols,
+        th * rows,
+      );
       final cmd = gpu.gpuContext.createCommandBuffer();
       final pass = cmd.createRenderPass(
         gpu.RenderTarget.singleColor(gpu.ColorAttachment(texture: target)),
       );
-      pass.setColorBlendEnable(true); // disjoint bits OR losslessly: `_additive`
+      pass.setColorBlendEnable(
+        true,
+      ); // disjoint bits OR losslessly: `_additive`
 
       // Player-local -> coverage NDC per tile, built from the SAME
       // uvBasis/uvOffset the main-pass shader samples with, so the two are
@@ -1447,23 +1613,31 @@ class FlutterGpuBackend implements RenderBackend {
         final flags = host.flagsFor(writer.partIndex);
         Float32List verts;
         Uint16List indices;
-        var threshold = -1.0; // shape/mesh writers: geometry is the mask, no cutout
+        var threshold =
+            -1.0; // shape/mesh writers: geometry is the mask, no cutout
         gpu.Texture writerTex = dummyTex;
 
         if (flags.shapeGeometry) {
-          final g = host.geometry
-              .buildShapeParts(host.geometry.singlePart(writer.partIndex), frame);
+          final g = host.geometry.buildShapeParts(
+            host.geometry.singlePart(writer.partIndex),
+            frame,
+          );
           if (g == null) continue;
           verts = _posUvFromPositions(g.positions);
           indices = g.indices;
         } else if (flags.meshGeometry) {
-          final g = host.geometry
-              .buildMeshGeometry(host.geometry.singlePart(writer.partIndex), frame);
+          final g = host.geometry.buildMeshGeometry(
+            host.geometry.singlePart(writer.partIndex),
+            frame,
+          );
           if (g == null) continue;
           verts = _posUvFromPositions(g.positions);
           indices = g.indices;
         } else {
-          final quad = host.geometry.buildPartColorQuad(writer.partIndex, frame);
+          final quad = host.geometry.buildPartColorQuad(
+            writer.partIndex,
+            frame,
+          );
           if (quad == null) continue;
           final hash = textureByRank[writer.drawRank];
           final image = hash == null ? null : host.textures.imageFor(hash);
@@ -1478,12 +1652,16 @@ class FlutterGpuBackend implements RenderBackend {
 
         _beginDraw(pass, pipeline);
         pass.bindUniform(mvpSlot, tileMvpViews[writer.bit ~/ kMaskTileBits]);
-        pass.bindUniform(bitSlot,
-            _uniform(_bitColor(writer.bit, threshold)));
-        pass.setColorBlendEquation(_additive); // bit accumulator: alpha adds too
+        pass.bindUniform(bitSlot, _uniform(_bitColor(writer.bit, threshold)));
+        pass.setColorBlendEquation(
+          _additive,
+        ); // bit accumulator: alpha adds too
         pass.bindVertexBuffer(_vertexData(verts));
         pass.bindIndexBuffer(_vertexData(indices), gpu.IndexType.int16);
-        pass.bindTexture(texSlot, writerTex); // nearest (cutout threshold on raw texel)
+        pass.bindTexture(
+          texSlot,
+          writerTex,
+        ); // nearest (cutout threshold on raw texel)
         pass.drawIndexed(indices.length);
         wrote = true;
       }
@@ -1493,28 +1671,39 @@ class FlutterGpuBackend implements RenderBackend {
       // in this player's coverage (the owner-local MVP folds the slot in, where
       // the Canvas path applies it on the canvas transform stack).
       for (final bw in plan.bubbled) {
-        final childMvpView =
-            _uniform(_mul4Col(tileMvps[bw.bit ~/ kMaskTileBits], bw.slot,
-                _childMvpScratch));
+        final childMvpView = _uniform(
+          _mul4Col(
+            tileMvps[bw.bit ~/ kMaskTileBits],
+            bw.slot,
+            _childMvpScratch,
+          ),
+        );
         Float32List verts;
         Uint16List indices;
         var threshold = -1.0;
         gpu.Texture writerTex = dummyTex;
 
         if (bw.flags.shapeGeometry) {
-          final g = bw.geometry
-              .buildShapeParts(bw.geometry.singlePart(bw.childPartIndex), bw.frame);
+          final g = bw.geometry.buildShapeParts(
+            bw.geometry.singlePart(bw.childPartIndex),
+            bw.frame,
+          );
           if (g == null) continue;
           verts = _posUvFromPositions(g.positions);
           indices = g.indices;
         } else if (bw.flags.meshGeometry) {
-          final g = bw.geometry
-              .buildMeshGeometry(bw.geometry.singlePart(bw.childPartIndex), bw.frame);
+          final g = bw.geometry.buildMeshGeometry(
+            bw.geometry.singlePart(bw.childPartIndex),
+            bw.frame,
+          );
           if (g == null) continue;
           verts = _posUvFromPositions(g.positions);
           indices = g.indices;
         } else {
-          final quad = bw.geometry.buildPartColorQuad(bw.childPartIndex, bw.frame);
+          final quad = bw.geometry.buildPartColorQuad(
+            bw.childPartIndex,
+            bw.frame,
+          );
           if (quad == null) continue;
           final hash = bw.textureHash;
           final image = hash == null ? null : bw.textures.imageFor(hash);
@@ -1529,8 +1718,7 @@ class FlutterGpuBackend implements RenderBackend {
 
         _beginDraw(pass, pipeline);
         pass.bindUniform(mvpSlot, childMvpView);
-        pass.bindUniform(bitSlot,
-            _uniform(_bitColor(bw.bit, threshold)));
+        pass.bindUniform(bitSlot, _uniform(_bitColor(bw.bit, threshold)));
         pass.setColorBlendEquation(_additive);
         pass.bindVertexBuffer(_vertexData(verts));
         pass.bindIndexBuffer(_vertexData(indices), gpu.IndexType.int16);
@@ -1670,7 +1858,6 @@ class FlutterGpuBackend implements RenderBackend {
       _mvpView = _viewStack.last;
     }
   }
-
 
   /// Column-major 4×4 multiply `a · b` (a = current MVP, b = world 2D affine),
   /// into [out] (which must not alias [a]).

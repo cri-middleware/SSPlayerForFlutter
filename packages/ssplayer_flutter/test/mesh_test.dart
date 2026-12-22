@@ -18,7 +18,10 @@ import 'support/framedata_builders.g.dart' as fbs;
 Float32List _replay() {
   final draw = MaskDraw(
     const MaskBits(
-        increment: <int>[5, 7], invert: <int>[6, 8], visibleInside: true),
+      increment: <int>[5, 7],
+      invert: <int>[6, 8],
+      visibleInside: true,
+    ),
     null,
     Float32List.fromList(<double>[2, 0, 0, 3]),
     Float32List.fromList(<double>[0.25, 0.5]),
@@ -33,23 +36,26 @@ void main() {
   // Two mesh parts: part 0 owns vertices [0,3) / indices [0,3), part 1 is a
   // non-mesh part (empty range), part 2 owns vertices [3,6) / indices [3,6).
   MeshBuffers twoPartMesh() => MeshBuffers(
-        x: Float32List.fromList(<double>[0, 10, 0, 100, 110, 100]),
-        y: Float32List.fromList(<double>[0, 0, 10, 50, 50, 60]),
-        uv: Float32List.fromList(<double>[
-          0, 0, 8, 0, 0, 8, // part 0 (u,v interleaved, texture pixels)
-          16, 16, 24, 16, 16, 24, // part 2
-        ]),
-        indices: Int32List.fromList(<int>[0, 1, 2, 0, 2, 1]),
-        vertexOffsets: Uint32List.fromList(<int>[0, 3, 3, 6]),
-        indexOffsets: Uint32List.fromList(<int>[0, 3, 3, 6]),
-      );
+    x: Float32List.fromList(<double>[0, 10, 0, 100, 110, 100]),
+    y: Float32List.fromList(<double>[0, 0, 10, 50, 50, 60]),
+    uv: Float32List.fromList(<double>[
+      0, 0, 8, 0, 0, 8, // part 0 (u,v interleaved, texture pixels)
+      16, 16, 24, 16, 16, 24, // part 2
+    ]),
+    indices: Int32List.fromList(<int>[0, 1, 2, 0, 2, 1]),
+    vertexOffsets: Uint32List.fromList(<int>[0, 3, 3, 6]),
+    indexOffsets: Uint32List.fromList(<int>[0, 3, 3, 6]),
+  );
 
   group('MeshBuffers CSR slicing', () {
     test('slices each part and reports empty ranges as null', () {
       final mesh = twoPartMesh();
       expect(mesh.isEmpty, isFalse);
       expect(mesh.vertexRange(0), (0, 3));
-      expect(mesh.vertexRange(1), isNull); // non-mesh part: offsets[p]==offsets[p+1]
+      expect(
+        mesh.vertexRange(1),
+        isNull,
+      ); // non-mesh part: offsets[p]==offsets[p+1]
       expect(mesh.vertexRange(2), (3, 6));
       expect(mesh.indexRange(0), (0, 3));
       expect(mesh.indexRange(1), isNull);
@@ -78,21 +84,22 @@ void main() {
 
   group('GeometryBuilder.buildMeshParts', () {
     DrawFrame frameWith(MeshBuffers mesh) => DrawFrame(
-          frameData: fbs.FrameData(fbs.FrameDataObjectBuilder().toBytes()),
-          drawOrder: const [0, 2],
-          partByIndex: const [],
-          world: Float32List(0),
-          local: Float32List(0),
-          uv: Float32List(0),
-          mesh: mesh,
-        );
+      frameData: fbs.FrameData(fbs.FrameDataObjectBuilder().toBytes()),
+      drawOrder: const [0, 2],
+      partByIndex: const [],
+      world: Float32List(0),
+      local: Float32List(0),
+      uv: Float32List(0),
+      mesh: mesh,
+    );
 
     test('passes world vertices and pixel UVs through untouched', () {
       // The Brain hands mesh vertices over already world-transformed, so the
       // bake must NOT apply a matrix (contrast buildNormalParts) — the output
       // must equal the SoA input exactly. This is the mesh path's #1 trap.
-      final g =
-          GeometryBuilder().buildMeshGeometry(<int>[0], frameWith(twoPartMesh()));
+      final g = GeometryBuilder().buildMeshGeometry(<int>[
+        0,
+      ], frameWith(twoPartMesh()));
       expect(g, isNotNull);
       // part 0's three vertices, X/Y SoA interleaved into [x,y,…].
       expect(g!.positions, <double>[0, 0, 10, 0, 0, 10]);
@@ -105,8 +112,10 @@ void main() {
       // Part 0 and part 2 each carry part-local indices 0..2. Batched into one
       // block, part 2's must be shifted by the 3 vertices part 0 emitted —
       // a Mesh DrawBatch is batchable, so this rebase is load-bearing.
-      final g = GeometryBuilder()
-          .buildMeshGeometry(<int>[0, 2], frameWith(twoPartMesh()));
+      final g = GeometryBuilder().buildMeshGeometry(<int>[
+        0,
+        2,
+      ], frameWith(twoPartMesh()));
       expect(g, isNotNull);
       expect(g!.positions.length, 6 * 2); // 3 + 3 vertices
       expect(g.indices, <int>[0, 1, 2, 3, 5, 4]); // part 2's [0,2,1] → [3,5,4]
@@ -140,8 +149,9 @@ void main() {
     });
 
     test('vertex colour is white × the part alpha, ARGB-packed', () {
-      final g =
-          GeometryBuilder().buildMeshGeometry(<int>[0], frameWith(twoPartMesh()));
+      final g = GeometryBuilder().buildMeshGeometry(<int>[
+        0,
+      ], frameWith(twoPartMesh()));
       // No PartState for these parts → alphaOf falls back to 1.0 → opaque white.
       // Colours are ARGB packed into an Int32List (what ui.Vertices.raw wants),
       // so 0xFFFFFFFF lands as -1 — signed, not a bug.
@@ -170,8 +180,10 @@ void main() {
       // the hierarchical alpha, so the caller passes `pc.lt.a` and the bake must
       // NOT multiply `PartState.alpha` on top.
       final g = GeometryBuilder().buildMeshGeometry(
-          <int>[0], frameWith(twoPartMesh()),
-          alphaOverride: 0.5);
+        <int>[0],
+        frameWith(twoPartMesh()),
+        alphaOverride: 0.5,
+      );
       expect(g!.colors, everyElement(0x80FFFFFF.toSigned(32)));
     });
 
@@ -185,71 +197,95 @@ void main() {
         indexOffsets: Uint32List.fromList(<int>[0, 2]),
       );
       expect(bad.indexRange(0), isNull);
-      expect(GeometryBuilder().buildMeshParts(<int>[0], frameWith(bad)), isNull);
+      expect(
+        GeometryBuilder().buildMeshParts(<int>[0], frameWith(bad)),
+        isNull,
+      );
     });
   });
 
   group('GeometryBuilder.buildMeshPartColorInterleaved', () {
     DrawFrame frameWith(MeshBuffers mesh) => DrawFrame(
-          frameData: fbs.FrameData(fbs.FrameDataObjectBuilder().toBytes()),
-          drawOrder: const [0, 2],
-          partByIndex: const [],
-          world: Float32List(0),
-          local: Float32List(0),
-          uv: Float32List(0),
-          mesh: mesh,
-        );
+      frameData: fbs.FrameData(fbs.FrameDataObjectBuilder().toBytes()),
+      drawOrder: const [0, 2],
+      partByIndex: const [],
+      world: Float32List(0),
+      local: Float32List(0),
+      uv: Float32List(0),
+      mesh: mesh,
+    );
 
     // A tint whose lt corner is the whole-only value; the other corners are
     // deliberately different so the bake must ignore them.
     PartColor tint() => PartColor(
-          coef: partColorCoef(fbs.BlendType.Mul),
-          lt: const PartColorCorner(0.1, 0.2, 0.3, 0.9, 0.5),
-          rt: const PartColorCorner(1, 0, 0, 1, 1),
-          lb: const PartColorCorner(0, 1, 0, 1, 1),
-          rb: const PartColorCorner(0, 0, 1, 1, 1),
-        );
+      coef: partColorCoef(fbs.BlendType.Mul),
+      lt: const PartColorCorner(0.1, 0.2, 0.3, 0.9, 0.5),
+      rt: const PartColorCorner(1, 0, 0, 1, 1),
+      lb: const PartColorCorner(0, 1, 0, 1, 1),
+      rb: const PartColorCorner(0, 0, 1, 1, 1),
+    );
 
     const stride = GeometryBuilder.partColorStride; // 32
 
-    test('every vertex carries the lt corner colour + rate — the whole-only rule',
-        () {
-      // What makes the peeled mesh path need no shader of its own: the
-      // gradient collapses to the lt corner on every vertex.
-      final pc = tint();
-      final g = GeometryBuilder().buildMeshPartColorInterleaved(<int>[0],
-          <PartColor>[pc], <Float32List?>[null], frameWith(twoPartMesh()),
-          texWidth: 16, texHeight: 16);
-      expect(g, isNotNull);
-      expect(g!.vertexCount, 3);
-      for (var v = 0; v < g.vertexCount; v++) {
-        final o = v * stride;
-        expect(g.vertices[o + 4], closeTo(0.1, 1e-6), reason: 'r of $v');
-        expect(g.vertices[o + 5], closeTo(0.2, 1e-6), reason: 'g of $v');
-        expect(g.vertices[o + 6], closeTo(0.3, 1e-6), reason: 'b of $v');
-        expect(g.vertices[o + 7], closeTo(0.9, 1e-6), reason: 'a of $v');
-        expect(g.vertices[o + 8], closeTo(pc.coef[0], 1e-6));
-        expect(g.vertices[o + 9], closeTo(pc.coef[1], 1e-6));
-        expect(g.vertices[o + 10], closeTo(pc.coef[2], 1e-6));
-        expect(g.vertices[o + 11], closeTo(0.5, 1e-6), reason: 'rate of $v');
-      }
-    });
+    test(
+      'every vertex carries the lt corner colour + rate — the whole-only rule',
+      () {
+        // What makes the peeled mesh path need no shader of its own: the
+        // gradient collapses to the lt corner on every vertex.
+        final pc = tint();
+        final g = GeometryBuilder().buildMeshPartColorInterleaved(
+          <int>[0],
+          <PartColor>[pc],
+          <Float32List?>[null],
+          frameWith(twoPartMesh()),
+          texWidth: 16,
+          texHeight: 16,
+        );
+        expect(g, isNotNull);
+        expect(g!.vertexCount, 3);
+        for (var v = 0; v < g.vertexCount; v++) {
+          final o = v * stride;
+          expect(g.vertices[o + 4], closeTo(0.1, 1e-6), reason: 'r of $v');
+          expect(g.vertices[o + 5], closeTo(0.2, 1e-6), reason: 'g of $v');
+          expect(g.vertices[o + 6], closeTo(0.3, 1e-6), reason: 'b of $v');
+          expect(g.vertices[o + 7], closeTo(0.9, 1e-6), reason: 'a of $v');
+          expect(g.vertices[o + 8], closeTo(pc.coef[0], 1e-6));
+          expect(g.vertices[o + 9], closeTo(pc.coef[1], 1e-6));
+          expect(g.vertices[o + 10], closeTo(pc.coef[2], 1e-6));
+          expect(g.vertices[o + 11], closeTo(0.5, 1e-6), reason: 'rate of $v');
+        }
+      },
+    );
 
     test('world positions pass through, UVs are normalised by the texture', () {
-      final g = GeometryBuilder().buildMeshPartColorInterleaved(<int>[0],
-          <PartColor>[tint()], <Float32List?>[null], frameWith(twoPartMesh()),
-          texWidth: 16, texHeight: 32);
+      final g = GeometryBuilder().buildMeshPartColorInterleaved(
+        <int>[0],
+        <PartColor>[tint()],
+        <Float32List?>[null],
+        frameWith(twoPartMesh()),
+        texWidth: 16,
+        texHeight: 32,
+      );
       // vertex 1: world (10,0), pixel UV (8,0) → normalised (0.5, 0).
       expect(g!.vertices.sublist(stride, stride + 4), <double>[10, 0, 0.5, 0]);
       // vertex 2: world (0,10), pixel UV (0,8) → v = 8/32.
-      expect(g.vertices.sublist(stride * 2, stride * 2 + 4),
-          <double>[0, 10, 0, 0.25]);
+      expect(g.vertices.sublist(stride * 2, stride * 2 + 4), <double>[
+        0,
+        10,
+        0,
+        0.25,
+      ]);
     });
 
     test('an unmasked part writes mask enabled = 0 on every vertex', () {
-      final g = GeometryBuilder().buildMeshPartColorInterleaved(<int>[0],
-          <PartColor>[tint()], <Float32List?>[null], frameWith(twoPartMesh()),
-          texWidth: 16, texHeight: 16);
+      final g = GeometryBuilder().buildMeshPartColorInterleaved(
+        <int>[0],
+        <PartColor>[tint()],
+        <Float32List?>[null],
+        frameWith(twoPartMesh()),
+        texWidth: 16,
+        texHeight: 16,
+      );
       for (var v = 0; v < g!.vertexCount; v++) {
         expect(g.vertices[v * stride + 15], 0.0, reason: 'enabled of $v');
       }
@@ -257,9 +293,14 @@ void main() {
 
     test('a masked part carries the replay set on every vertex', () {
       final mask = _replay();
-      final g = GeometryBuilder().buildMeshPartColorInterleaved(<int>[0],
-          <PartColor>[tint()], <Float32List?>[mask], frameWith(twoPartMesh()),
-          texWidth: 16, texHeight: 16);
+      final g = GeometryBuilder().buildMeshPartColorInterleaved(
+        <int>[0],
+        <PartColor>[tint()],
+        <Float32List?>[mask],
+        frameWith(twoPartMesh()),
+        texWidth: 16,
+        texHeight: 16,
+      );
       for (var v = 0; v < g!.vertexCount; v++) {
         final o = v * stride;
         expect(g.vertices.sublist(o + 12, o + stride), mask);
@@ -268,12 +309,13 @@ void main() {
 
     test('rebases part-local indices when batching several parts', () {
       final g = GeometryBuilder().buildMeshPartColorInterleaved(
-          <int>[0, 2],
-          <PartColor>[tint(), tint()],
-          <Float32List?>[null, null],
-          frameWith(twoPartMesh()),
-          texWidth: 16,
-          texHeight: 16);
+        <int>[0, 2],
+        <PartColor>[tint(), tint()],
+        <Float32List?>[null, null],
+        frameWith(twoPartMesh()),
+        texWidth: 16,
+        texHeight: 16,
+      );
       expect(g!.vertexCount, 6);
       // part 2's [0,2,1] → [3,5,4], as in every mesh bake.
       expect(g.indices, <int>[0, 1, 2, 3, 5, 4]);
@@ -281,10 +323,16 @@ void main() {
 
     test('non-mesh parts and an absent mesh SoA yield null', () {
       expect(
-          GeometryBuilder().buildMeshPartColorInterleaved(<int>[1],
-              <PartColor>[tint()], <Float32List?>[null], frameWith(twoPartMesh()),
-              texWidth: 16, texHeight: 16),
-          isNull);
+        GeometryBuilder().buildMeshPartColorInterleaved(
+          <int>[1],
+          <PartColor>[tint()],
+          <Float32List?>[null],
+          frameWith(twoPartMesh()),
+          texWidth: 16,
+          texHeight: 16,
+        ),
+        isNull,
+      );
       final noMesh = DrawFrame(
         frameData: fbs.FrameData(fbs.FrameDataObjectBuilder().toBytes()),
         drawOrder: const [0],
@@ -294,10 +342,16 @@ void main() {
         uv: Float32List(0),
       );
       expect(
-          GeometryBuilder().buildMeshPartColorInterleaved(<int>[0],
-              <PartColor>[tint()], <Float32List?>[null], noMesh,
-              texWidth: 16, texHeight: 16),
-          isNull);
+        GeometryBuilder().buildMeshPartColorInterleaved(
+          <int>[0],
+          <PartColor>[tint()],
+          <Float32List?>[null],
+          noMesh,
+          texWidth: 16,
+          texHeight: 16,
+        ),
+        isNull,
+      );
     });
   });
 
@@ -320,92 +374,105 @@ void main() {
     });
   });
 
-  test('the real Mesh.ssab exposes a Mesh batch with a consistent mesh SoA',
-      () async {
-    final ssabPath = _firstExisting([
-      'examples/overall/assets/spritestudio/overall/Mesh.ssab',
-      '../../examples/overall/assets/spritestudio/overall/Mesh.ssab',
-    ]);
-    if (ssabPath == null) {
-      markTestSkipped('Mesh.ssab missing — run deploy-examples.sh');
-      return;
-    }
-
-    final bytes = Uint8List.fromList(File(ssabPath).readAsBytesSync());
-    final player = SpriteStudioInternalPlayer.load(bytes);
-    addTearDown(player.dispose);
-
-    final info = SsAnimeInfo(bytes);
-    expect(player.setupAnimation(info.animationNames.first), isTrue);
-    player.play();
-
-    var sawMeshBatch = false;
-    for (var i = 0; i < 60 && !sawMeshBatch; i++) {
-      player.update(const Duration(milliseconds: 33));
-      final fd = player.getFrameData(player.frameNo);
-      final batches = fd?.drawBatches;
-      if (fd == null || batches == null) continue;
-      if (!batches.any((b) => b.kind == fbs.DrawBatchKind.Mesh)) continue;
-      sawMeshBatch = true;
-
-      final mesh = MeshBuffers(
-        x: player.meshVerticesX(),
-        y: player.meshVerticesY(),
-        uv: player.meshUvs(),
-        indices: player.meshIndices(),
-        vertexOffsets: player.meshVertexOffsets(),
-        indexOffsets: player.meshIndexOffsets(),
-      );
-      expect(mesh.isEmpty, isFalse,
-          reason: 'Direct render mode must fill the mesh SoA');
-      // The CSR contract: both offset arrays are prefix sums of the same length.
-      expect(mesh.vertexOffsets.length, mesh.indexOffsets.length);
-      expect(mesh.vertexOffsets.first, 0);
-      expect(mesh.indexOffsets.first, 0);
-      expect(mesh.x.length, mesh.y.length);
-      expect(mesh.uv.length, mesh.x.length * 2);
-      expect(mesh.vertexOffsets.last, lessThanOrEqualTo(mesh.x.length));
-      expect(mesh.indexOffsets.last, lessThanOrEqualTo(mesh.indices.length));
-
-      // At least one part must actually own mesh geometry, and its triangles
-      // must be whole and in-range (part-local, 0-based).
-      var meshParts = 0;
-      for (var p = 0; p + 1 < mesh.vertexOffsets.length; p++) {
-        final vr = mesh.vertexRange(p);
-        final ir = mesh.indexRange(p);
-        if (vr == null || ir == null) continue;
-        meshParts++;
-        expect((ir.$2 - ir.$1) % 3, 0, reason: 'indices must form triangles');
-        for (var k = ir.$1; k < ir.$2; k++) {
-          expect(mesh.indices[k], inInclusiveRange(0, vr.$2 - vr.$1 - 1));
-        }
+  test(
+    'the real Mesh.ssab exposes a Mesh batch with a consistent mesh SoA',
+    () async {
+      final ssabPath = _firstExisting([
+        'examples/overall/assets/spritestudio/overall/Mesh.ssab',
+        '../../examples/overall/assets/spritestudio/overall/Mesh.ssab',
+      ]);
+      if (ssabPath == null) {
+        markTestSkipped('Mesh.ssab missing — run deploy-examples.sh');
+        return;
       }
-      expect(meshParts, greaterThan(0));
 
-      // And the batch must bake into real geometry.
-      final frame = DrawFrame.build(
-        frameData: fd,
-        world: player.worldMatrices(),
-        local: player.localVertices(),
-        uv: player.localUvs(),
-        mesh: mesh,
+      final bytes = Uint8List.fromList(File(ssabPath).readAsBytesSync());
+      final player = SpriteStudioInternalPlayer.load(bytes);
+      addTearDown(player.dispose);
+
+      final info = SsAnimeInfo(bytes);
+      expect(player.setupAnimation(info.animationNames.first), isTrue);
+      player.play();
+
+      var sawMeshBatch = false;
+      for (var i = 0; i < 60 && !sawMeshBatch; i++) {
+        player.update(const Duration(milliseconds: 33));
+        final fd = player.getFrameData(player.frameNo);
+        final batches = fd?.drawBatches;
+        if (fd == null || batches == null) continue;
+        if (!batches.any((b) => b.kind == fbs.DrawBatchKind.Mesh)) continue;
+        sawMeshBatch = true;
+
+        final mesh = MeshBuffers(
+          x: player.meshVerticesX(),
+          y: player.meshVerticesY(),
+          uv: player.meshUvs(),
+          indices: player.meshIndices(),
+          vertexOffsets: player.meshVertexOffsets(),
+          indexOffsets: player.meshIndexOffsets(),
+        );
+        expect(
+          mesh.isEmpty,
+          isFalse,
+          reason: 'Direct render mode must fill the mesh SoA',
+        );
+        // The CSR contract: both offset arrays are prefix sums of the same length.
+        expect(mesh.vertexOffsets.length, mesh.indexOffsets.length);
+        expect(mesh.vertexOffsets.first, 0);
+        expect(mesh.indexOffsets.first, 0);
+        expect(mesh.x.length, mesh.y.length);
+        expect(mesh.uv.length, mesh.x.length * 2);
+        expect(mesh.vertexOffsets.last, lessThanOrEqualTo(mesh.x.length));
+        expect(mesh.indexOffsets.last, lessThanOrEqualTo(mesh.indices.length));
+
+        // At least one part must actually own mesh geometry, and its triangles
+        // must be whole and in-range (part-local, 0-based).
+        var meshParts = 0;
+        for (var p = 0; p + 1 < mesh.vertexOffsets.length; p++) {
+          final vr = mesh.vertexRange(p);
+          final ir = mesh.indexRange(p);
+          if (vr == null || ir == null) continue;
+          meshParts++;
+          expect((ir.$2 - ir.$1) % 3, 0, reason: 'indices must form triangles');
+          for (var k = ir.$1; k < ir.$2; k++) {
+            expect(mesh.indices[k], inInclusiveRange(0, vr.$2 - vr.$1 - 1));
+          }
+        }
+        expect(meshParts, greaterThan(0));
+
+        // And the batch must bake into real geometry.
+        final frame = DrawFrame.build(
+          frameData: fd,
+          world: player.worldMatrices(),
+          local: player.localVertices(),
+          uv: player.localUvs(),
+          mesh: mesh,
+        );
+        expect(frame, isNotNull);
+        final batch = batches.firstWhere(
+          (b) => b.kind == fbs.DrawBatchKind.Mesh,
+        );
+        final parts = <int>[
+          for (var k = 0; k < batch.count; k++)
+            if (batch.startRank + k < frame!.drawOrder.length)
+              frame.drawOrder[batch.startRank + k],
+        ];
+        final vertices = GeometryBuilder().buildMeshParts(parts, frame!);
+        expect(
+          vertices,
+          isNotNull,
+          reason: 'a Mesh batch should bake into non-empty Vertices',
+        );
+        vertices!.dispose();
+      }
+
+      expect(
+        sawMeshBatch,
+        isTrue,
+        reason: 'Mesh.ssab should emit a Mesh batch on some frame',
       );
-      expect(frame, isNotNull);
-      final batch = batches.firstWhere((b) => b.kind == fbs.DrawBatchKind.Mesh);
-      final parts = <int>[
-        for (var k = 0; k < batch.count; k++)
-          if (batch.startRank + k < frame!.drawOrder.length)
-            frame.drawOrder[batch.startRank + k],
-      ];
-      final vertices = GeometryBuilder().buildMeshParts(parts, frame!);
-      expect(vertices, isNotNull,
-          reason: 'a Mesh batch should bake into non-empty Vertices');
-      vertices!.dispose();
-    }
-
-    expect(sawMeshBatch, isTrue,
-        reason: 'Mesh.ssab should emit a Mesh batch on some frame');
-  });
+    },
+  );
 }
 
 String? _firstExisting(List<String> paths) {

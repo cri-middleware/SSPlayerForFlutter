@@ -39,13 +39,14 @@ void main() {
     final anime = ssab.SsAnimeBinary(Uint8List.fromList(bytes));
     final animName = anime.animations!.first.name!;
 
-    final player = SpriteStudioInternalPlayer.load(
-      Uint8List.fromList(bytes),
-    );
+    final player = SpriteStudioInternalPlayer.load(Uint8List.fromList(bytes));
     addTearDown(player.dispose);
 
-    expect(player.setupAnimation(animName), isTrue,
-        reason: 'setAnimation("$animName") should succeed');
+    expect(
+      player.setupAnimation(animName),
+      isTrue,
+      reason: 'setAnimation("$animName") should succeed',
+    );
     player.play();
 
     // Advance ~one frame at 60fps and pull the results.

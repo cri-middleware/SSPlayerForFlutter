@@ -17,8 +17,9 @@ const _hash = 0x22222222;
 
 Future<ui.Image> _image(ui.Color color) {
   final recorder = ui.PictureRecorder();
-  ui.Canvas(recorder).drawRect(
-      const ui.Rect.fromLTWH(0, 0, 4, 4), ui.Paint()..color = color);
+  ui.Canvas(
+    recorder,
+  ).drawRect(const ui.Rect.fromLTWH(0, 0, 4, 4), ui.Paint()..color = color);
   return recorder.endRecording().toImage(4, 4);
 }
 
@@ -105,30 +106,40 @@ void main() {
   test('different bytes decode apart', () async {
     final a = TextureRegistry();
     final b = TextureRegistry();
-    await SharedImages.register(a, _hash,
-        await _png(const ui.Color(0xFF101010)), SsTextureLoader.decodeImage);
-    await SharedImages.register(b, _hash,
-        await _png(const ui.Color(0xFF202020)), SsTextureLoader.decodeImage);
+    await SharedImages.register(
+      a,
+      _hash,
+      await _png(const ui.Color(0xFF101010)),
+      SsTextureLoader.decodeImage,
+    );
+    await SharedImages.register(
+      b,
+      _hash,
+      await _png(const ui.Color(0xFF202020)),
+      SsTextureLoader.decodeImage,
+    );
     expect(b.imageFor(_hash), isNot(same(a.imageFor(_hash))));
     a.dispose();
     b.dispose();
   });
 
-  test('a failed decode reaches every registry and leaves nothing behind',
-      () async {
-    final shared = SharedImages.debugCount;
-    final bytes = Uint8List.fromList(<int>[1, 2, 3, 4]);
-    Future<ui.Image> fail(Uint8List _) async => throw StateError('decode');
-    final a = TextureRegistry();
-    final b = TextureRegistry();
-    final first = SharedImages.register(a, _hash, bytes, fail);
-    final second = SharedImages.register(b, _hash, bytes, fail);
-    await expectLater(first, throwsStateError);
-    await expectLater(second, throwsStateError);
-    expect(a.contains(_hash), isFalse);
-    expect(b.contains(_hash), isFalse);
-    expect(SharedImages.debugCount, shared);
-  });
+  test(
+    'a failed decode reaches every registry and leaves nothing behind',
+    () async {
+      final shared = SharedImages.debugCount;
+      final bytes = Uint8List.fromList(<int>[1, 2, 3, 4]);
+      Future<ui.Image> fail(Uint8List _) async => throw StateError('decode');
+      final a = TextureRegistry();
+      final b = TextureRegistry();
+      final first = SharedImages.register(a, _hash, bytes, fail);
+      final second = SharedImages.register(b, _hash, bytes, fail);
+      await expectLater(first, throwsStateError);
+      await expectLater(second, throwsStateError);
+      expect(a.contains(_hash), isFalse);
+      expect(b.contains(_hash), isFalse);
+      expect(SharedImages.debugCount, shared);
+    },
+  );
 
   test('a registry disposed during its decode lets go of the image', () async {
     final shared = SharedImages.debugCount;

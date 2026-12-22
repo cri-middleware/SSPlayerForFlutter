@@ -17,65 +17,76 @@ void main() {
     '../../examples/overall/assets/spritestudio/overall/Basic.ssab',
   ]);
 
-  testWidgets('pause holds in place, resume continues, and both are idempotent',
-      (tester) async {
-    if (ssabPath == null) {
-      markTestSkipped('Basic.ssab missing — run deploy-examples.sh');
-      return;
-    }
-    final bytes = Uint8List.fromList(File(ssabPath).readAsBytesSync());
-    final player = SpriteStudioPlayer(vsync: tester);
-    addTearDown(player.dispose);
-
-    // The ticker forces the first tick's delta to 0 (anti-jump), so advancing
-    // needs a few frames after every (re)start.
-    Future<void> pumpFrames([int n = 6]) async {
-      for (var i = 0; i < n; i++) {
-        await tester.pump(const Duration(milliseconds: 16));
+  testWidgets(
+    'pause holds in place, resume continues, and both are idempotent',
+    (tester) async {
+      if (ssabPath == null) {
+        markTestSkipped('Basic.ssab missing — run deploy-examples.sh');
+        return;
       }
-    }
+      final bytes = Uint8List.fromList(File(ssabPath).readAsBytesSync());
+      final player = SpriteStudioPlayer(vsync: tester);
+      addTearDown(player.dispose);
 
-    await player.load(bytes, loadTextures: false);
-    player.setAnimation(player.animationNames.first);
-    player.loopCount = -1;
-    player.play();
+      // The ticker forces the first tick's delta to 0 (anti-jump), so advancing
+      // needs a few frames after every (re)start.
+      Future<void> pumpFrames([int n = 6]) async {
+        for (var i = 0; i < n; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+      }
 
-    await pumpFrames();
-    final playing = player.frameNo;
-    expect(playing, greaterThan(0), reason: 'advances while playing');
-    expect(player.isPlaying, isTrue);
-    expect(player.isPausing, isFalse);
+      await player.load(bytes, loadTextures: false);
+      player.setAnimation(player.animationNames.first);
+      player.loopCount = -1;
+      player.play();
 
-    // Pause holds the playhead.
-    player.pause();
-    expect(player.isPlaying, isTrue, reason: 'paused is still "playing" (a hold)');
-    expect(player.isPausing, isTrue);
-    await pumpFrames();
-    expect(player.frameNo, closeTo(playing, 1e-6), reason: 'frozen while paused');
+      await pumpFrames();
+      final playing = player.frameNo;
+      expect(playing, greaterThan(0), reason: 'advances while playing');
+      expect(player.isPlaying, isTrue);
+      expect(player.isPausing, isFalse);
 
-    // The regression: a SECOND pause() must not silently un-pause.
-    player.pause();
-    expect(player.isPausing, isTrue);
-    await pumpFrames();
-    expect(player.frameNo, closeTo(playing, 1e-6));
+      // Pause holds the playhead.
+      player.pause();
+      expect(
+        player.isPlaying,
+        isTrue,
+        reason: 'paused is still "playing" (a hold)',
+      );
+      expect(player.isPausing, isTrue);
+      await pumpFrames();
+      expect(
+        player.frameNo,
+        closeTo(playing, 1e-6),
+        reason: 'frozen while paused',
+      );
 
-    // Resume continues in place (no head-out rewind).
-    player.resume();
-    expect(player.isPausing, isFalse);
-    await pumpFrames();
-    expect(player.frameNo, greaterThan(playing), reason: 'resumes forward');
+      // The regression: a SECOND pause() must not silently un-pause.
+      player.pause();
+      expect(player.isPausing, isTrue);
+      await pumpFrames();
+      expect(player.frameNo, closeTo(playing, 1e-6));
 
-    // togglePlayPause flips advancing <-> paused each call.
-    player.togglePlayPause();
-    expect(player.isPausing, isTrue);
-    player.togglePlayPause();
-    expect(player.isPausing, isFalse);
+      // Resume continues in place (no head-out rewind).
+      player.resume();
+      expect(player.isPausing, isFalse);
+      await pumpFrames();
+      expect(player.frameNo, greaterThan(playing), reason: 'resumes forward');
 
-    player.stop(); // quiesce the ticker before teardown
-  });
+      // togglePlayPause flips advancing <-> paused each call.
+      player.togglePlayPause();
+      expect(player.isPausing, isTrue);
+      player.togglePlayPause();
+      expect(player.isPausing, isFalse);
 
-  testWidgets('resume is a no-op when stopped; togglePlayPause heads out',
-      (tester) async {
+      player.stop(); // quiesce the ticker before teardown
+    },
+  );
+
+  testWidgets('resume is a no-op when stopped; togglePlayPause heads out', (
+    tester,
+  ) async {
     if (ssabPath == null) {
       markTestSkipped('Basic.ssab missing -- run deploy-examples.sh');
       return;
@@ -97,7 +108,11 @@ void main() {
     // Never played: resume must not start it. `play` is the only head-out.
     expect(player.isPlaying, isFalse);
     player.resume();
-    expect(player.isPlaying, isFalse, reason: 'resume does not start a stopped animation');
+    expect(
+      player.isPlaying,
+      isFalse,
+      reason: 'resume does not start a stopped animation',
+    );
     await pumpFrames();
     expect(player.frameNo, closeTo(0, 1e-6), reason: 'and nothing advanced');
 
@@ -112,8 +127,11 @@ void main() {
     player.resume();
     expect(player.isPlaying, isFalse);
     await pumpFrames();
-    expect(player.frameNo, closeTo(stoppedAt, 1e-6),
-        reason: 'resume neither restarts nor rewinds');
+    expect(
+      player.frameNo,
+      closeTo(stoppedAt, 1e-6),
+      reason: 'resume neither restarts nor rewinds',
+    );
 
     // The head-out lives in the toggle instead, so a play/pause button still
     // starts a stopped player on the first tap.
@@ -126,8 +144,9 @@ void main() {
     player.stop(); // quiesce the ticker before teardown
   });
 
-  testWidgets('onAnimationStarted fires on play, and not on resume',
-      (tester) async {
+  testWidgets('onAnimationStarted fires on play, and not on resume', (
+    tester,
+  ) async {
     if (ssabPath == null) {
       markTestSkipped('Basic.ssab missing -- run deploy-examples.sh');
       return;
@@ -142,7 +161,11 @@ void main() {
     await player.load(bytes, loadTextures: false);
     player.setAnimation(player.animationNames.first);
     player.loopCount = -1;
-    expect(started, 0, reason: 'setAnimation is not a start; nothing plays yet');
+    expect(
+      started,
+      0,
+      reason: 'setAnimation is not a start; nothing plays yet',
+    );
 
     player.play();
     expect(started, 1);

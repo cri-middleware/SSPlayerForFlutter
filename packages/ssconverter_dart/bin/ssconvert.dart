@@ -14,14 +14,18 @@ import 'package:ssconverter_dart/ssconverter_dart.dart';
 
 Future<void> main(List<String> argv) async {
   final parser = ArgParser()
-    ..addFlag('embedded',
-        abbr: 'e',
-        negatable: false,
-        help: 'Embed assets into a self-contained .ssab.')
-    ..addOption('out_dir',
-        abbr: 'o',
-        valueHelp: 'dir',
-        help: 'Output directory (default: sibling <stem>/, <stem>_emb/ when -e).')
+    ..addFlag(
+      'embedded',
+      abbr: 'e',
+      negatable: false,
+      help: 'Embed assets into a self-contained .ssab.',
+    )
+    ..addOption(
+      'out_dir',
+      abbr: 'o',
+      valueHelp: 'dir',
+      help: 'Output directory (default: sibling <stem>/, <stem>_emb/ when -e).',
+    )
     ..addFlag('help', abbr: 'h', negatable: false, help: 'Show this help.');
 
   final ArgResults args;
@@ -45,8 +49,10 @@ Future<void> main(List<String> argv) async {
     return;
   }
   if (args.rest.length > 1) {
-    stderr.writeln('ssconvert: single mode takes exactly one <sspj_file> '
-        '(got ${args.rest.length}); batch mode is not supported.');
+    stderr.writeln(
+      'ssconvert: single mode takes exactly one <sspj_file> '
+      '(got ${args.rest.length}); batch mode is not supported.',
+    );
     exitCode = 2;
     return;
   }
@@ -59,13 +65,15 @@ Future<void> main(List<String> argv) async {
   }
 
   final embedded = args.flag('embedded');
-  final outDir = args.option('out_dir') ??
+  final outDir =
+      args.option('out_dir') ??
       SsConverter.defaultOutputDir(sspj, embedded: embedded);
 
   const conv = SsConverter();
 
   stdout.writeln(
-      'ssconvert ${conv.version} (ssab schema v${conv.ssabSchemaVersion})');
+    'ssconvert ${conv.version} (ssab schema v${conv.ssabSchemaVersion})',
+  );
   stdout.writeln('  $sspj -> $outDir${embedded ? '  [embedded]' : ''}');
   try {
     final out = await conv.convert(sspj, outputDir: outDir, embedded: embedded);

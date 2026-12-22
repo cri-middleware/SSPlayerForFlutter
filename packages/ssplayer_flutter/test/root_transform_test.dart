@@ -33,13 +33,15 @@ void main() {
       expect(root.scaleY, 1.0);
 
       final m = Matrix4.translationValues(7, 11, 0);
-      expect(identical(root.compose(m), m), isTrue,
-          reason: 'the common case must not allocate');
+      expect(
+        identical(root.compose(m), m),
+        isTrue,
+        reason: 'the common case must not allocate',
+      );
     });
 
     test('compose mirrors the flipped axis only, then adds the offset', () {
-      const root =
-          SsRootTransform(flipX: true, offset: ui.Offset(10, -20));
+      const root = SsRootTransform(flipX: true, offset: ui.Offset(10, -20));
       final pose = Matrix4.identity()
         ..[0] = 2.0
         ..[1] = 3.0
@@ -62,8 +64,11 @@ void main() {
     test('a single flip is a reflection; two cancel', () {
       expect(const SsRootTransform(flipX: true).isMirrored, isTrue);
       expect(const SsRootTransform(flipY: true).isMirrored, isTrue);
-      expect(const SsRootTransform(flipX: true, flipY: true).isMirrored, isFalse,
-          reason: 'flipping both axes is a half turn, not a mirror');
+      expect(
+        const SsRootTransform(flipX: true, flipY: true).isMirrored,
+        isFalse,
+        reason: 'flipping both axes is a half turn, not a mirror',
+      );
     });
 
     test('mirrorCancel undoes the flip on the child, not on the position', () {
@@ -87,7 +92,10 @@ void main() {
     test('equality and copyWith carry each field', () {
       const a = SsRootTransform(flipX: true, offset: ui.Offset(1, 2));
       expect(a.copyWith(flipY: true).flipX, isTrue);
-      expect(a.copyWith(offset: ui.Offset.zero), const SsRootTransform(flipX: true));
+      expect(
+        a.copyWith(offset: ui.Offset.zero),
+        const SsRootTransform(flipX: true),
+      );
       expect(a, const SsRootTransform(flipX: true, offset: ui.Offset(1, 2)));
       expect(a == const SsRootTransform(offset: ui.Offset(1, 2)), isFalse);
     });
@@ -160,8 +168,10 @@ void main() {
       final bytes = _ringo();
       if (bytes == null) return;
       final spy = _RootSpy();
-      final p = SpriteStudioInternalPlayer.load(bytes,
-          renderBackendOverride: spy);
+      final p = SpriteStudioInternalPlayer.load(
+        bytes,
+        renderBackendOverride: spy,
+      );
       addTearDown(p.dispose);
       p.setupAnimation(SsAnimeInfo(bytes).animationNames.first);
       p.update(const Duration(milliseconds: 16));
@@ -173,8 +183,7 @@ void main() {
       final pose = p.partWorldMatrix(apple)!;
 
       final recorder = ui.PictureRecorder();
-      p.paint(ui.Canvas(recorder),
-          dst: const ui.Rect.fromLTWH(0, 0, 256, 256));
+      p.paint(ui.Canvas(recorder), dst: const ui.Rect.fromLTWH(0, 0, 256, 256));
       recorder.endRecording().dispose();
 
       // The one place the flip is resolved, reaching both consumers.
@@ -208,9 +217,11 @@ void main() {
       const dst = ui.Rect.fromLTWH(0, 0, 200, 100);
       final recorder = ui.PictureRecorder();
       final canvas = ui.Canvas(recorder);
-      CanvasBackend().beginFrame(canvas,
-          dst: dst,
-          root: const SsRootTransform(flipX: true, offset: ui.Offset(7, -3)));
+      CanvasBackend().beginFrame(
+        canvas,
+        dst: dst,
+        root: const SsRootTransform(flipX: true, offset: ui.Offset(7, -3)),
+      );
       final m = Matrix4.fromFloat64List(canvas.getTransform());
       recorder.endRecording().dispose();
 
@@ -236,12 +247,16 @@ void main() {
       player.flipX = true;
       player.offset = const ui.Offset(4, 6);
       expect(notifications, 2);
-      expect(player.rootTransform,
-          const SsRootTransform(flipX: true, offset: ui.Offset(4, 6)));
+      expect(
+        player.rootTransform,
+        const SsRootTransform(flipX: true, offset: ui.Offset(4, 6)),
+      );
 
-      await player.load(bytes,
-          animationName: SsAnimeInfo(bytes).animationNames.first,
-          loadTextures: false);
+      await player.load(
+        bytes,
+        animationName: SsAnimeInfo(bytes).animationNames.first,
+        loadTextures: false,
+      );
       expect(player.internal!.rootTransform, player.rootTransform);
 
       // Setting the same value again is not a change, so it owes no repaint.
@@ -261,71 +276,23 @@ void main() {
   });
 
   group('SpriteStudioPartAnchor under a flip (L4 widget)', () {
-    testWidgets('a default anchor mirrors the angle and keeps the child upright',
-        (tester) async {
-      final bytes = _ringo();
-      if (bytes == null) return;
-      final player = SpriteStudioPlayer();
-      addTearDown(player.dispose);
-      await player.load(bytes,
+    testWidgets(
+      'a default anchor mirrors the angle and keeps the child upright',
+      (tester) async {
+        final bytes = _ringo();
+        if (bytes == null) return;
+        final player = SpriteStudioPlayer();
+        addTearDown(player.dispose);
+        await player.load(
+          bytes,
           animationName: SsAnimeInfo(bytes).animationNames.first,
-          loadTextures: false);
-      player.advance(const Duration(milliseconds: 16));
+          loadTextures: false,
+        );
+        player.advance(const Duration(milliseconds: 16));
 
-      const childKey = Key('anchored-child');
-      await tester.pumpWidget(Directionality(
-        textDirection: TextDirection.ltr,
-        child: Center(
-          child: SizedBox(
-            width: 200,
-            height: 200,
-            child: SpriteStudioPartAnchor(
-              player: player,
-              partName: 'apple',
-              child: const SizedBox(key: childKey, width: 8, height: 8),
-            ),
-          ),
-        ),
-      ));
-      Matrix4 poseOf() => tester
-          .widget<Transform>(find.ancestor(
-              of: find.byKey(childKey), matching: find.byType(Transform)))
-          .transform;
-      double angle(Matrix4 m) => math.atan2(m.storage[1], m.storage[0]);
-      double det(Matrix4 m) =>
-          m.storage[0] * m.storage[5] - m.storage[4] * m.storage[1];
-
-      final plain = poseOf().clone();
-      for (final flip in [
-        (x: true, y: false),
-        (x: false, y: true),
-      ]) {
-        player.rootTransform =
-            SsRootTransform(flipX: flip.x, flipY: flip.y);
-        await tester.pump();
-        final flipped = poseOf();
-        expect(det(flipped), greaterThan(0),
-            reason: 'the scale is not followed, so no mirror reaches the child');
-        // The mirrored angle, not a half turn away from it.
-        final d = angle(flipped) + angle(plain);
-        expect(math.cos(d), closeTo(1.0, 1e-9), reason: 'flip $flip');
-      }
-    });
-
-    testWidgets('follows the mirrored position; cancel keeps the child upright',
-        (tester) async {
-      final bytes = _ringo();
-      if (bytes == null) return;
-      final player = SpriteStudioPlayer();
-      addTearDown(player.dispose);
-      await player.load(bytes,
-          animationName: SsAnimeInfo(bytes).animationNames.first,
-          loadTextures: false);
-      player.advance(const Duration(milliseconds: 16));
-      player.flipX = true;
-
-      const childKey = Key('anchored-child');
-      Widget host(SpriteStudioAnchorMirror mirror) => Directionality(
+        const childKey = Key('anchored-child');
+        await tester.pumpWidget(
+          Directionality(
             textDirection: TextDirection.ltr,
             child: Center(
               child: SizedBox(
@@ -334,19 +301,83 @@ void main() {
                 child: SpriteStudioPartAnchor(
                   player: player,
                   partName: 'apple',
-                  // Mirroring is a sign on the scale, so this is only a question
-                  // once the scale is followed — which is not the default.
-                  scale: true,
-                  onMirrored: mirror,
                   child: const SizedBox(key: childKey, width: 8, height: 8),
                 ),
               ),
             ),
+          ),
+        );
+        Matrix4 poseOf() => tester
+            .widget<Transform>(
+              find.ancestor(
+                of: find.byKey(childKey),
+                matching: find.byType(Transform),
+              ),
+            )
+            .transform;
+        double angle(Matrix4 m) => math.atan2(m.storage[1], m.storage[0]);
+        double det(Matrix4 m) =>
+            m.storage[0] * m.storage[5] - m.storage[4] * m.storage[1];
+
+        final plain = poseOf().clone();
+        for (final flip in [(x: true, y: false), (x: false, y: true)]) {
+          player.rootTransform = SsRootTransform(flipX: flip.x, flipY: flip.y);
+          await tester.pump();
+          final flipped = poseOf();
+          expect(
+            det(flipped),
+            greaterThan(0),
+            reason: 'the scale is not followed, so no mirror reaches the child',
           );
+          // The mirrored angle, not a half turn away from it.
+          final d = angle(flipped) + angle(plain);
+          expect(math.cos(d), closeTo(1.0, 1e-9), reason: 'flip $flip');
+        }
+      },
+    );
+
+    testWidgets('follows the mirrored position; cancel keeps the child upright', (
+      tester,
+    ) async {
+      final bytes = _ringo();
+      if (bytes == null) return;
+      final player = SpriteStudioPlayer();
+      addTearDown(player.dispose);
+      await player.load(
+        bytes,
+        animationName: SsAnimeInfo(bytes).animationNames.first,
+        loadTextures: false,
+      );
+      player.advance(const Duration(milliseconds: 16));
+      player.flipX = true;
+
+      const childKey = Key('anchored-child');
+      Widget host(SpriteStudioAnchorMirror mirror) => Directionality(
+        textDirection: TextDirection.ltr,
+        child: Center(
+          child: SizedBox(
+            width: 200,
+            height: 200,
+            child: SpriteStudioPartAnchor(
+              player: player,
+              partName: 'apple',
+              // Mirroring is a sign on the scale, so this is only a question
+              // once the scale is followed — which is not the default.
+              scale: true,
+              onMirrored: mirror,
+              child: const SizedBox(key: childKey, width: 8, height: 8),
+            ),
+          ),
+        ),
+      );
 
       Matrix4 poseOf() => tester
-          .widget<Transform>(find.ancestor(
-              of: find.byKey(childKey), matching: find.byType(Transform)))
+          .widget<Transform>(
+            find.ancestor(
+              of: find.byKey(childKey),
+              matching: find.byType(Transform),
+            ),
+          )
           .transform;
 
       await tester.pumpWidget(host(SpriteStudioAnchorMirror.follow));
@@ -364,9 +395,13 @@ void main() {
       double det(Matrix4 m) =>
           m.storage[0] * m.storage[5] - m.storage[4] * m.storage[1];
       expect(det(cancelled), closeTo(-det(followed), 1e-9));
-      expect(det(cancelled), greaterThan(0),
-          reason: "'apple' is authored unmirrored, so cancelling a single "
-              'player flip must leave a proper basis');
+      expect(
+        det(cancelled),
+        greaterThan(0),
+        reason:
+            "'apple' is authored unmirrored, so cancelling a single "
+            'player flip must leave a proper basis',
+      );
     });
   });
 }
@@ -377,10 +412,12 @@ class _RootSpy implements RenderBackend {
   SsRootTransform? seen;
 
   @override
-  void beginFrame(ui.Canvas canvas,
-      {ui.Rect? dst,
-      ui.Size? sourceSize,
-      SsRootTransform root = SsRootTransform.identity}) {
+  void beginFrame(
+    ui.Canvas canvas, {
+    ui.Rect? dst,
+    ui.Size? sourceSize,
+    SsRootTransform root = SsRootTransform.identity,
+  }) {
     seen = root;
   }
 
@@ -406,8 +443,10 @@ Uint8List? _ringo() {
 SpriteStudioInternalPlayer? _load() {
   final bytes = _ringo();
   if (bytes == null) return null;
-  final p = SpriteStudioInternalPlayer.load(bytes,
-      backend: SpriteStudioBackend.canvas);
+  final p = SpriteStudioInternalPlayer.load(
+    bytes,
+    backend: SpriteStudioBackend.canvas,
+  );
   p.setupAnimation(SsAnimeInfo(bytes).animationNames.first);
   return p;
 }

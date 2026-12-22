@@ -48,37 +48,39 @@ void main() {
         final v = q * 4;
         indices.addAll(<int>[v, v + 1, v + 2, v + 2, v + 1, v + 3]);
       }
-      return efbs.EffectDrawPlan(efbs.EffectDrawPlanObjectBuilder(
-        commands: <efbs.EffectDrawCommandObjectBuilder>[
-          efbs.EffectDrawCommandObjectBuilder(
-            cellmapHash: 123,
-            quadCount: 2,
-            particleOffset: 0,
-            blend: 1,
-          ),
-        ],
-        vertStride: vertStride,
-        verts: verts,
-        uvs: uvs,
-        colors: colors,
-        indices: indices,
-      ).toBytes());
+      return efbs.EffectDrawPlan(
+        efbs.EffectDrawPlanObjectBuilder(
+          commands: <efbs.EffectDrawCommandObjectBuilder>[
+            efbs.EffectDrawCommandObjectBuilder(
+              cellmapHash: 123,
+              quadCount: 2,
+              particleOffset: 0,
+              blend: 1,
+            ),
+          ],
+          vertStride: vertStride,
+          verts: verts,
+          uvs: uvs,
+          colors: colors,
+          indices: indices,
+        ).toBytes(),
+      );
     }
 
     // Part 0's world matrix: scale (2,3) + translate (100, 200).
     DrawFrame frame() => DrawFrame(
-          frameData: fbs.FrameData(fbs.FrameDataObjectBuilder().toBytes()),
-          drawOrder: const [0],
-          partByIndex: const [],
-          world: Float32List.fromList(<double>[
-            2, 0, 0, 0, //
-            0, 3, 0, 0, //
-            0, 0, 1, 0, //
-            100, 200, 0, 1, //
-          ]),
-          local: Float32List(0),
-          uv: Float32List(0),
-        );
+      frameData: fbs.FrameData(fbs.FrameDataObjectBuilder().toBytes()),
+      drawOrder: const [0],
+      partByIndex: const [],
+      world: Float32List.fromList(<double>[
+        2, 0, 0, 0, //
+        0, 3, 0, 0, //
+        0, 0, 1, 0, //
+        100, 200, 0, 1, //
+      ]),
+      local: Float32List(0),
+      uv: Float32List(0),
+    );
 
     test('applies the effect part world matrix to the plan verts', () {
       // The slot API is never handed a matrix, so the plan's verts are in the
@@ -86,8 +88,13 @@ void main() {
       // the mesh path and the #1 thing to get wrong.
       final plan = planWith();
       final g = GeometryBuilder().buildEffectCommand(
-          plan, plan.commands!.first, 0, frame(),
-          texWidth: 64, texHeight: 32);
+        plan,
+        plan.commands!.first,
+        0,
+        frame(),
+        texWidth: 64,
+        texHeight: 32,
+      );
       expect(g, isNotNull);
       // vertex 0 is (0,0) → (100,200); vertex 1 is (1,2) → (2+100, 6+200).
       expect(g!.positions[0], closeTo(100, 1e-6));
@@ -102,18 +109,27 @@ void main() {
       // samples in pixels, so these must be scaled by the texture size.
       final plan = planWith();
       final g = GeometryBuilder().buildEffectCommand(
-          plan, plan.commands!.first, 0, frame(),
-          texWidth: 64, texHeight: 32);
+        plan,
+        plan.commands!.first,
+        0,
+        frame(),
+        texWidth: 64,
+        texHeight: 32,
+      );
       // corner UVs per quad: (0,0) (1,0) (0,0.5) (1,0.5) → ×(64,32)
-      expect(g!.texCoords!.sublist(0, 8),
-          <double>[0, 0, 64, 0, 0, 16, 64, 16]);
+      expect(g!.texCoords!.sublist(0, 8), <double>[0, 0, 64, 0, 0, 16, 64, 16]);
     });
 
     test('packs the 0..1 RGBA plan colours into ARGB', () {
       final plan = planWith();
       final g = GeometryBuilder().buildEffectCommand(
-          plan, plan.commands!.first, 0, frame(),
-          texWidth: 64, texHeight: 32);
+        plan,
+        plan.commands!.first,
+        0,
+        frame(),
+        texWidth: 64,
+        texHeight: 32,
+      );
       // (1.0, 0.5, 0.0, 1.0) → a=255 r=255 g=128 b=0; no PartState → alpha 1.
       expect(g!.colors, everyElement(0xFFFF8000.toSigned(32)));
     });
@@ -121,8 +137,13 @@ void main() {
     test('copies the command-local indices without rebasing', () {
       final plan = planWith();
       final g = GeometryBuilder().buildEffectCommand(
-          plan, plan.commands!.first, 0, frame(),
-          texWidth: 64, texHeight: 32);
+        plan,
+        plan.commands!.first,
+        0,
+        frame(),
+        texWidth: 64,
+        texHeight: 32,
+      );
       // Values are already 0..quad_count*4 within the command.
       expect(g!.indices, <int>[0, 1, 2, 2, 1, 3, 4, 5, 6, 6, 5, 7]);
     });
@@ -143,23 +164,38 @@ void main() {
         }
         indices.addAll(<int>[0, 1, 2, 2, 1, 3]); // 0-based within each command
       }
-      final plan = efbs.EffectDrawPlan(efbs.EffectDrawPlanObjectBuilder(
-        commands: <efbs.EffectDrawCommandObjectBuilder>[
-          efbs.EffectDrawCommandObjectBuilder(
-              cellmapHash: 7, quadCount: 1, particleOffset: 0, blend: 0),
-          efbs.EffectDrawCommandObjectBuilder(
-              cellmapHash: 7, quadCount: 1, particleOffset: 1, blend: 0),
-        ],
-        vertStride: 2,
-        verts: verts,
-        uvs: uvs,
-        colors: colors,
-        indices: indices,
-      ).toBytes());
+      final plan = efbs.EffectDrawPlan(
+        efbs.EffectDrawPlanObjectBuilder(
+          commands: <efbs.EffectDrawCommandObjectBuilder>[
+            efbs.EffectDrawCommandObjectBuilder(
+              cellmapHash: 7,
+              quadCount: 1,
+              particleOffset: 0,
+              blend: 0,
+            ),
+            efbs.EffectDrawCommandObjectBuilder(
+              cellmapHash: 7,
+              quadCount: 1,
+              particleOffset: 1,
+              blend: 0,
+            ),
+          ],
+          vertStride: 2,
+          verts: verts,
+          uvs: uvs,
+          colors: colors,
+          indices: indices,
+        ).toBytes(),
+      );
 
       final g = GeometryBuilder().buildEffectGroup(
-          plan, plan.commands!, 0, frame(),
-          texWidth: 10, texHeight: 10);
+        plan,
+        plan.commands!,
+        0,
+        frame(),
+        texWidth: 10,
+        texHeight: 10,
+      );
       expect(g, isNotNull);
       expect(g!.positions.length, 8 * 2); // 2 quads × 4 verts × (x,y), one draw
       // command 0's indices stay [0,1,2,2,1,3]; command 1's rebase by +4.
@@ -172,8 +208,13 @@ void main() {
     test('honours a vert_stride of 3 by skipping the z component', () {
       final plan = planWith(vertStride: 3);
       final g = GeometryBuilder().buildEffectCommand(
-          plan, plan.commands!.first, 0, frame(),
-          texWidth: 64, texHeight: 32);
+        plan,
+        plan.commands!.first,
+        0,
+        frame(),
+        texWidth: 64,
+        texHeight: 32,
+      );
       expect(g, isNotNull);
       expect(g!.positions.length, 8 * 2); // 2 quads × 4 corners × (x,y)
       expect(g.positions[2], closeTo(102, 1e-6)); // same as the stride-2 case
@@ -181,111 +222,144 @@ void main() {
     });
 
     test('an empty command yields null', () {
-      final plan = efbs.EffectDrawPlan(efbs.EffectDrawPlanObjectBuilder(
-        commands: <efbs.EffectDrawCommandObjectBuilder>[
-          // The runtime still emits a command when the cell fails to resolve.
-          efbs.EffectDrawCommandObjectBuilder(
-              cellmapHash: 0, quadCount: 0, particleOffset: 0, blend: 0),
-        ],
-        vertStride: 2,
-        verts: const <double>[],
-        uvs: const <double>[],
-        colors: const <double>[],
-        indices: const <int>[],
-      ).toBytes());
+      final plan = efbs.EffectDrawPlan(
+        efbs.EffectDrawPlanObjectBuilder(
+          commands: <efbs.EffectDrawCommandObjectBuilder>[
+            // The runtime still emits a command when the cell fails to resolve.
+            efbs.EffectDrawCommandObjectBuilder(
+              cellmapHash: 0,
+              quadCount: 0,
+              particleOffset: 0,
+              blend: 0,
+            ),
+          ],
+          vertStride: 2,
+          verts: const <double>[],
+          uvs: const <double>[],
+          colors: const <double>[],
+          indices: const <int>[],
+        ).toBytes(),
+      );
       expect(
-          GeometryBuilder().buildEffectCommand(
-              plan, plan.commands!.first, 0, frame(),
-              texWidth: 64, texHeight: 32),
-          isNull);
+        GeometryBuilder().buildEffectCommand(
+          plan,
+          plan.commands!.first,
+          0,
+          frame(),
+          texWidth: 64,
+          texHeight: 32,
+        ),
+        isNull,
+      );
     });
   });
 
-  test('EffectPart.readAll + the slot API drive the real Effect.ssab', () async {
-    final ssabPath = _firstExisting([
-      'examples/overall/assets/spritestudio/overall/Effect.ssab',
-      '../../examples/overall/assets/spritestudio/overall/Effect.ssab',
-    ]);
-    if (ssabPath == null) {
-      markTestSkipped('Effect.ssab missing — run deploy-examples.sh');
-      return;
-    }
+  test(
+    'EffectPart.readAll + the slot API drive the real Effect.ssab',
+    () async {
+      final ssabPath = _firstExisting([
+        'examples/overall/assets/spritestudio/overall/Effect.ssab',
+        '../../examples/overall/assets/spritestudio/overall/Effect.ssab',
+      ]);
+      if (ssabPath == null) {
+        markTestSkipped('Effect.ssab missing — run deploy-examples.sh');
+        return;
+      }
 
-    final bytes = Uint8List.fromList(File(ssabPath).readAsBytesSync());
-    final parts = EffectPart.readAll(bytes);
-    expect(parts, isNotEmpty, reason: 'Effect.ssab should host effect parts');
-    for (final p in parts) {
-      expect(p.effectNameHash, isNot(0),
-          reason: 'an effect part must reference an effect');
-    }
+      final bytes = Uint8List.fromList(File(ssabPath).readAsBytesSync());
+      final parts = EffectPart.readAll(bytes);
+      expect(parts, isNotEmpty, reason: 'Effect.ssab should host effect parts');
+      for (final p in parts) {
+        expect(
+          p.effectNameHash,
+          isNot(0),
+          reason: 'an effect part must reference an effect',
+        );
+      }
 
-    final player = SpriteStudioInternalPlayer.load(bytes);
-    addTearDown(player.dispose);
-    final info = SsAnimeInfo(bytes);
-    expect(player.setupAnimation(info.animationNames.first), isTrue);
-    player.play();
+      final player = SpriteStudioInternalPlayer.load(bytes);
+      addTearDown(player.dispose);
+      final info = SsAnimeInfo(bytes);
+      expect(player.setupAnimation(info.animationNames.first), isTrue);
+      player.play();
 
-    // Step until the effect emits, then check the plan against its contract.
-    var sawPlan = false;
-    for (var i = 0; i < 120 && !sawPlan; i++) {
-      player.update(const Duration(milliseconds: 33));
-      final fd = player.getFrameData(player.frameNo);
-      final batches = fd?.drawBatches;
-      if (fd == null || batches == null) continue;
-      final effectBatches =
-          batches.where((b) => b.kind == fbs.DrawBatchKind.Effect);
-      if (effectBatches.isEmpty) continue;
+      // Step until the effect emits, then check the plan against its contract.
+      var sawPlan = false;
+      for (var i = 0; i < 120 && !sawPlan; i++) {
+        player.update(const Duration(milliseconds: 33));
+        final fd = player.getFrameData(player.frameNo);
+        final batches = fd?.drawBatches;
+        if (fd == null || batches == null) continue;
+        final effectBatches = batches.where(
+          (b) => b.kind == fbs.DrawBatchKind.Effect,
+        );
+        if (effectBatches.isEmpty) continue;
 
-      final frame = DrawFrame.build(
-        frameData: fd,
-        world: player.worldMatrices(),
-        local: player.localVertices(),
-        uv: player.localUvs(),
-      );
-      if (frame == null) continue;
+        final frame = DrawFrame.build(
+          frameData: fd,
+          world: player.worldMatrices(),
+          local: player.localVertices(),
+          uv: player.localUvs(),
+        );
+        if (frame == null) continue;
 
-      for (final batch in effectBatches) {
-        for (var k = 0; k < batch.count; k++) {
-          final rank = batch.startRank + k;
-          if (rank >= frame.drawOrder.length) break;
-          final plan = player.effectPlanFor(frame.drawOrder[rank]);
-          final commands = plan?.commands;
-          if (plan == null || commands == null || commands.isEmpty) continue;
+        for (final batch in effectBatches) {
+          for (var k = 0; k < batch.count; k++) {
+            final rank = batch.startRank + k;
+            if (rank >= frame.drawOrder.length) break;
+            final plan = player.effectPlanFor(frame.drawOrder[rank]);
+            final commands = plan?.commands;
+            if (plan == null || commands == null || commands.isEmpty) continue;
 
-          final stride = plan.vertStride;
-          expect(stride, 2, reason: 'we asked for (x,y) pairs');
-          for (final c in commands) {
-            if (c.quadCount == 0) continue;
-            sawPlan = true;
-            // The documented slice contract, against real data.
-            expect((c.particleOffset + c.quadCount) * 4 * stride,
-                lessThanOrEqualTo(plan.verts!.length));
-            expect((c.particleOffset + c.quadCount) * 4 * 2,
-                lessThanOrEqualTo(plan.uvs!.length));
-            expect((c.particleOffset + c.quadCount) * 4 * 4,
-                lessThanOrEqualTo(plan.colors!.length));
-            expect((c.particleOffset + c.quadCount) * 6,
-                lessThanOrEqualTo(plan.indices!.length));
-            expect(c.blend, inInclusiveRange(0, 1));
-            // UVs are normalised — this is what distinguishes them from every
-            // other kind's texture-pixel UVs.
-            final uOff = c.particleOffset * 4 * 2;
-            for (var u = uOff; u < uOff + c.quadCount * 4 * 2; u++) {
-              expect(plan.uvs![u], inInclusiveRange(0.0, 1.0));
-            }
-            // Indices are command-local: 0 .. quad_count*4.
-            final iOff = c.particleOffset * 6;
-            for (var x = iOff; x < iOff + c.quadCount * 6; x++) {
-              expect(plan.indices![x], inInclusiveRange(0, c.quadCount * 4 - 1));
+            final stride = plan.vertStride;
+            expect(stride, 2, reason: 'we asked for (x,y) pairs');
+            for (final c in commands) {
+              if (c.quadCount == 0) continue;
+              sawPlan = true;
+              // The documented slice contract, against real data.
+              expect(
+                (c.particleOffset + c.quadCount) * 4 * stride,
+                lessThanOrEqualTo(plan.verts!.length),
+              );
+              expect(
+                (c.particleOffset + c.quadCount) * 4 * 2,
+                lessThanOrEqualTo(plan.uvs!.length),
+              );
+              expect(
+                (c.particleOffset + c.quadCount) * 4 * 4,
+                lessThanOrEqualTo(plan.colors!.length),
+              );
+              expect(
+                (c.particleOffset + c.quadCount) * 6,
+                lessThanOrEqualTo(plan.indices!.length),
+              );
+              expect(c.blend, inInclusiveRange(0, 1));
+              // UVs are normalised — this is what distinguishes them from every
+              // other kind's texture-pixel UVs.
+              final uOff = c.particleOffset * 4 * 2;
+              for (var u = uOff; u < uOff + c.quadCount * 4 * 2; u++) {
+                expect(plan.uvs![u], inInclusiveRange(0.0, 1.0));
+              }
+              // Indices are command-local: 0 .. quad_count*4.
+              final iOff = c.particleOffset * 6;
+              for (var x = iOff; x < iOff + c.quadCount * 6; x++) {
+                expect(
+                  plan.indices![x],
+                  inInclusiveRange(0, c.quadCount * 4 - 1),
+                );
+              }
             }
           }
         }
       }
-    }
 
-    expect(sawPlan, isTrue,
-        reason: 'Effect.ssab should emit particles within 120 frames');
-  });
+      expect(
+        sawPlan,
+        isTrue,
+        reason: 'Effect.ssab should emit particles within 120 frames',
+      );
+    },
+  );
 
   test('a stepped plan carries typed views of its vectors, equal to what the '
       'generated accessors read', () async {
@@ -302,7 +376,9 @@ void main() {
     final player = SpriteStudioInternalPlayer.load(bytes);
     addTearDown(player.dispose);
     expect(
-        player.setupAnimation(SsAnimeInfo(bytes).animationNames.first), isTrue);
+      player.setupAnimation(SsAnimeInfo(bytes).animationNames.first),
+      isTrue,
+    );
     player.play();
 
     var filled = 0;
@@ -320,8 +396,11 @@ void main() {
         if (typed.indices.isNotEmpty) filled++;
       }
     }
-    expect(filled, greaterThan(0),
-        reason: 'Effect.ssab should emit particles within 120 frames');
+    expect(
+      filled,
+      greaterThan(0),
+      reason: 'Effect.ssab should emit particles within 120 frames',
+    );
   });
 
   test('toggling subFrame re-resolves the effects on a frozen frame', () async {
@@ -337,21 +416,23 @@ void main() {
     final bytes = Uint8List.fromList(File(ssabPath).readAsBytesSync());
     final player = SpriteStudioInternalPlayer.load(bytes);
     addTearDown(player.dispose);
-    expect(player.setupAnimation(SsAnimeInfo(bytes).animationNames.first),
-        isTrue);
+    expect(
+      player.setupAnimation(SsAnimeInfo(bytes).animationNames.first),
+      isTrue,
+    );
     player.play();
 
     // Stop on a frame with a fractional part: sub-frame ON samples the effects
     // at `frameNo`, OFF at `floor(frameNo)`, so the two only differ off an
     // integer boundary.
     Map<int, Float32List> snapshot() => <int, Float32List>{
-          for (final p in EffectPart.readAll(bytes))
-            if (player.effectPlanFor(p.partIndex)?.verts case final v?
-                when v.isNotEmpty)
-              // The plan aliases the Brain's memory and is only valid until the
-              // slot is stepped again — copy before stepping anything.
-              p.partIndex: Float32List.fromList(v),
-        };
+      for (final p in EffectPart.readAll(bytes))
+        if (player.effectPlanFor(p.partIndex)?.verts case final v?
+            when v.isNotEmpty)
+          // The plan aliases the Brain's memory and is only valid until the
+          // slot is stepped again — copy before stepping anything.
+          p.partIndex: Float32List.fromList(v),
+    };
 
     var before = <int, Float32List>{};
     for (var i = 0; i < 120; i++) {
@@ -361,8 +442,11 @@ void main() {
       before = snapshot();
       if (before.isNotEmpty) break;
     }
-    expect(before, isNotEmpty,
-        reason: 'no effect particles on a fractional frame within 120 frames');
+    expect(
+      before,
+      isNotEmpty,
+      reason: 'no effect particles on a fractional frame within 120 frames',
+    );
 
     player.pause();
     // The whole point: nothing advances the clock from here on.
@@ -377,9 +461,13 @@ void main() {
       }
       return false;
     });
-    expect(moved, isNotEmpty,
-        reason: 'sub-frame was switched off but the frozen frame still shows '
-            'the particles simulated at the fractional frame');
+    expect(
+      moved,
+      isNotEmpty,
+      reason:
+          'sub-frame was switched off but the frozen frame still shows '
+          'the particles simulated at the fractional frame',
+    );
   });
 
   test('a hidden effect part builds no particles, and shown again draws what '
@@ -411,8 +499,10 @@ void main() {
     for (var f = 0; f < 90; f++) {
       // Part 0 is the root, so cascading hides every effect part with it.
       if (f == 10) {
-        expect(hidden.setPartVisibilityOverrideByIndex(0, true, cascade: true),
-            isTrue);
+        expect(
+          hidden.setPartVisibilityOverrideByIndex(0, true, cascade: true),
+          isTrue,
+        );
       }
       if (f == 50) expect(hidden.clearPartVisibilityOverrideByIndex(0), isTrue);
       shown.update(const Duration(microseconds: 16667));
@@ -421,8 +511,11 @@ void main() {
       if (f >= 10 && f < 50) {
         expect(_drawnEffectParts(hidden), isEmpty);
         for (final e in effects) {
-          expect(hidden.effectPlanFor(e.partIndex), isNull,
-              reason: 'frame $f: a hidden effect part built particles');
+          expect(
+            hidden.effectPlanFor(e.partIndex),
+            isNull,
+            reason: 'frame $f: a hidden effect part built particles',
+          );
           if (_planValues(shown.effectPlanFor(e.partIndex)) case final v?
               when v.isNotEmpty) {
             builtWhileHidden++;
@@ -436,19 +529,30 @@ void main() {
       expect(_drawnEffectParts(hidden), drawn);
       for (final e in effects) {
         final expected = _planValues(shown.effectPlanFor(e.partIndex));
-        expect(_planValues(hidden.effectPlanFor(e.partIndex)), expected,
-            reason: 'frame $f, part ${e.partIndex}: the effect lost the time '
-                'it spent hidden');
+        expect(
+          _planValues(hidden.effectPlanFor(e.partIndex)),
+          expected,
+          reason:
+              'frame $f, part ${e.partIndex}: the effect lost the time '
+              'it spent hidden',
+        );
         if (drawn.contains(e.partIndex) && (expected?.isNotEmpty ?? false)) {
           compared++;
         }
       }
     }
-    expect(builtWhileHidden, greaterThan(0),
-        reason: 'the never-hidden player drew no particle in the hidden '
-            'stretch, so nothing was skipped');
-    expect(compared, greaterThan(0),
-        reason: 'no particle was drawn after the hidden stretch');
+    expect(
+      builtWhileHidden,
+      greaterThan(0),
+      reason:
+          'the never-hidden player drew no particle in the hidden '
+          'stretch, so nothing was skipped',
+    );
+    expect(
+      compared,
+      greaterThan(0),
+      reason: 'no particle was drawn after the hidden stretch',
+    );
   });
 }
 

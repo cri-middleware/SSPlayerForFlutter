@@ -59,47 +59,57 @@ class SsTextureLoader {
     final bnd = bundle ?? rootBundle;
     final unresolved = <String>[];
 
-    await Future.wait(cellmaps.map((cm) async {
-      // Already brought in by a pack loaded before this one (instance children
-      // share their parent's registry, and a shared atlas is the normal case).
-      // Skipping is both the cheaper path and the safe one — decoding again would
-      // hand `register` a second image for the same hash, disposing the first
-      // while the pack that registered it is still live.
-      //
-      // Deliberately keyed on "is it registered", not on "has someone claimed
-      // it": a claim taken before the decode has to be released when the decode
-      // fails, and by then a sibling that skipped on the claim is already gone —
-      // so a cellmap this pack cannot resolve but the next one could (embedded
-      // here, referenced there) would be lost entirely. A missing atlas is
-      // silent for a mask writer, which is dropped rather than drawn wrong.
-      if (registry.contains(cm.nameHash)) return;
-      // Sampling is the registry's (bilinear + clamp unless the app registers
-      // the atlas itself). The SpriteStudio settings in `filterMode` and
-      // `wrapMode` are deliberately not read: sampling is the app's choice.
-      // 1. Embedded bytes take priority.
-      final asset = embedded[cm.imagePathHash];
-      final data = asset?.data;
-      if (data != null && data.isNotEmpty) {
-        await SharedImages.register(
-            registry, cm.nameHash, _asBytes(data), decodeImage);
-        return;
-      }
-      // 2. Reference: resolve the sibling image from the asset bundle.
-      final path = cm.imagePath;
-      if (path != null && path.isNotEmpty && baseAssetDir != null) {
-        final assetPath = _joinAsset(baseAssetDir, path);
-        try {
-          final bytes = _viewOf(await bnd.load(assetPath));
+    await Future.wait(
+      cellmaps.map((cm) async {
+        // Already brought in by a pack loaded before this one (instance children
+        // share their parent's registry, and a shared atlas is the normal case).
+        // Skipping is both the cheaper path and the safe one — decoding again would
+        // hand `register` a second image for the same hash, disposing the first
+        // while the pack that registered it is still live.
+        //
+        // Deliberately keyed on "is it registered", not on "has someone claimed
+        // it": a claim taken before the decode has to be released when the decode
+        // fails, and by then a sibling that skipped on the claim is already gone —
+        // so a cellmap this pack cannot resolve but the next one could (embedded
+        // here, referenced there) would be lost entirely. A missing atlas is
+        // silent for a mask writer, which is dropped rather than drawn wrong.
+        if (registry.contains(cm.nameHash)) return;
+        // Sampling is the registry's (bilinear + clamp unless the app registers
+        // the atlas itself). The SpriteStudio settings in `filterMode` and
+        // `wrapMode` are deliberately not read: sampling is the app's choice.
+        // 1. Embedded bytes take priority.
+        final asset = embedded[cm.imagePathHash];
+        final data = asset?.data;
+        if (data != null && data.isNotEmpty) {
           await SharedImages.register(
-              registry, cm.nameHash, bytes, decodeImage);
-          return;
-        } catch (_) {
-          unresolved.add(assetPath);
+            registry,
+            cm.nameHash,
+            _asBytes(data),
+            decodeImage,
+          );
           return;
         }
-      }
-      unresolved.add(path ?? 'cellmap#${cm.nameHash}');
-    }));
+        // 2. Reference: resolve the sibling image from the asset bundle.
+        final path = cm.imagePath;
+        if (path != null && path.isNotEmpty && baseAssetDir != null) {
+          final assetPath = _joinAsset(baseAssetDir, path);
+          try {
+            final bytes = _viewOf(await bnd.load(assetPath));
+            await SharedImages.register(
+              registry,
+              cm.nameHash,
+              bytes,
+              decodeImage,
+            );
+            return;
+          } catch (_) {
+            unresolved.add(assetPath);
+            return;
+          }
+        }
+        unresolved.add(path ?? 'cellmap#${cm.nameHash}');
+      }),
+    );
 
     // Also load `external_textures()` — the SECOND hash space `texture_hash`
     // spans: a TextureChange (`TCHG`) binds the
@@ -112,37 +122,49 @@ class SsTextureLoader {
     // image, so most entries are duplicates or optional. A genuinely missing one
     // is simply not replaceable, which is not a load failure — unlike a cellmap,
     // whose absence leaves a part untextured.
-    await Future.wait((anime.externalTextures ?? const <ssab.ExternalTexture>[])
-        .map((ext) async {
-      if (registry.contains(ext.nameHash)) return;
-      // Embedded bytes are keyed by name hash, same as a cellmap's image.
-      final data = embedded[ext.nameHash]?.data;
-      if (data != null && data.isNotEmpty) {
-        await SharedImages.register(
-            registry, ext.nameHash, _asBytes(data), decodeImage);
-        return;
-      }
-      // Reference: the external texture's own name is the sibling file name.
-      final name = ext.name;
-      if (name != null && name.isNotEmpty && baseAssetDir != null) {
-        try {
-          final assetPath = _joinAsset(baseAssetDir, name);
-          final bytes = _viewOf(await bnd.load(assetPath));
+    await Future.wait(
+      (anime.externalTextures ?? const <ssab.ExternalTexture>[]).map((
+        ext,
+      ) async {
+        if (registry.contains(ext.nameHash)) return;
+        // Embedded bytes are keyed by name hash, same as a cellmap's image.
+        final data = embedded[ext.nameHash]?.data;
+        if (data != null && data.isNotEmpty) {
           await SharedImages.register(
-              registry, ext.nameHash, bytes, decodeImage);
-        } catch (_) {
-          // Silent: a superset entry, not a shippable requirement.
+            registry,
+            ext.nameHash,
+            _asBytes(data),
+            decodeImage,
+          );
+          return;
         }
-      }
-    }));
+        // Reference: the external texture's own name is the sibling file name.
+        final name = ext.name;
+        if (name != null && name.isNotEmpty && baseAssetDir != null) {
+          try {
+            final assetPath = _joinAsset(baseAssetDir, name);
+            final bytes = _viewOf(await bnd.load(assetPath));
+            await SharedImages.register(
+              registry,
+              ext.nameHash,
+              bytes,
+              decodeImage,
+            );
+          } catch (_) {
+            // Silent: a superset entry, not a shippable requirement.
+          }
+        }
+      }),
+    );
 
     return TextureLoadReport(unresolved);
   }
 
   /// Loads ONLY the embedded cellmap textures (no asset bundle access).
   static Future<TextureLoadReport> loadEmbedded(
-          TextureRegistry registry, Uint8List ssabBytes) =>
-      load(registry, ssabBytes);
+    TextureRegistry registry,
+    Uint8List ssabBytes,
+  ) => load(registry, ssabBytes);
 
   /// Decodes an encoded image (PNG/etc.) to a [ui.Image] via dart:ui.
   ///

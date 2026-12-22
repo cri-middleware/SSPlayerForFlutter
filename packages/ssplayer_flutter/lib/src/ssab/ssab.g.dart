@@ -17,9 +17,12 @@ enum TexFilterMode {
 
   factory TexFilterMode.fromValue(int value) {
     switch (value) {
-      case 0: return TexFilterMode.Nearest;
-      case 1: return TexFilterMode.Linear;
-      default: throw StateError('Invalid value $value for bit flag enum');
+      case 0:
+        return TexFilterMode.Nearest;
+      case 1:
+        return TexFilterMode.Linear;
+      default:
+        throw StateError('Invalid value $value for bit flag enum');
     }
   }
 
@@ -51,9 +54,12 @@ enum RenderBlendType {
 
   factory RenderBlendType.fromValue(int value) {
     switch (value) {
-      case 0: return RenderBlendType.Mix;
-      case 1: return RenderBlendType.Add;
-      default: throw StateError('Invalid value $value for bit flag enum');
+      case 0:
+        return RenderBlendType.Mix;
+      case 1:
+        return RenderBlendType.Add;
+      default:
+        throw StateError('Invalid value $value for bit flag enum');
     }
   }
 
@@ -86,10 +92,14 @@ enum TexWrapMode {
 
   factory TexWrapMode.fromValue(int value) {
     switch (value) {
-      case 0: return TexWrapMode.Clamp;
-      case 1: return TexWrapMode.Repeat;
-      case 2: return TexWrapMode.Mirror;
-      default: throw StateError('Invalid value $value for bit flag enum');
+      case 0:
+        return TexWrapMode.Clamp;
+      case 1:
+        return TexWrapMode.Repeat;
+      case 2:
+        return TexWrapMode.Mirror;
+      default:
+        throw StateError('Invalid value $value for bit flag enum');
     }
   }
 
@@ -122,10 +132,14 @@ enum MeshDivType {
 
   factory MeshDivType.fromValue(int value) {
     switch (value) {
-      case 0: return MeshDivType.Unknown;
-      case 1: return MeshDivType.PolylineBase;
-      case 2: return MeshDivType.Boxdiv;
-      default: throw StateError('Invalid value $value for bit flag enum');
+      case 0:
+        return MeshDivType.Unknown;
+      case 1:
+        return MeshDivType.PolylineBase;
+      case 2:
+        return MeshDivType.Boxdiv;
+      default:
+        throw StateError('Invalid value $value for bit flag enum');
     }
   }
 
@@ -161,13 +175,20 @@ enum BoundsType {
 
   factory BoundsType.fromValue(int value) {
     switch (value) {
-      case 0: return BoundsType.None;
-      case 1: return BoundsType.Quad;
-      case 2: return BoundsType.Aabb;
-      case 3: return BoundsType.Circle;
-      case 4: return BoundsType.CircleSmin;
-      case 5: return BoundsType.CircleSmax;
-      default: throw StateError('Invalid value $value for bit flag enum');
+      case 0:
+        return BoundsType.None;
+      case 1:
+        return BoundsType.Quad;
+      case 2:
+        return BoundsType.Aabb;
+      case 3:
+        return BoundsType.Circle;
+      case 4:
+        return BoundsType.CircleSmin;
+      case 5:
+        return BoundsType.CircleSmax;
+      default:
+        throw StateError('Invalid value $value for bit flag enum');
     }
   }
 
@@ -199,9 +220,12 @@ enum InheritType {
 
   factory InheritType.fromValue(int value) {
     switch (value) {
-      case 0: return InheritType.Parent;
-      case 1: return InheritType.Self;
-      default: throw StateError('Invalid value $value for bit flag enum');
+      case 0:
+        return InheritType.Parent;
+      case 1:
+        return InheritType.Self;
+      default:
+        throw StateError('Invalid value $value for bit flag enum');
     }
   }
 
@@ -243,19 +267,32 @@ enum BlendType {
 
   factory BlendType.fromValue(int value) {
     switch (value) {
-      case 0: return BlendType.Mix;
-      case 1: return BlendType.Mul;
-      case 2: return BlendType.Add;
-      case 3: return BlendType.Sub;
-      case 4: return BlendType.Mulalpha;
-      case 5: return BlendType.Screen;
-      case 6: return BlendType.Exclusion;
-      case 7: return BlendType.Invert;
-      case 8: return BlendType.Mul2;
-      case 9: return BlendType.Div2;
-      case 10: return BlendType.Screen2;
-      case 11: return BlendType.Overlay2;
-      default: throw StateError('Invalid value $value for bit flag enum');
+      case 0:
+        return BlendType.Mix;
+      case 1:
+        return BlendType.Mul;
+      case 2:
+        return BlendType.Add;
+      case 3:
+        return BlendType.Sub;
+      case 4:
+        return BlendType.Mulalpha;
+      case 5:
+        return BlendType.Screen;
+      case 6:
+        return BlendType.Exclusion;
+      case 7:
+        return BlendType.Invert;
+      case 8:
+        return BlendType.Mul2;
+      case 9:
+        return BlendType.Div2;
+      case 10:
+        return BlendType.Screen2;
+      case 11:
+        return BlendType.Overlay2;
+      default:
+        throw StateError('Invalid value $value for bit flag enum');
     }
   }
 
@@ -309,31 +346,56 @@ enum InterpolationType {
 
   factory InterpolationType.fromValue(int value) {
     switch (value) {
-      case 0: return InterpolationType.None;
-      case 1: return InterpolationType.Linear;
-      case 2: return InterpolationType.Hermite;
-      case 3: return InterpolationType.Bezier;
-      case 4: return InterpolationType.Acceleration;
-      case 5: return InterpolationType.Deceleration;
-      case 6: return InterpolationType.EaseIn;
-      case 7: return InterpolationType.EaseOut;
-      case 8: return InterpolationType.EaseInOut;
-      case 9: return InterpolationType.EaseExponentialIn;
-      case 10: return InterpolationType.EaseExponentialOut;
-      case 11: return InterpolationType.EaseExponentialInOut;
-      case 12: return InterpolationType.EaseSineIn;
-      case 13: return InterpolationType.EaseSineOut;
-      case 14: return InterpolationType.EaseSineInOut;
-      case 15: return InterpolationType.EaseElasticIn;
-      case 16: return InterpolationType.EaseElasticOut;
-      case 17: return InterpolationType.EaseElasticInOut;
-      case 18: return InterpolationType.EaseBounceIn;
-      case 19: return InterpolationType.EaseBounceOut;
-      case 20: return InterpolationType.EaseBounceInOut;
-      case 21: return InterpolationType.EaseBackIn;
-      case 22: return InterpolationType.EaseBackOut;
-      case 23: return InterpolationType.EaseBackInOut;
-      default: throw StateError('Invalid value $value for bit flag enum');
+      case 0:
+        return InterpolationType.None;
+      case 1:
+        return InterpolationType.Linear;
+      case 2:
+        return InterpolationType.Hermite;
+      case 3:
+        return InterpolationType.Bezier;
+      case 4:
+        return InterpolationType.Acceleration;
+      case 5:
+        return InterpolationType.Deceleration;
+      case 6:
+        return InterpolationType.EaseIn;
+      case 7:
+        return InterpolationType.EaseOut;
+      case 8:
+        return InterpolationType.EaseInOut;
+      case 9:
+        return InterpolationType.EaseExponentialIn;
+      case 10:
+        return InterpolationType.EaseExponentialOut;
+      case 11:
+        return InterpolationType.EaseExponentialInOut;
+      case 12:
+        return InterpolationType.EaseSineIn;
+      case 13:
+        return InterpolationType.EaseSineOut;
+      case 14:
+        return InterpolationType.EaseSineInOut;
+      case 15:
+        return InterpolationType.EaseElasticIn;
+      case 16:
+        return InterpolationType.EaseElasticOut;
+      case 17:
+        return InterpolationType.EaseElasticInOut;
+      case 18:
+        return InterpolationType.EaseBounceIn;
+      case 19:
+        return InterpolationType.EaseBounceOut;
+      case 20:
+        return InterpolationType.EaseBounceInOut;
+      case 21:
+        return InterpolationType.EaseBackIn;
+      case 22:
+        return InterpolationType.EaseBackOut;
+      case 23:
+        return InterpolationType.EaseBackInOut;
+      default:
+        throw StateError('Invalid value $value for bit flag enum');
     }
   }
 
@@ -366,10 +428,14 @@ enum EffectNodeType {
 
   factory EffectNodeType.fromValue(int value) {
     switch (value) {
-      case 0: return EffectNodeType.Root;
-      case 1: return EffectNodeType.Emitter;
-      case 2: return EffectNodeType.Particle;
-      default: throw StateError('Invalid value $value for bit flag enum');
+      case 0:
+        return EffectNodeType.Root;
+      case 1:
+        return EffectNodeType.Emitter;
+      case 2:
+        return EffectNodeType.Particle;
+      default:
+        throw StateError('Invalid value $value for bit flag enum');
     }
   }
 
@@ -417,25 +483,45 @@ enum EffectNodeBehaviorTypeId {
 
   factory EffectNodeBehaviorTypeId.fromValue(int value) {
     switch (value) {
-      case 0: return EffectNodeBehaviorTypeId.NONE;
-      case 1: return EffectNodeBehaviorTypeId.EffectParticleElementBasic;
-      case 2: return EffectNodeBehaviorTypeId.EffectParticleElementRndSeedChange;
-      case 3: return EffectNodeBehaviorTypeId.EffectParticleElementDelay;
-      case 4: return EffectNodeBehaviorTypeId.EffectParticleElementGravity;
-      case 5: return EffectNodeBehaviorTypeId.EffectParticleElementPosition;
-      case 6: return EffectNodeBehaviorTypeId.EffectParticleElementRotation;
-      case 7: return EffectNodeBehaviorTypeId.EffectParticleElementRotationTrans;
-      case 8: return EffectNodeBehaviorTypeId.EffectParticleElementTransSpeed;
-      case 9: return EffectNodeBehaviorTypeId.EffectParticleElementTangentialAcceleration;
-      case 10: return EffectNodeBehaviorTypeId.EffectParticleElementInitColor;
-      case 11: return EffectNodeBehaviorTypeId.EffectParticleElementTransColor;
-      case 12: return EffectNodeBehaviorTypeId.EffectParticleElementAlphaFade;
-      case 13: return EffectNodeBehaviorTypeId.EffectParticleElementSize;
-      case 14: return EffectNodeBehaviorTypeId.EffectParticleElementTransSize;
-      case 15: return EffectNodeBehaviorTypeId.EffectParticlePointGravity;
-      case 16: return EffectNodeBehaviorTypeId.EffectParticleTurnToDirectionEnabled;
-      case 17: return EffectNodeBehaviorTypeId.EffectParticleInfiniteEmitEnabled;
-      default: throw StateError('Invalid value $value for bit flag enum');
+      case 0:
+        return EffectNodeBehaviorTypeId.NONE;
+      case 1:
+        return EffectNodeBehaviorTypeId.EffectParticleElementBasic;
+      case 2:
+        return EffectNodeBehaviorTypeId.EffectParticleElementRndSeedChange;
+      case 3:
+        return EffectNodeBehaviorTypeId.EffectParticleElementDelay;
+      case 4:
+        return EffectNodeBehaviorTypeId.EffectParticleElementGravity;
+      case 5:
+        return EffectNodeBehaviorTypeId.EffectParticleElementPosition;
+      case 6:
+        return EffectNodeBehaviorTypeId.EffectParticleElementRotation;
+      case 7:
+        return EffectNodeBehaviorTypeId.EffectParticleElementRotationTrans;
+      case 8:
+        return EffectNodeBehaviorTypeId.EffectParticleElementTransSpeed;
+      case 9:
+        return EffectNodeBehaviorTypeId
+            .EffectParticleElementTangentialAcceleration;
+      case 10:
+        return EffectNodeBehaviorTypeId.EffectParticleElementInitColor;
+      case 11:
+        return EffectNodeBehaviorTypeId.EffectParticleElementTransColor;
+      case 12:
+        return EffectNodeBehaviorTypeId.EffectParticleElementAlphaFade;
+      case 13:
+        return EffectNodeBehaviorTypeId.EffectParticleElementSize;
+      case 14:
+        return EffectNodeBehaviorTypeId.EffectParticleElementTransSize;
+      case 15:
+        return EffectNodeBehaviorTypeId.EffectParticlePointGravity;
+      case 16:
+        return EffectNodeBehaviorTypeId.EffectParticleTurnToDirectionEnabled;
+      case 17:
+        return EffectNodeBehaviorTypeId.EffectParticleInfiniteEmitEnabled;
+      default:
+        throw StateError('Invalid value $value for bit flag enum');
     }
   }
 
@@ -444,10 +530,12 @@ enum EffectNodeBehaviorTypeId {
 
   static const int minValue = 0;
   static const int maxValue = 17;
-  static const fb.Reader<EffectNodeBehaviorTypeId> reader = _EffectNodeBehaviorTypeIdReader();
+  static const fb.Reader<EffectNodeBehaviorTypeId> reader =
+      _EffectNodeBehaviorTypeIdReader();
 }
 
-class _EffectNodeBehaviorTypeIdReader extends fb.Reader<EffectNodeBehaviorTypeId> {
+class _EffectNodeBehaviorTypeIdReader
+    extends fb.Reader<EffectNodeBehaviorTypeId> {
   const _EffectNodeBehaviorTypeIdReader();
 
   @override
@@ -455,7 +543,9 @@ class _EffectNodeBehaviorTypeIdReader extends fb.Reader<EffectNodeBehaviorTypeId
 
   @override
   EffectNodeBehaviorTypeId read(fb.BufferContext bc, int offset) =>
-      EffectNodeBehaviorTypeId.fromValue(const fb.Uint8Reader().read(bc, offset));
+      EffectNodeBehaviorTypeId.fromValue(
+        const fb.Uint8Reader().read(bc, offset),
+      );
 }
 
 enum SignalCommandParamType {
@@ -471,13 +561,20 @@ enum SignalCommandParamType {
 
   factory SignalCommandParamType.fromValue(int value) {
     switch (value) {
-      case 0: return SignalCommandParamType.Bool;
-      case 1: return SignalCommandParamType.Index;
-      case 2: return SignalCommandParamType.Integer;
-      case 3: return SignalCommandParamType.Floating;
-      case 4: return SignalCommandParamType.Text;
-      case 5: return SignalCommandParamType.None;
-      default: throw StateError('Invalid value $value for bit flag enum');
+      case 0:
+        return SignalCommandParamType.Bool;
+      case 1:
+        return SignalCommandParamType.Index;
+      case 2:
+        return SignalCommandParamType.Integer;
+      case 3:
+        return SignalCommandParamType.Floating;
+      case 4:
+        return SignalCommandParamType.Text;
+      case 5:
+        return SignalCommandParamType.None;
+      default:
+        throw StateError('Invalid value $value for bit flag enum');
     }
   }
 
@@ -486,7 +583,8 @@ enum SignalCommandParamType {
 
   static const int minValue = 0;
   static const int maxValue = 5;
-  static const fb.Reader<SignalCommandParamType> reader = _SignalCommandParamTypeReader();
+  static const fb.Reader<SignalCommandParamType> reader =
+      _SignalCommandParamTypeReader();
 }
 
 class _SignalCommandParamTypeReader extends fb.Reader<SignalCommandParamType> {
@@ -514,14 +612,22 @@ enum SignalCommandParamValueTypeId {
 
   factory SignalCommandParamValueTypeId.fromValue(int value) {
     switch (value) {
-      case 0: return SignalCommandParamValueTypeId.NONE;
-      case 1: return SignalCommandParamValueTypeId.Bool;
-      case 2: return SignalCommandParamValueTypeId.Index;
-      case 3: return SignalCommandParamValueTypeId.Integer;
-      case 4: return SignalCommandParamValueTypeId.Floating;
-      case 5: return SignalCommandParamValueTypeId.Text;
-      case 6: return SignalCommandParamValueTypeId.None;
-      default: throw StateError('Invalid value $value for bit flag enum');
+      case 0:
+        return SignalCommandParamValueTypeId.NONE;
+      case 1:
+        return SignalCommandParamValueTypeId.Bool;
+      case 2:
+        return SignalCommandParamValueTypeId.Index;
+      case 3:
+        return SignalCommandParamValueTypeId.Integer;
+      case 4:
+        return SignalCommandParamValueTypeId.Floating;
+      case 5:
+        return SignalCommandParamValueTypeId.Text;
+      case 6:
+        return SignalCommandParamValueTypeId.None;
+      default:
+        throw StateError('Invalid value $value for bit flag enum');
     }
   }
 
@@ -530,10 +636,12 @@ enum SignalCommandParamValueTypeId {
 
   static const int minValue = 0;
   static const int maxValue = 6;
-  static const fb.Reader<SignalCommandParamValueTypeId> reader = _SignalCommandParamValueTypeIdReader();
+  static const fb.Reader<SignalCommandParamValueTypeId> reader =
+      _SignalCommandParamValueTypeIdReader();
 }
 
-class _SignalCommandParamValueTypeIdReader extends fb.Reader<SignalCommandParamValueTypeId> {
+class _SignalCommandParamValueTypeIdReader
+    extends fb.Reader<SignalCommandParamValueTypeId> {
   const _SignalCommandParamValueTypeIdReader();
 
   @override
@@ -541,7 +649,9 @@ class _SignalCommandParamValueTypeIdReader extends fb.Reader<SignalCommandParamV
 
   @override
   SignalCommandParamValueTypeId read(fb.BufferContext bc, int offset) =>
-      SignalCommandParamValueTypeId.fromValue(const fb.Uint8Reader().read(bc, offset));
+      SignalCommandParamValueTypeId.fromValue(
+        const fb.Uint8Reader().read(bc, offset),
+      );
 }
 
 enum PartAttributesUpdateFlags {
@@ -590,56 +700,98 @@ enum PartAttributesUpdateFlags {
 
   factory PartAttributesUpdateFlags.fromValue(int value) {
     switch (value) {
-      case 1: return PartAttributesUpdateFlags.AttributeCell;
-      case 2: return PartAttributesUpdateFlags.AttributePosX;
-      case 4: return PartAttributesUpdateFlags.AttributePosY;
-      case 8: return PartAttributesUpdateFlags.AttributePosZ;
-      case 16: return PartAttributesUpdateFlags.AttributeRotX;
-      case 32: return PartAttributesUpdateFlags.AttributeRotY;
-      case 64: return PartAttributesUpdateFlags.AttributeRotZ;
-      case 128: return PartAttributesUpdateFlags.AttributeSclX;
-      case 256: return PartAttributesUpdateFlags.AttributeSclY;
-      case 512: return PartAttributesUpdateFlags.AttributeLosclX;
-      case 1024: return PartAttributesUpdateFlags.AttributeLosclY;
-      case 2048: return PartAttributesUpdateFlags.AttributeAlpha;
-      case 4096: return PartAttributesUpdateFlags.AttributeLoAlpha;
-      case 8192: return PartAttributesUpdateFlags.AttributePrio;
-      case 16384: return PartAttributesUpdateFlags.AttributeFlipH;
-      case 32768: return PartAttributesUpdateFlags.AttributeFlipV;
-      case 65536: return PartAttributesUpdateFlags.AttributeHide;
-      case 131072: return PartAttributesUpdateFlags.AttributePartColor;
-      case 262144: return PartAttributesUpdateFlags.AttributeShader;
-      case 524288: return PartAttributesUpdateFlags.AttributeVertex;
-      case 1048576: return PartAttributesUpdateFlags.AttributePivotX;
-      case 2097152: return PartAttributesUpdateFlags.AttributePivotY;
-      case 4194304: return PartAttributesUpdateFlags.AttributeAnchorX;
-      case 8388608: return PartAttributesUpdateFlags.AttributeAnchorY;
-      case 16777216: return PartAttributesUpdateFlags.AttributeSizeX;
-      case 33554432: return PartAttributesUpdateFlags.AttributeSizeY;
-      case 67108864: return PartAttributesUpdateFlags.AttributeImgFlipH;
-      case 134217728: return PartAttributesUpdateFlags.AttributeImgFlipV;
-      case 268435456: return PartAttributesUpdateFlags.AttributeUvtX;
-      case 536870912: return PartAttributesUpdateFlags.AttributeUvtY;
-      case 1073741824: return PartAttributesUpdateFlags.AttributeUvrZ;
-      case 2147483648: return PartAttributesUpdateFlags.AttributeUvsX;
-      case 4294967296: return PartAttributesUpdateFlags.AttributeUvsY;
-      case 8589934592: return PartAttributesUpdateFlags.AttributeBoundr;
-      case 17179869184: return PartAttributesUpdateFlags.AttributeMask;
-      case 34359738368: return PartAttributesUpdateFlags.AttributeSkew;
-      case 68719476736: return PartAttributesUpdateFlags.AttributeDeform;
-      case 137438953472: return PartAttributesUpdateFlags.AttributeTexture;
-      case 0: return PartAttributesUpdateFlags._default;
-      default: throw StateError('Invalid value $value for bit flag enum');
+      case 1:
+        return PartAttributesUpdateFlags.AttributeCell;
+      case 2:
+        return PartAttributesUpdateFlags.AttributePosX;
+      case 4:
+        return PartAttributesUpdateFlags.AttributePosY;
+      case 8:
+        return PartAttributesUpdateFlags.AttributePosZ;
+      case 16:
+        return PartAttributesUpdateFlags.AttributeRotX;
+      case 32:
+        return PartAttributesUpdateFlags.AttributeRotY;
+      case 64:
+        return PartAttributesUpdateFlags.AttributeRotZ;
+      case 128:
+        return PartAttributesUpdateFlags.AttributeSclX;
+      case 256:
+        return PartAttributesUpdateFlags.AttributeSclY;
+      case 512:
+        return PartAttributesUpdateFlags.AttributeLosclX;
+      case 1024:
+        return PartAttributesUpdateFlags.AttributeLosclY;
+      case 2048:
+        return PartAttributesUpdateFlags.AttributeAlpha;
+      case 4096:
+        return PartAttributesUpdateFlags.AttributeLoAlpha;
+      case 8192:
+        return PartAttributesUpdateFlags.AttributePrio;
+      case 16384:
+        return PartAttributesUpdateFlags.AttributeFlipH;
+      case 32768:
+        return PartAttributesUpdateFlags.AttributeFlipV;
+      case 65536:
+        return PartAttributesUpdateFlags.AttributeHide;
+      case 131072:
+        return PartAttributesUpdateFlags.AttributePartColor;
+      case 262144:
+        return PartAttributesUpdateFlags.AttributeShader;
+      case 524288:
+        return PartAttributesUpdateFlags.AttributeVertex;
+      case 1048576:
+        return PartAttributesUpdateFlags.AttributePivotX;
+      case 2097152:
+        return PartAttributesUpdateFlags.AttributePivotY;
+      case 4194304:
+        return PartAttributesUpdateFlags.AttributeAnchorX;
+      case 8388608:
+        return PartAttributesUpdateFlags.AttributeAnchorY;
+      case 16777216:
+        return PartAttributesUpdateFlags.AttributeSizeX;
+      case 33554432:
+        return PartAttributesUpdateFlags.AttributeSizeY;
+      case 67108864:
+        return PartAttributesUpdateFlags.AttributeImgFlipH;
+      case 134217728:
+        return PartAttributesUpdateFlags.AttributeImgFlipV;
+      case 268435456:
+        return PartAttributesUpdateFlags.AttributeUvtX;
+      case 536870912:
+        return PartAttributesUpdateFlags.AttributeUvtY;
+      case 1073741824:
+        return PartAttributesUpdateFlags.AttributeUvrZ;
+      case 2147483648:
+        return PartAttributesUpdateFlags.AttributeUvsX;
+      case 4294967296:
+        return PartAttributesUpdateFlags.AttributeUvsY;
+      case 8589934592:
+        return PartAttributesUpdateFlags.AttributeBoundr;
+      case 17179869184:
+        return PartAttributesUpdateFlags.AttributeMask;
+      case 34359738368:
+        return PartAttributesUpdateFlags.AttributeSkew;
+      case 68719476736:
+        return PartAttributesUpdateFlags.AttributeDeform;
+      case 137438953472:
+        return PartAttributesUpdateFlags.AttributeTexture;
+      case 0:
+        return PartAttributesUpdateFlags._default;
+      default:
+        throw StateError('Invalid value $value for bit flag enum');
     }
   }
 
   static PartAttributesUpdateFlags? _createOrNull(int? value) =>
       value == null ? null : PartAttributesUpdateFlags.fromValue(value);
 
-  static const fb.Reader<PartAttributesUpdateFlags> reader = _PartAttributesUpdateFlagsReader();
+  static const fb.Reader<PartAttributesUpdateFlags> reader =
+      _PartAttributesUpdateFlagsReader();
 }
 
-class _PartAttributesUpdateFlagsReader extends fb.Reader<PartAttributesUpdateFlags> {
+class _PartAttributesUpdateFlagsReader
+    extends fb.Reader<PartAttributesUpdateFlags> {
   const _PartAttributesUpdateFlagsReader();
 
   @override
@@ -647,7 +799,9 @@ class _PartAttributesUpdateFlagsReader extends fb.Reader<PartAttributesUpdateFla
 
   @override
   PartAttributesUpdateFlags read(fb.BufferContext bc, int offset) =>
-      PartAttributesUpdateFlags.fromValue(const fb.Uint64Reader().read(bc, offset));
+      PartAttributesUpdateFlags.fromValue(
+        const fb.Uint64Reader().read(bc, offset),
+      );
 }
 
 enum ShapeType {
@@ -662,12 +816,18 @@ enum ShapeType {
 
   factory ShapeType.fromValue(int value) {
     switch (value) {
-      case 0: return ShapeType.Unknown;
-      case 1: return ShapeType.Triangle;
-      case 2: return ShapeType.Rectangle;
-      case 3: return ShapeType.Arrow;
-      case 4: return ShapeType.Star;
-      default: throw StateError('Invalid value $value for bit flag enum');
+      case 0:
+        return ShapeType.Unknown;
+      case 1:
+        return ShapeType.Triangle;
+      case 2:
+        return ShapeType.Rectangle;
+      case 3:
+        return ShapeType.Arrow;
+      case 4:
+        return ShapeType.Star;
+      default:
+        throw StateError('Invalid value $value for bit flag enum');
     }
   }
 
@@ -707,17 +867,28 @@ enum TextAnchor {
 
   factory TextAnchor.fromValue(int value) {
     switch (value) {
-      case 0: return TextAnchor.LT;
-      case 1: return TextAnchor.LC;
-      case 2: return TextAnchor.LB;
-      case 16: return TextAnchor.CT;
-      case 17: return TextAnchor.CC;
-      case 18: return TextAnchor.CB;
-      case 32: return TextAnchor.RT;
-      case 33: return TextAnchor.RC;
-      case 34: return TextAnchor.RB;
-      case 255: return TextAnchor.NO;
-      default: throw StateError('Invalid value $value for bit flag enum');
+      case 0:
+        return TextAnchor.LT;
+      case 1:
+        return TextAnchor.LC;
+      case 2:
+        return TextAnchor.LB;
+      case 16:
+        return TextAnchor.CT;
+      case 17:
+        return TextAnchor.CC;
+      case 18:
+        return TextAnchor.CB;
+      case 32:
+        return TextAnchor.RT;
+      case 33:
+        return TextAnchor.RC;
+      case 34:
+        return TextAnchor.RB;
+      case 255:
+        return TextAnchor.NO;
+      default:
+        throw StateError('Invalid value $value for bit flag enum');
     }
   }
 
@@ -765,25 +936,44 @@ enum PartTypeTypeId {
 
   factory PartTypeTypeId.fromValue(int value) {
     switch (value) {
-      case 0: return PartTypeTypeId.NONE;
-      case 1: return PartTypeTypeId.PartTypeNull;
-      case 2: return PartTypeTypeId.PartTypeNormal;
-      case 3: return PartTypeTypeId.PartTypeShape;
-      case 4: return PartTypeTypeId.PartTypeText;
-      case 5: return PartTypeTypeId.PartTypeNines;
-      case 6: return PartTypeTypeId.PartTypeInstance;
-      case 7: return PartTypeTypeId.PartTypeArmature;
-      case 8: return PartTypeTypeId.PartTypeEffect;
-      case 9: return PartTypeTypeId.PartTypeMesh;
-      case 10: return PartTypeTypeId.PartTypeMovenode;
-      case 11: return PartTypeTypeId.PartTypeConstraint;
-      case 12: return PartTypeTypeId.PartTypeMask;
-      case 13: return PartTypeTypeId.PartTypeJoint;
-      case 14: return PartTypeTypeId.PartTypeBonepoint;
-      case 15: return PartTypeTypeId.PartTypeTransformConstraint;
-      case 16: return PartTypeTypeId.PartTypeCamera;
-      case 17: return PartTypeTypeId.PartTypeAudio;
-      default: throw StateError('Invalid value $value for bit flag enum');
+      case 0:
+        return PartTypeTypeId.NONE;
+      case 1:
+        return PartTypeTypeId.PartTypeNull;
+      case 2:
+        return PartTypeTypeId.PartTypeNormal;
+      case 3:
+        return PartTypeTypeId.PartTypeShape;
+      case 4:
+        return PartTypeTypeId.PartTypeText;
+      case 5:
+        return PartTypeTypeId.PartTypeNines;
+      case 6:
+        return PartTypeTypeId.PartTypeInstance;
+      case 7:
+        return PartTypeTypeId.PartTypeArmature;
+      case 8:
+        return PartTypeTypeId.PartTypeEffect;
+      case 9:
+        return PartTypeTypeId.PartTypeMesh;
+      case 10:
+        return PartTypeTypeId.PartTypeMovenode;
+      case 11:
+        return PartTypeTypeId.PartTypeConstraint;
+      case 12:
+        return PartTypeTypeId.PartTypeMask;
+      case 13:
+        return PartTypeTypeId.PartTypeJoint;
+      case 14:
+        return PartTypeTypeId.PartTypeBonepoint;
+      case 15:
+        return PartTypeTypeId.PartTypeTransformConstraint;
+      case 16:
+        return PartTypeTypeId.PartTypeCamera;
+      case 17:
+        return PartTypeTypeId.PartTypeAudio;
+      default:
+        throw StateError('Invalid value $value for bit flag enum');
     }
   }
 
@@ -831,8 +1021,7 @@ class _Vec2Reader extends fb.TableReader<Vec2> {
   const _Vec2Reader();
 
   @override
-  Vec2 createObject(fb.BufferContext bc, int offset) => 
-    Vec2._(bc, offset);
+  Vec2 createObject(fb.BufferContext bc, int offset) => Vec2._(bc, offset);
 }
 
 class Bounds {
@@ -849,8 +1038,10 @@ class Bounds {
 
   double get left => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 4, 0.0);
   double get top => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 6, 0.0);
-  double get right => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 8, 0.0);
-  double get bottom => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 10, 0.0);
+  double get right =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 8, 0.0);
+  double get bottom =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 10, 0.0);
 
   @override
   String toString() {
@@ -862,8 +1053,7 @@ class _BoundsReader extends fb.TableReader<Bounds> {
   const _BoundsReader();
 
   @override
-  Bounds createObject(fb.BufferContext bc, int offset) => 
-    Bounds._(bc, offset);
+  Bounds createObject(fb.BufferContext bc, int offset) => Bounds._(bc, offset);
 }
 
 class Region {
@@ -893,8 +1083,7 @@ class _RegionReader extends fb.TableReader<Region> {
   const _RegionReader();
 
   @override
-  Region createObject(fb.BufferContext bc, int offset) => 
-    Region._(bc, offset);
+  Region createObject(fb.BufferContext bc, int offset) => Region._(bc, offset);
 }
 
 class MinMax2 {
@@ -912,7 +1101,8 @@ class MinMax2 {
   double get xMin => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 4, 0.0);
   double get yMin => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 6, 0.0);
   double get xMax => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 8, 0.0);
-  double get yMax => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 10, 0.0);
+  double get yMax =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 10, 0.0);
 
   @override
   String toString() {
@@ -924,8 +1114,8 @@ class _MinMax2Reader extends fb.TableReader<MinMax2> {
   const _MinMax2Reader();
 
   @override
-  MinMax2 createObject(fb.BufferContext bc, int offset) => 
-    MinMax2._(bc, offset);
+  MinMax2 createObject(fb.BufferContext bc, int offset) =>
+      MinMax2._(bc, offset);
 }
 
 class U8Color {
@@ -955,8 +1145,8 @@ class _U8ColorReader extends fb.TableReader<U8Color> {
   const _U8ColorReader();
 
   @override
-  U8Color createObject(fb.BufferContext bc, int offset) => 
-    U8Color._(bc, offset);
+  U8Color createObject(fb.BufferContext bc, int offset) =>
+      U8Color._(bc, offset);
 }
 
 class KeyCurve {
@@ -985,8 +1175,8 @@ class _KeyCurveReader extends fb.StructReader<KeyCurve> {
   int get size => 16;
 
   @override
-  KeyCurve createObject(fb.BufferContext bc, int offset) => 
-    KeyCurve._(bc, offset);
+  KeyCurve createObject(fb.BufferContext bc, int offset) =>
+      KeyCurve._(bc, offset);
 }
 
 class NoneValueEntry {
@@ -1011,8 +1201,8 @@ class _NoneValueEntryReader extends fb.TableReader<NoneValueEntry> {
   const _NoneValueEntryReader();
 
   @override
-  NoneValueEntry createObject(fb.BufferContext bc, int offset) => 
-    NoneValueEntry._(bc, offset);
+  NoneValueEntry createObject(fb.BufferContext bc, int offset) =>
+      NoneValueEntry._(bc, offset);
 }
 
 class BoolValueEntry {
@@ -1039,8 +1229,8 @@ class _BoolValueEntryReader extends fb.TableReader<BoolValueEntry> {
   const _BoolValueEntryReader();
 
   @override
-  BoolValueEntry createObject(fb.BufferContext bc, int offset) => 
-    BoolValueEntry._(bc, offset);
+  BoolValueEntry createObject(fb.BufferContext bc, int offset) =>
+      BoolValueEntry._(bc, offset);
 }
 
 class IntValueEntry {
@@ -1067,8 +1257,8 @@ class _IntValueEntryReader extends fb.TableReader<IntValueEntry> {
   const _IntValueEntryReader();
 
   @override
-  IntValueEntry createObject(fb.BufferContext bc, int offset) => 
-    IntValueEntry._(bc, offset);
+  IntValueEntry createObject(fb.BufferContext bc, int offset) =>
+      IntValueEntry._(bc, offset);
 }
 
 class FloatValueEntry {
@@ -1083,7 +1273,8 @@ class FloatValueEntry {
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  double get value => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 4, 0.0);
+  double get value =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 4, 0.0);
 
   @override
   String toString() {
@@ -1095,8 +1286,8 @@ class _FloatValueEntryReader extends fb.TableReader<FloatValueEntry> {
   const _FloatValueEntryReader();
 
   @override
-  FloatValueEntry createObject(fb.BufferContext bc, int offset) => 
-    FloatValueEntry._(bc, offset);
+  FloatValueEntry createObject(fb.BufferContext bc, int offset) =>
+      FloatValueEntry._(bc, offset);
 }
 
 class StringValueEntry {
@@ -1111,7 +1302,8 @@ class StringValueEntry {
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  String? get value => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get value =>
+      const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
 
   @override
   String toString() {
@@ -1123,8 +1315,8 @@ class _StringValueEntryReader extends fb.TableReader<StringValueEntry> {
   const _StringValueEntryReader();
 
   @override
-  StringValueEntry createObject(fb.BufferContext bc, int offset) => 
-    StringValueEntry._(bc, offset);
+  StringValueEntry createObject(fb.BufferContext bc, int offset) =>
+      StringValueEntry._(bc, offset);
 }
 
 class Vec2ValueEntry {
@@ -1151,8 +1343,8 @@ class _Vec2ValueEntryReader extends fb.TableReader<Vec2ValueEntry> {
   const _Vec2ValueEntryReader();
 
   @override
-  Vec2ValueEntry createObject(fb.BufferContext bc, int offset) => 
-    Vec2ValueEntry._(bc, offset);
+  Vec2ValueEntry createObject(fb.BufferContext bc, int offset) =>
+      Vec2ValueEntry._(bc, offset);
 }
 
 class MinMax2ValueEntry {
@@ -1179,8 +1371,8 @@ class _MinMax2ValueEntryReader extends fb.TableReader<MinMax2ValueEntry> {
   const _MinMax2ValueEntryReader();
 
   @override
-  MinMax2ValueEntry createObject(fb.BufferContext bc, int offset) => 
-    MinMax2ValueEntry._(bc, offset);
+  MinMax2ValueEntry createObject(fb.BufferContext bc, int offset) =>
+      MinMax2ValueEntry._(bc, offset);
 }
 
 class EventUserData {
@@ -1196,7 +1388,8 @@ class EventUserData {
   final int _bcOffset;
 
   int get partIndex => const fb.Uint16Reader().vTableGet(_bc, _bcOffset, 4, 0);
-  PartAttributeUserData? get value => PartAttributeUserData.reader.vTableGetNullable(_bc, _bcOffset, 6);
+  PartAttributeUserData? get value =>
+      PartAttributeUserData.reader.vTableGetNullable(_bc, _bcOffset, 6);
 
   @override
   String toString() {
@@ -1208,8 +1401,8 @@ class _EventUserDataReader extends fb.TableReader<EventUserData> {
   const _EventUserDataReader();
 
   @override
-  EventUserData createObject(fb.BufferContext bc, int offset) => 
-    EventUserData._(bc, offset);
+  EventUserData createObject(fb.BufferContext bc, int offset) =>
+      EventUserData._(bc, offset);
 }
 
 class EventSignal {
@@ -1225,7 +1418,8 @@ class EventSignal {
   final int _bcOffset;
 
   int get partIndex => const fb.Uint16Reader().vTableGet(_bc, _bcOffset, 4, 0);
-  PartAttributeSignal? get value => PartAttributeSignal.reader.vTableGetNullable(_bc, _bcOffset, 6);
+  PartAttributeSignal? get value =>
+      PartAttributeSignal.reader.vTableGetNullable(_bc, _bcOffset, 6);
 
   @override
   String toString() {
@@ -1237,8 +1431,8 @@ class _EventSignalReader extends fb.TableReader<EventSignal> {
   const _EventSignalReader();
 
   @override
-  EventSignal createObject(fb.BufferContext bc, int offset) => 
-    EventSignal._(bc, offset);
+  EventSignal createObject(fb.BufferContext bc, int offset) =>
+      EventSignal._(bc, offset);
 }
 
 class EventAudio {
@@ -1254,7 +1448,8 @@ class EventAudio {
   final int _bcOffset;
 
   int get partIndex => const fb.Uint16Reader().vTableGet(_bc, _bcOffset, 4, 0);
-  PartAttributeAudio? get value => PartAttributeAudio.reader.vTableGetNullable(_bc, _bcOffset, 6);
+  PartAttributeAudio? get value =>
+      PartAttributeAudio.reader.vTableGetNullable(_bc, _bcOffset, 6);
 
   @override
   String toString() {
@@ -1266,8 +1461,8 @@ class _EventAudioReader extends fb.TableReader<EventAudio> {
   const _EventAudioReader();
 
   @override
-  EventAudio createObject(fb.BufferContext bc, int offset) => 
-    EventAudio._(bc, offset);
+  EventAudio createObject(fb.BufferContext bc, int offset) =>
+      EventAudio._(bc, offset);
 }
 
 class EventInstance {
@@ -1283,7 +1478,8 @@ class EventInstance {
   final int _bcOffset;
 
   int get partIndex => const fb.Uint16Reader().vTableGet(_bc, _bcOffset, 4, 0);
-  PartAttributeInstance? get value => PartAttributeInstance.reader.vTableGetNullable(_bc, _bcOffset, 6);
+  PartAttributeInstance? get value =>
+      PartAttributeInstance.reader.vTableGetNullable(_bc, _bcOffset, 6);
 
   @override
   String toString() {
@@ -1295,8 +1491,8 @@ class _EventInstanceReader extends fb.TableReader<EventInstance> {
   const _EventInstanceReader();
 
   @override
-  EventInstance createObject(fb.BufferContext bc, int offset) => 
-    EventInstance._(bc, offset);
+  EventInstance createObject(fb.BufferContext bc, int offset) =>
+      EventInstance._(bc, offset);
 }
 
 class EventEffect {
@@ -1312,7 +1508,8 @@ class EventEffect {
   final int _bcOffset;
 
   int get partIndex => const fb.Uint16Reader().vTableGet(_bc, _bcOffset, 4, 0);
-  PartAttributeEffect? get value => PartAttributeEffect.reader.vTableGetNullable(_bc, _bcOffset, 6);
+  PartAttributeEffect? get value =>
+      PartAttributeEffect.reader.vTableGetNullable(_bc, _bcOffset, 6);
 
   @override
   String toString() {
@@ -1324,8 +1521,8 @@ class _EventEffectReader extends fb.TableReader<EventEffect> {
   const _EventEffectReader();
 
   @override
-  EventEffect createObject(fb.BufferContext bc, int offset) => 
-    EventEffect._(bc, offset);
+  EventEffect createObject(fb.BufferContext bc, int offset) =>
+      EventEffect._(bc, offset);
 }
 
 class EventsPerFrame {
@@ -1341,11 +1538,21 @@ class EventsPerFrame {
   final int _bcOffset;
 
   int get frameIndex => const fb.Uint16Reader().vTableGet(_bc, _bcOffset, 4, 0);
-  List<EventUserData>? get users => const fb.ListReader<EventUserData>(EventUserData.reader).vTableGetNullable(_bc, _bcOffset, 6);
-  List<EventSignal>? get signals => const fb.ListReader<EventSignal>(EventSignal.reader).vTableGetNullable(_bc, _bcOffset, 8);
-  List<EventAudio>? get audios => const fb.ListReader<EventAudio>(EventAudio.reader).vTableGetNullable(_bc, _bcOffset, 10);
-  List<EventInstance>? get instances => const fb.ListReader<EventInstance>(EventInstance.reader).vTableGetNullable(_bc, _bcOffset, 12);
-  List<EventEffect>? get effects => const fb.ListReader<EventEffect>(EventEffect.reader).vTableGetNullable(_bc, _bcOffset, 14);
+  List<EventUserData>? get users => const fb.ListReader<EventUserData>(
+    EventUserData.reader,
+  ).vTableGetNullable(_bc, _bcOffset, 6);
+  List<EventSignal>? get signals => const fb.ListReader<EventSignal>(
+    EventSignal.reader,
+  ).vTableGetNullable(_bc, _bcOffset, 8);
+  List<EventAudio>? get audios => const fb.ListReader<EventAudio>(
+    EventAudio.reader,
+  ).vTableGetNullable(_bc, _bcOffset, 10);
+  List<EventInstance>? get instances => const fb.ListReader<EventInstance>(
+    EventInstance.reader,
+  ).vTableGetNullable(_bc, _bcOffset, 12);
+  List<EventEffect>? get effects => const fb.ListReader<EventEffect>(
+    EventEffect.reader,
+  ).vTableGetNullable(_bc, _bcOffset, 14);
 
   @override
   String toString() {
@@ -1357,8 +1564,8 @@ class _EventsPerFrameReader extends fb.TableReader<EventsPerFrame> {
   const _EventsPerFrameReader();
 
   @override
-  EventsPerFrame createObject(fb.BufferContext bc, int offset) => 
-    EventsPerFrame._(bc, offset);
+  EventsPerFrame createObject(fb.BufferContext bc, int offset) =>
+      EventsPerFrame._(bc, offset);
 }
 
 class Cell {
@@ -1374,13 +1581,21 @@ class Cell {
   final int _bcOffset;
 
   int get nameHash => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 4, 0);
-  String? get name => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get name =>
+      const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
   Region? get region => Region.reader.vTableGetNullable(_bc, _bcOffset, 8);
   Vec2? get pivot => Vec2.reader.vTableGetNullable(_bc, _bcOffset, 10);
-  bool get rotated => const fb.BoolReader().vTableGet(_bc, _bcOffset, 12, false);
-  List<double>? get tableCoordX => const fb.ListReader<double>(fb.Float32Reader()).vTableGetNullable(_bc, _bcOffset, 14);
-  List<double>? get tableCoordY => const fb.ListReader<double>(fb.Float32Reader()).vTableGetNullable(_bc, _bcOffset, 16);
-  List<int>? get tableIndexVertex => const fb.ListReader<int>(fb.Uint16Reader()).vTableGetNullable(_bc, _bcOffset, 18);
+  bool get rotated =>
+      const fb.BoolReader().vTableGet(_bc, _bcOffset, 12, false);
+  List<double>? get tableCoordX => const fb.ListReader<double>(
+    fb.Float32Reader(),
+  ).vTableGetNullable(_bc, _bcOffset, 14);
+  List<double>? get tableCoordY => const fb.ListReader<double>(
+    fb.Float32Reader(),
+  ).vTableGetNullable(_bc, _bcOffset, 16);
+  List<int>? get tableIndexVertex => const fb.ListReader<int>(
+    fb.Uint16Reader(),
+  ).vTableGetNullable(_bc, _bcOffset, 18);
 
   @override
   String toString() {
@@ -1392,8 +1607,7 @@ class _CellReader extends fb.TableReader<Cell> {
   const _CellReader();
 
   @override
-  Cell createObject(fb.BufferContext bc, int offset) => 
-    Cell._(bc, offset);
+  Cell createObject(fb.BufferContext bc, int offset) => Cell._(bc, offset);
 }
 
 class CellMap {
@@ -1409,13 +1623,22 @@ class CellMap {
   final int _bcOffset;
 
   int get nameHash => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 4, 0);
-  String? get name => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
-  String? get imagePath => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
-  int get imagePathHash => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 10, 0);
+  String? get name =>
+      const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get imagePath =>
+      const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  int get imagePathHash =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 10, 0);
   Vec2? get sizeOriginal => Vec2.reader.vTableGetNullable(_bc, _bcOffset, 12);
-  TexWrapMode get wrapMode => TexWrapMode.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 14, 0));
-  TexFilterMode get filterMode => TexFilterMode.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 16, 0));
-  List<Cell>? get cells => const fb.ListReader<Cell>(Cell.reader).vTableGetNullable(_bc, _bcOffset, 18);
+  TexWrapMode get wrapMode => TexWrapMode.fromValue(
+    const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 14, 0),
+  );
+  TexFilterMode get filterMode => TexFilterMode.fromValue(
+    const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 16, 0),
+  );
+  List<Cell>? get cells => const fb.ListReader<Cell>(
+    Cell.reader,
+  ).vTableGetNullable(_bc, _bcOffset, 18);
 
   @override
   String toString() {
@@ -1427,8 +1650,8 @@ class _CellMapReader extends fb.TableReader<CellMap> {
   const _CellMapReader();
 
   @override
-  CellMap createObject(fb.BufferContext bc, int offset) => 
-    CellMap._(bc, offset);
+  CellMap createObject(fb.BufferContext bc, int offset) =>
+      CellMap._(bc, offset);
 }
 
 class EffectParticlePointGravity {
@@ -1438,13 +1661,15 @@ class EffectParticlePointGravity {
     return reader.read(rootRef, 0);
   }
 
-  static const fb.Reader<EffectParticlePointGravity> reader = _EffectParticlePointGravityReader();
+  static const fb.Reader<EffectParticlePointGravity> reader =
+      _EffectParticlePointGravityReader();
 
   final fb.BufferContext _bc;
   final int _bcOffset;
 
   Vec2? get position => Vec2.reader.vTableGetNullable(_bc, _bcOffset, 4);
-  double get power => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 6, 0.0);
+  double get power =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 6, 0.0);
 
   @override
   String toString() {
@@ -1452,12 +1677,13 @@ class EffectParticlePointGravity {
   }
 }
 
-class _EffectParticlePointGravityReader extends fb.TableReader<EffectParticlePointGravity> {
+class _EffectParticlePointGravityReader
+    extends fb.TableReader<EffectParticlePointGravity> {
   const _EffectParticlePointGravityReader();
 
   @override
-  EffectParticlePointGravity createObject(fb.BufferContext bc, int offset) => 
-    EffectParticlePointGravity._(bc, offset);
+  EffectParticlePointGravity createObject(fb.BufferContext bc, int offset) =>
+      EffectParticlePointGravity._(bc, offset);
 }
 
 class MinMax2AndVec2ValueTable {
@@ -1467,13 +1693,15 @@ class MinMax2AndVec2ValueTable {
     return reader.read(rootRef, 0);
   }
 
-  static const fb.Reader<MinMax2AndVec2ValueTable> reader = _MinMax2AndVec2ValueTableReader();
+  static const fb.Reader<MinMax2AndVec2ValueTable> reader =
+      _MinMax2AndVec2ValueTableReader();
 
   final fb.BufferContext _bc;
   final int _bcOffset;
 
   MinMax2? get size => MinMax2.reader.vTableGetNullable(_bc, _bcOffset, 4);
-  Vec2? get scaleFactorValue => Vec2.reader.vTableGetNullable(_bc, _bcOffset, 6);
+  Vec2? get scaleFactorValue =>
+      Vec2.reader.vTableGetNullable(_bc, _bcOffset, 6);
 
   @override
   String toString() {
@@ -1481,12 +1709,13 @@ class MinMax2AndVec2ValueTable {
   }
 }
 
-class _MinMax2AndVec2ValueTableReader extends fb.TableReader<MinMax2AndVec2ValueTable> {
+class _MinMax2AndVec2ValueTableReader
+    extends fb.TableReader<MinMax2AndVec2ValueTable> {
   const _MinMax2AndVec2ValueTableReader();
 
   @override
-  MinMax2AndVec2ValueTable createObject(fb.BufferContext bc, int offset) => 
-    MinMax2AndVec2ValueTable._(bc, offset);
+  MinMax2AndVec2ValueTable createObject(fb.BufferContext bc, int offset) =>
+      MinMax2AndVec2ValueTable._(bc, offset);
 }
 
 class EffectParticleElementTransColor {
@@ -1496,13 +1725,16 @@ class EffectParticleElementTransColor {
     return reader.read(rootRef, 0);
   }
 
-  static const fb.Reader<EffectParticleElementTransColor> reader = _EffectParticleElementTransColorReader();
+  static const fb.Reader<EffectParticleElementTransColor> reader =
+      _EffectParticleElementTransColorReader();
 
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  int get colorMinValue => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 4, 0);
-  int get colorMaxValue => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 6, 0);
+  int get colorMinValue =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 4, 0);
+  int get colorMaxValue =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 6, 0);
 
   @override
   String toString() {
@@ -1510,12 +1742,15 @@ class EffectParticleElementTransColor {
   }
 }
 
-class _EffectParticleElementTransColorReader extends fb.TableReader<EffectParticleElementTransColor> {
+class _EffectParticleElementTransColorReader
+    extends fb.TableReader<EffectParticleElementTransColor> {
   const _EffectParticleElementTransColorReader();
 
   @override
-  EffectParticleElementTransColor createObject(fb.BufferContext bc, int offset) => 
-    EffectParticleElementTransColor._(bc, offset);
+  EffectParticleElementTransColor createObject(
+    fb.BufferContext bc,
+    int offset,
+  ) => EffectParticleElementTransColor._(bc, offset);
 }
 
 class EffectParticleElementInitColor {
@@ -1525,13 +1760,16 @@ class EffectParticleElementInitColor {
     return reader.read(rootRef, 0);
   }
 
-  static const fb.Reader<EffectParticleElementInitColor> reader = _EffectParticleElementInitColorReader();
+  static const fb.Reader<EffectParticleElementInitColor> reader =
+      _EffectParticleElementInitColorReader();
 
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  int get colorMinValue => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 4, 0);
-  int get colorMaxValue => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 6, 0);
+  int get colorMinValue =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 4, 0);
+  int get colorMaxValue =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 6, 0);
 
   @override
   String toString() {
@@ -1539,12 +1777,15 @@ class EffectParticleElementInitColor {
   }
 }
 
-class _EffectParticleElementInitColorReader extends fb.TableReader<EffectParticleElementInitColor> {
+class _EffectParticleElementInitColorReader
+    extends fb.TableReader<EffectParticleElementInitColor> {
   const _EffectParticleElementInitColorReader();
 
   @override
-  EffectParticleElementInitColor createObject(fb.BufferContext bc, int offset) => 
-    EffectParticleElementInitColor._(bc, offset);
+  EffectParticleElementInitColor createObject(
+    fb.BufferContext bc,
+    int offset,
+  ) => EffectParticleElementInitColor._(bc, offset);
 }
 
 class EffectParticleElementRotationTrans {
@@ -1554,13 +1795,16 @@ class EffectParticleElementRotationTrans {
     return reader.read(rootRef, 0);
   }
 
-  static const fb.Reader<EffectParticleElementRotationTrans> reader = _EffectParticleElementRotationTransReader();
+  static const fb.Reader<EffectParticleElementRotationTrans> reader =
+      _EffectParticleElementRotationTransReader();
 
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  double get rotationFactor => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 4, 0.0);
-  double get endLifeTimePer => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 6, 0.0);
+  double get rotationFactor =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 4, 0.0);
+  double get endLifeTimePer =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 6, 0.0);
 
   @override
   String toString() {
@@ -1568,12 +1812,15 @@ class EffectParticleElementRotationTrans {
   }
 }
 
-class _EffectParticleElementRotationTransReader extends fb.TableReader<EffectParticleElementRotationTrans> {
+class _EffectParticleElementRotationTransReader
+    extends fb.TableReader<EffectParticleElementRotationTrans> {
   const _EffectParticleElementRotationTransReader();
 
   @override
-  EffectParticleElementRotationTrans createObject(fb.BufferContext bc, int offset) => 
-    EffectParticleElementRotationTrans._(bc, offset);
+  EffectParticleElementRotationTrans createObject(
+    fb.BufferContext bc,
+    int offset,
+  ) => EffectParticleElementRotationTrans._(bc, offset);
 }
 
 class EffectParticleElementRotation {
@@ -1583,13 +1830,15 @@ class EffectParticleElementRotation {
     return reader.read(rootRef, 0);
   }
 
-  static const fb.Reader<EffectParticleElementRotation> reader = _EffectParticleElementRotationReader();
+  static const fb.Reader<EffectParticleElementRotation> reader =
+      _EffectParticleElementRotationReader();
 
   final fb.BufferContext _bc;
   final int _bcOffset;
 
   Vec2? get rotationValue => Vec2.reader.vTableGetNullable(_bc, _bcOffset, 4);
-  Vec2? get rotationAddValue => Vec2.reader.vTableGetNullable(_bc, _bcOffset, 6);
+  Vec2? get rotationAddValue =>
+      Vec2.reader.vTableGetNullable(_bc, _bcOffset, 6);
 
   @override
   String toString() {
@@ -1597,12 +1846,13 @@ class EffectParticleElementRotation {
   }
 }
 
-class _EffectParticleElementRotationReader extends fb.TableReader<EffectParticleElementRotation> {
+class _EffectParticleElementRotationReader
+    extends fb.TableReader<EffectParticleElementRotation> {
   const _EffectParticleElementRotationReader();
 
   @override
-  EffectParticleElementRotation createObject(fb.BufferContext bc, int offset) => 
-    EffectParticleElementRotation._(bc, offset);
+  EffectParticleElementRotation createObject(fb.BufferContext bc, int offset) =>
+      EffectParticleElementRotation._(bc, offset);
 }
 
 class EffectParticleElementBasic {
@@ -1612,22 +1862,31 @@ class EffectParticleElementBasic {
     return reader.read(rootRef, 0);
   }
 
-  static const fb.Reader<EffectParticleElementBasic> reader = _EffectParticleElementBasicReader();
+  static const fb.Reader<EffectParticleElementBasic> reader =
+      _EffectParticleElementBasicReader();
 
   final fb.BufferContext _bc;
   final int _bcOffset;
 
   int get priority => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 4, 0);
-  int get maximumParticle => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 6, 0);
-  int get attimeCreate => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 8, 0);
+  int get maximumParticle =>
+      const fb.Int32Reader().vTableGet(_bc, _bcOffset, 6, 0);
+  int get attimeCreate =>
+      const fb.Int32Reader().vTableGet(_bc, _bcOffset, 8, 0);
   int get interval => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 10, 0);
   int get lifetime => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 12, 0);
-  double get speedMinValue => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 14, 0.0);
-  double get speedMaxValue => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 16, 0.0);
-  int get lifespanMinValue => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 18, 0);
-  int get lifespanMaxValue => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 20, 0);
-  double get angle => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 22, 0.0);
-  double get angleVariance => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 24, 0.0);
+  double get speedMinValue =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 14, 0.0);
+  double get speedMaxValue =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 16, 0.0);
+  int get lifespanMinValue =>
+      const fb.Int32Reader().vTableGet(_bc, _bcOffset, 18, 0);
+  int get lifespanMaxValue =>
+      const fb.Int32Reader().vTableGet(_bc, _bcOffset, 20, 0);
+  double get angle =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 22, 0.0);
+  double get angleVariance =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 24, 0.0);
 
   @override
   String toString() {
@@ -1635,12 +1894,13 @@ class EffectParticleElementBasic {
   }
 }
 
-class _EffectParticleElementBasicReader extends fb.TableReader<EffectParticleElementBasic> {
+class _EffectParticleElementBasicReader
+    extends fb.TableReader<EffectParticleElementBasic> {
   const _EffectParticleElementBasicReader();
 
   @override
-  EffectParticleElementBasic createObject(fb.BufferContext bc, int offset) => 
-    EffectParticleElementBasic._(bc, offset);
+  EffectParticleElementBasic createObject(fb.BufferContext bc, int offset) =>
+      EffectParticleElementBasic._(bc, offset);
 }
 
 class EffectNodeBehaviorWrapper {
@@ -1650,32 +1910,86 @@ class EffectNodeBehaviorWrapper {
     return reader.read(rootRef, 0);
   }
 
-  static const fb.Reader<EffectNodeBehaviorWrapper> reader = _EffectNodeBehaviorWrapperReader();
+  static const fb.Reader<EffectNodeBehaviorWrapper> reader =
+      _EffectNodeBehaviorWrapperReader();
 
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  EffectNodeBehaviorTypeId? get valueType => EffectNodeBehaviorTypeId._createOrNull(const fb.Uint8Reader().vTableGetNullable(_bc, _bcOffset, 4));
+  EffectNodeBehaviorTypeId? get valueType =>
+      EffectNodeBehaviorTypeId._createOrNull(
+        const fb.Uint8Reader().vTableGetNullable(_bc, _bcOffset, 4),
+      );
   dynamic get value {
     switch (valueType?.value) {
-      case 1: return EffectParticleElementBasic.reader.vTableGetNullable(_bc, _bcOffset, 6);
-      case 2: return IntValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 6);
-      case 3: return IntValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 6);
-      case 4: return Vec2ValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 6);
-      case 5: return MinMax2ValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 6);
-      case 6: return EffectParticleElementRotation.reader.vTableGetNullable(_bc, _bcOffset, 6);
-      case 7: return EffectParticleElementRotationTrans.reader.vTableGetNullable(_bc, _bcOffset, 6);
-      case 8: return Vec2ValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 6);
-      case 9: return Vec2ValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 6);
-      case 10: return EffectParticleElementInitColor.reader.vTableGetNullable(_bc, _bcOffset, 6);
-      case 11: return EffectParticleElementTransColor.reader.vTableGetNullable(_bc, _bcOffset, 6);
-      case 12: return Vec2ValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 6);
-      case 13: return MinMax2AndVec2ValueTable.reader.vTableGetNullable(_bc, _bcOffset, 6);
-      case 14: return MinMax2AndVec2ValueTable.reader.vTableGetNullable(_bc, _bcOffset, 6);
-      case 15: return EffectParticlePointGravity.reader.vTableGetNullable(_bc, _bcOffset, 6);
-      case 16: return FloatValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 6);
-      case 17: return IntValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 6);
-      default: return null;
+      case 1:
+        return EffectParticleElementBasic.reader.vTableGetNullable(
+          _bc,
+          _bcOffset,
+          6,
+        );
+      case 2:
+        return IntValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 6);
+      case 3:
+        return IntValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 6);
+      case 4:
+        return Vec2ValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 6);
+      case 5:
+        return MinMax2ValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 6);
+      case 6:
+        return EffectParticleElementRotation.reader.vTableGetNullable(
+          _bc,
+          _bcOffset,
+          6,
+        );
+      case 7:
+        return EffectParticleElementRotationTrans.reader.vTableGetNullable(
+          _bc,
+          _bcOffset,
+          6,
+        );
+      case 8:
+        return Vec2ValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 6);
+      case 9:
+        return Vec2ValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 6);
+      case 10:
+        return EffectParticleElementInitColor.reader.vTableGetNullable(
+          _bc,
+          _bcOffset,
+          6,
+        );
+      case 11:
+        return EffectParticleElementTransColor.reader.vTableGetNullable(
+          _bc,
+          _bcOffset,
+          6,
+        );
+      case 12:
+        return Vec2ValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 6);
+      case 13:
+        return MinMax2AndVec2ValueTable.reader.vTableGetNullable(
+          _bc,
+          _bcOffset,
+          6,
+        );
+      case 14:
+        return MinMax2AndVec2ValueTable.reader.vTableGetNullable(
+          _bc,
+          _bcOffset,
+          6,
+        );
+      case 15:
+        return EffectParticlePointGravity.reader.vTableGetNullable(
+          _bc,
+          _bcOffset,
+          6,
+        );
+      case 16:
+        return FloatValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 6);
+      case 17:
+        return IntValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 6);
+      default:
+        return null;
     }
   }
 
@@ -1685,12 +1999,13 @@ class EffectNodeBehaviorWrapper {
   }
 }
 
-class _EffectNodeBehaviorWrapperReader extends fb.TableReader<EffectNodeBehaviorWrapper> {
+class _EffectNodeBehaviorWrapperReader
+    extends fb.TableReader<EffectNodeBehaviorWrapper> {
   const _EffectNodeBehaviorWrapperReader();
 
   @override
-  EffectNodeBehaviorWrapper createObject(fb.BufferContext bc, int offset) => 
-    EffectNodeBehaviorWrapper._(bc, offset);
+  EffectNodeBehaviorWrapper createObject(fb.BufferContext bc, int offset) =>
+      EffectNodeBehaviorWrapper._(bc, offset);
 }
 
 class EffectNode {
@@ -1707,11 +2022,20 @@ class EffectNode {
 
   int get index => const fb.Int16Reader().vTableGet(_bc, _bcOffset, 4, 0);
   int get parentIndex => const fb.Int16Reader().vTableGet(_bc, _bcOffset, 6, 0);
-  EffectNodeType get effectNodeType => EffectNodeType.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 8, 0));
-  int get cellNameHash => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 10, 0);
-  int get cellMapNameHash => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 12, 0);
-  RenderBlendType get blendType => RenderBlendType.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 14, 0));
-  List<EffectNodeBehaviorWrapper>? get behavior => const fb.ListReader<EffectNodeBehaviorWrapper>(EffectNodeBehaviorWrapper.reader).vTableGetNullable(_bc, _bcOffset, 16);
+  EffectNodeType get effectNodeType => EffectNodeType.fromValue(
+    const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 8, 0),
+  );
+  int get cellNameHash =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 10, 0);
+  int get cellMapNameHash =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 12, 0);
+  RenderBlendType get blendType => RenderBlendType.fromValue(
+    const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 14, 0),
+  );
+  List<EffectNodeBehaviorWrapper>? get behavior =>
+      const fb.ListReader<EffectNodeBehaviorWrapper>(
+        EffectNodeBehaviorWrapper.reader,
+      ).vTableGetNullable(_bc, _bcOffset, 16);
 
   @override
   String toString() {
@@ -1723,8 +2047,8 @@ class _EffectNodeReader extends fb.TableReader<EffectNode> {
   const _EffectNodeReader();
 
   @override
-  EffectNode createObject(fb.BufferContext bc, int offset) => 
-    EffectNode._(bc, offset);
+  EffectNode createObject(fb.BufferContext bc, int offset) =>
+      EffectNode._(bc, offset);
 }
 
 class Effect {
@@ -1740,12 +2064,17 @@ class Effect {
   final int _bcOffset;
 
   int get nameHash => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 4, 0);
-  String? get name => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get name =>
+      const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
   int get fps => const fb.Int16Reader().vTableGet(_bc, _bcOffset, 8, 0);
-  bool get isLockRandSeed => const fb.BoolReader().vTableGet(_bc, _bcOffset, 10, false);
-  int get lockRandSeed => const fb.Int16Reader().vTableGet(_bc, _bcOffset, 12, 0);
+  bool get isLockRandSeed =>
+      const fb.BoolReader().vTableGet(_bc, _bcOffset, 10, false);
+  int get lockRandSeed =>
+      const fb.Int16Reader().vTableGet(_bc, _bcOffset, 12, 0);
   Vec2? get layoutScale => Vec2.reader.vTableGetNullable(_bc, _bcOffset, 14);
-  List<EffectNode>? get effectNode => const fb.ListReader<EffectNode>(EffectNode.reader).vTableGetNullable(_bc, _bcOffset, 16);
+  List<EffectNode>? get effectNode => const fb.ListReader<EffectNode>(
+    EffectNode.reader,
+  ).vTableGetNullable(_bc, _bcOffset, 16);
 
   @override
   String toString() {
@@ -1757,8 +2086,7 @@ class _EffectReader extends fb.TableReader<Effect> {
   const _EffectReader();
 
   @override
-  Effect createObject(fb.BufferContext bc, int offset) => 
-    Effect._(bc, offset);
+  Effect createObject(fb.BufferContext bc, int offset) => Effect._(bc, offset);
 }
 
 class SoundFile {
@@ -1774,9 +2102,12 @@ class SoundFile {
   final int _bcOffset;
 
   int get nameHash => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 4, 0);
-  String? get name => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
-  String? get filePath => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
-  int get filePathHash => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 10, 0);
+  String? get name =>
+      const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get filePath =>
+      const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  int get filePathHash =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 10, 0);
   int get timeTotal => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 12, 0);
 
   @override
@@ -1789,8 +2120,8 @@ class _SoundFileReader extends fb.TableReader<SoundFile> {
   const _SoundFileReader();
 
   @override
-  SoundFile createObject(fb.BufferContext bc, int offset) => 
-    SoundFile._(bc, offset);
+  SoundFile createObject(fb.BufferContext bc, int offset) =>
+      SoundFile._(bc, offset);
 }
 
 class SoundList {
@@ -1806,8 +2137,11 @@ class SoundList {
   final int _bcOffset;
 
   int get nameHash => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 4, 0);
-  String? get name => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
-  List<SoundFile>? get tableData => const fb.ListReader<SoundFile>(SoundFile.reader).vTableGetNullable(_bc, _bcOffset, 8);
+  String? get name =>
+      const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  List<SoundFile>? get tableData => const fb.ListReader<SoundFile>(
+    SoundFile.reader,
+  ).vTableGetNullable(_bc, _bcOffset, 8);
 
   @override
   String toString() {
@@ -1819,8 +2153,8 @@ class _SoundListReader extends fb.TableReader<SoundList> {
   const _SoundListReader();
 
   @override
-  SoundList createObject(fb.BufferContext bc, int offset) => 
-    SoundList._(bc, offset);
+  SoundList createObject(fb.BufferContext bc, int offset) =>
+      SoundList._(bc, offset);
 }
 
 class FontGlyphBitmap {
@@ -1838,8 +2172,10 @@ class FontGlyphBitmap {
   int get id => const fb.Uint16Reader().vTableGet(_bc, _bcOffset, 4, 0);
   Region? get atlas => Region.reader.vTableGetNullable(_bc, _bcOffset, 6);
   Vec2? get offset => Vec2.reader.vTableGetNullable(_bc, _bcOffset, 8);
-  double get widthAdvance => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 10, 0.0);
-  String? get text => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  double get widthAdvance =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 10, 0.0);
+  String? get text =>
+      const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
   int get page => const fb.Int8Reader().vTableGet(_bc, _bcOffset, 14, 0);
   int get channel => const fb.Int8Reader().vTableGet(_bc, _bcOffset, 16, 0);
 
@@ -1853,8 +2189,8 @@ class _FontGlyphBitmapReader extends fb.TableReader<FontGlyphBitmap> {
   const _FontGlyphBitmapReader();
 
   @override
-  FontGlyphBitmap createObject(fb.BufferContext bc, int offset) => 
-    FontGlyphBitmap._(bc, offset);
+  FontGlyphBitmap createObject(fb.BufferContext bc, int offset) =>
+      FontGlyphBitmap._(bc, offset);
 }
 
 class FontBitmap {
@@ -1870,8 +2206,10 @@ class FontBitmap {
   final int _bcOffset;
 
   int get nameHash => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 4, 0);
-  String? get name => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
-  String? get nameFace => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  String? get name =>
+      const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get nameFace =>
+      const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
   int get size => const fb.Uint16Reader().vTableGet(_bc, _bcOffset, 10, 0);
   int get paddingL => const fb.Uint16Reader().vTableGet(_bc, _bcOffset, 12, 0);
   int get paddingR => const fb.Uint16Reader().vTableGet(_bc, _bcOffset, 14, 0);
@@ -1881,10 +2219,17 @@ class FontBitmap {
   int get heightLine => const fb.Int16Reader().vTableGet(_bc, _bcOffset, 22, 0);
   Vec2? get scale => Vec2.reader.vTableGetNullable(_bc, _bcOffset, 24);
   Vec2? get spacing => Vec2.reader.vTableGetNullable(_bc, _bcOffset, 26);
-  Vec2? get sizeTextureOriginal => Vec2.reader.vTableGetNullable(_bc, _bcOffset, 28);
-  List<String>? get nameTexture => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 30);
-  List<int>? get nameTextureHash => const fb.ListReader<int>(fb.Uint32Reader()).vTableGetNullable(_bc, _bcOffset, 32);
-  List<FontGlyphBitmap>? get tableData => const fb.ListReader<FontGlyphBitmap>(FontGlyphBitmap.reader).vTableGetNullable(_bc, _bcOffset, 34);
+  Vec2? get sizeTextureOriginal =>
+      Vec2.reader.vTableGetNullable(_bc, _bcOffset, 28);
+  List<String>? get nameTexture => const fb.ListReader<String>(
+    fb.StringReader(),
+  ).vTableGetNullable(_bc, _bcOffset, 30);
+  List<int>? get nameTextureHash => const fb.ListReader<int>(
+    fb.Uint32Reader(),
+  ).vTableGetNullable(_bc, _bcOffset, 32);
+  List<FontGlyphBitmap>? get tableData => const fb.ListReader<FontGlyphBitmap>(
+    FontGlyphBitmap.reader,
+  ).vTableGetNullable(_bc, _bcOffset, 34);
 
   @override
   String toString() {
@@ -1896,8 +2241,8 @@ class _FontBitmapReader extends fb.TableReader<FontBitmap> {
   const _FontBitmapReader();
 
   @override
-  FontBitmap createObject(fb.BufferContext bc, int offset) => 
-    FontBitmap._(bc, offset);
+  FontBitmap createObject(fb.BufferContext bc, int offset) =>
+      FontBitmap._(bc, offset);
 }
 
 class PartMeshBinding {
@@ -1912,11 +2257,21 @@ class PartMeshBinding {
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  List<int>? get vertexInfluenceOffset => const fb.ListReader<int>(fb.Uint32Reader()).vTableGetNullable(_bc, _bcOffset, 4);
-  List<int>? get influenceBone => const fb.ListReader<int>(fb.Uint16Reader()).vTableGetNullable(_bc, _bcOffset, 6);
-  List<double>? get influenceWeight => const fb.ListReader<double>(fb.Float32Reader()).vTableGetNullable(_bc, _bcOffset, 8);
-  List<double>? get influenceCoordX => const fb.ListReader<double>(fb.Float32Reader()).vTableGetNullable(_bc, _bcOffset, 10);
-  List<double>? get influenceCoordY => const fb.ListReader<double>(fb.Float32Reader()).vTableGetNullable(_bc, _bcOffset, 12);
+  List<int>? get vertexInfluenceOffset => const fb.ListReader<int>(
+    fb.Uint32Reader(),
+  ).vTableGetNullable(_bc, _bcOffset, 4);
+  List<int>? get influenceBone => const fb.ListReader<int>(
+    fb.Uint16Reader(),
+  ).vTableGetNullable(_bc, _bcOffset, 6);
+  List<double>? get influenceWeight => const fb.ListReader<double>(
+    fb.Float32Reader(),
+  ).vTableGetNullable(_bc, _bcOffset, 8);
+  List<double>? get influenceCoordX => const fb.ListReader<double>(
+    fb.Float32Reader(),
+  ).vTableGetNullable(_bc, _bcOffset, 10);
+  List<double>? get influenceCoordY => const fb.ListReader<double>(
+    fb.Float32Reader(),
+  ).vTableGetNullable(_bc, _bcOffset, 12);
 
   @override
   String toString() {
@@ -1928,8 +2283,8 @@ class _PartMeshBindingReader extends fb.TableReader<PartMeshBinding> {
   const _PartMeshBindingReader();
 
   @override
-  PartMeshBinding createObject(fb.BufferContext bc, int offset) => 
-    PartMeshBinding._(bc, offset);
+  PartMeshBinding createObject(fb.BufferContext bc, int offset) =>
+      PartMeshBinding._(bc, offset);
 }
 
 class PartAttributeCell {
@@ -1944,7 +2299,8 @@ class PartAttributeCell {
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  int get cellmapNameHash => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 4, 0);
+  int get cellmapNameHash =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 4, 0);
   int get nameHash => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 6, 0);
 
   @override
@@ -1957,8 +2313,8 @@ class _PartAttributeCellReader extends fb.TableReader<PartAttributeCell> {
   const _PartAttributeCellReader();
 
   @override
-  PartAttributeCell createObject(fb.BufferContext bc, int offset) => 
-    PartAttributeCell._(bc, offset);
+  PartAttributeCell createObject(fb.BufferContext bc, int offset) =>
+      PartAttributeCell._(bc, offset);
 }
 
 class SsAttributePartColorKeyValueColor {
@@ -1968,7 +2324,8 @@ class SsAttributePartColorKeyValueColor {
     return reader.read(rootRef, 0);
   }
 
-  static const fb.Reader<SsAttributePartColorKeyValueColor> reader = _SsAttributePartColorKeyValueColorReader();
+  static const fb.Reader<SsAttributePartColorKeyValueColor> reader =
+      _SsAttributePartColorKeyValueColorReader();
 
   final fb.BufferContext _bc;
   final int _bcOffset;
@@ -1982,12 +2339,15 @@ class SsAttributePartColorKeyValueColor {
   }
 }
 
-class _SsAttributePartColorKeyValueColorReader extends fb.TableReader<SsAttributePartColorKeyValueColor> {
+class _SsAttributePartColorKeyValueColorReader
+    extends fb.TableReader<SsAttributePartColorKeyValueColor> {
   const _SsAttributePartColorKeyValueColorReader();
 
   @override
-  SsAttributePartColorKeyValueColor createObject(fb.BufferContext bc, int offset) => 
-    SsAttributePartColorKeyValueColor._(bc, offset);
+  SsAttributePartColorKeyValueColor createObject(
+    fb.BufferContext bc,
+    int offset,
+  ) => SsAttributePartColorKeyValueColor._(bc, offset);
 }
 
 class PartAttributePartColor {
@@ -1997,16 +2357,27 @@ class PartAttributePartColor {
     return reader.read(rootRef, 0);
   }
 
-  static const fb.Reader<PartAttributePartColor> reader = _PartAttributePartColorReader();
+  static const fb.Reader<PartAttributePartColor> reader =
+      _PartAttributePartColorReader();
 
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  BlendType get blendType => BlendType.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 4, 0));
-  SsAttributePartColorKeyValueColor? get lt => SsAttributePartColorKeyValueColor.reader.vTableGetNullable(_bc, _bcOffset, 6);
-  SsAttributePartColorKeyValueColor? get rt => SsAttributePartColorKeyValueColor.reader.vTableGetNullable(_bc, _bcOffset, 8);
-  SsAttributePartColorKeyValueColor? get lb => SsAttributePartColorKeyValueColor.reader.vTableGetNullable(_bc, _bcOffset, 10);
-  SsAttributePartColorKeyValueColor? get rb => SsAttributePartColorKeyValueColor.reader.vTableGetNullable(_bc, _bcOffset, 12);
+  BlendType get blendType => BlendType.fromValue(
+    const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 4, 0),
+  );
+  SsAttributePartColorKeyValueColor? get lt => SsAttributePartColorKeyValueColor
+      .reader
+      .vTableGetNullable(_bc, _bcOffset, 6);
+  SsAttributePartColorKeyValueColor? get rt => SsAttributePartColorKeyValueColor
+      .reader
+      .vTableGetNullable(_bc, _bcOffset, 8);
+  SsAttributePartColorKeyValueColor? get lb => SsAttributePartColorKeyValueColor
+      .reader
+      .vTableGetNullable(_bc, _bcOffset, 10);
+  SsAttributePartColorKeyValueColor? get rb => SsAttributePartColorKeyValueColor
+      .reader
+      .vTableGetNullable(_bc, _bcOffset, 12);
 
   @override
   String toString() {
@@ -2014,12 +2385,13 @@ class PartAttributePartColor {
   }
 }
 
-class _PartAttributePartColorReader extends fb.TableReader<PartAttributePartColor> {
+class _PartAttributePartColorReader
+    extends fb.TableReader<PartAttributePartColor> {
   const _PartAttributePartColorReader();
 
   @override
-  PartAttributePartColor createObject(fb.BufferContext bc, int offset) => 
-    PartAttributePartColor._(bc, offset);
+  PartAttributePartColor createObject(fb.BufferContext bc, int offset) =>
+      PartAttributePartColor._(bc, offset);
 }
 
 class PartAttributeVertex {
@@ -2029,7 +2401,8 @@ class PartAttributeVertex {
     return reader.read(rootRef, 0);
   }
 
-  static const fb.Reader<PartAttributeVertex> reader = _PartAttributeVertexReader();
+  static const fb.Reader<PartAttributeVertex> reader =
+      _PartAttributeVertexReader();
 
   final fb.BufferContext _bc;
   final int _bcOffset;
@@ -2049,8 +2422,8 @@ class _PartAttributeVertexReader extends fb.TableReader<PartAttributeVertex> {
   const _PartAttributeVertexReader();
 
   @override
-  PartAttributeVertex createObject(fb.BufferContext bc, int offset) => 
-    PartAttributeVertex._(bc, offset);
+  PartAttributeVertex createObject(fb.BufferContext bc, int offset) =>
+      PartAttributeVertex._(bc, offset);
 }
 
 class PartAttributeInstance {
@@ -2060,20 +2433,28 @@ class PartAttributeInstance {
     return reader.read(rootRef, 0);
   }
 
-  static const fb.Reader<PartAttributeInstance> reader = _PartAttributeInstanceReader();
+  static const fb.Reader<PartAttributeInstance> reader =
+      _PartAttributeInstanceReader();
 
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  bool get pingpong => const fb.BoolReader().vTableGet(_bc, _bcOffset, 4, false);
-  bool get independent => const fb.BoolReader().vTableGet(_bc, _bcOffset, 6, false);
+  bool get pingpong =>
+      const fb.BoolReader().vTableGet(_bc, _bcOffset, 4, false);
+  bool get independent =>
+      const fb.BoolReader().vTableGet(_bc, _bcOffset, 6, false);
   int get loopNum => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 8, 0);
-  int get startLabelHash => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 10, 0);
-  int get startOffset => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 12, 0);
-  int get endLabelHash => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 14, 0);
+  int get startLabelHash =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 10, 0);
+  int get startOffset =>
+      const fb.Int32Reader().vTableGet(_bc, _bcOffset, 12, 0);
+  int get endLabelHash =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 14, 0);
   int get endOffset => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 16, 0);
-  double get speed => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 18, 0.0);
-  bool get reverse => const fb.BoolReader().vTableGet(_bc, _bcOffset, 20, false);
+  double get speed =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 18, 0.0);
+  bool get reverse =>
+      const fb.BoolReader().vTableGet(_bc, _bcOffset, 20, false);
 
   @override
   String toString() {
@@ -2081,12 +2462,13 @@ class PartAttributeInstance {
   }
 }
 
-class _PartAttributeInstanceReader extends fb.TableReader<PartAttributeInstance> {
+class _PartAttributeInstanceReader
+    extends fb.TableReader<PartAttributeInstance> {
   const _PartAttributeInstanceReader();
 
   @override
-  PartAttributeInstance createObject(fb.BufferContext bc, int offset) => 
-    PartAttributeInstance._(bc, offset);
+  PartAttributeInstance createObject(fb.BufferContext bc, int offset) =>
+      PartAttributeInstance._(bc, offset);
 }
 
 class PartAttributeEffect {
@@ -2096,14 +2478,17 @@ class PartAttributeEffect {
     return reader.read(rootRef, 0);
   }
 
-  static const fb.Reader<PartAttributeEffect> reader = _PartAttributeEffectReader();
+  static const fb.Reader<PartAttributeEffect> reader =
+      _PartAttributeEffectReader();
 
   final fb.BufferContext _bc;
   final int _bcOffset;
 
   int get startTime => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 4, 0);
-  double get speed => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 6, 0.0);
-  bool get independent => const fb.BoolReader().vTableGet(_bc, _bcOffset, 8, false);
+  double get speed =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 6, 0.0);
+  bool get independent =>
+      const fb.BoolReader().vTableGet(_bc, _bcOffset, 8, false);
 
   @override
   String toString() {
@@ -2115,8 +2500,8 @@ class _PartAttributeEffectReader extends fb.TableReader<PartAttributeEffect> {
   const _PartAttributeEffectReader();
 
   @override
-  PartAttributeEffect createObject(fb.BufferContext bc, int offset) => 
-    PartAttributeEffect._(bc, offset);
+  PartAttributeEffect createObject(fb.BufferContext bc, int offset) =>
+      PartAttributeEffect._(bc, offset);
 }
 
 class PartAttributeDeform {
@@ -2126,14 +2511,21 @@ class PartAttributeDeform {
     return reader.read(rootRef, 0);
   }
 
-  static const fb.Reader<PartAttributeDeform> reader = _PartAttributeDeformReader();
+  static const fb.Reader<PartAttributeDeform> reader =
+      _PartAttributeDeformReader();
 
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  List<double>? get coordX => const fb.ListReader<double>(fb.Float32Reader()).vTableGetNullable(_bc, _bcOffset, 4);
-  List<double>? get coordY => const fb.ListReader<double>(fb.Float32Reader()).vTableGetNullable(_bc, _bcOffset, 6);
-  List<int>? get index => const fb.ListReader<int>(fb.Int16Reader()).vTableGetNullable(_bc, _bcOffset, 8);
+  List<double>? get coordX => const fb.ListReader<double>(
+    fb.Float32Reader(),
+  ).vTableGetNullable(_bc, _bcOffset, 4);
+  List<double>? get coordY => const fb.ListReader<double>(
+    fb.Float32Reader(),
+  ).vTableGetNullable(_bc, _bcOffset, 6);
+  List<int>? get index => const fb.ListReader<int>(
+    fb.Int16Reader(),
+  ).vTableGetNullable(_bc, _bcOffset, 8);
 
   @override
   String toString() {
@@ -2145,8 +2537,8 @@ class _PartAttributeDeformReader extends fb.TableReader<PartAttributeDeform> {
   const _PartAttributeDeformReader();
 
   @override
-  PartAttributeDeform createObject(fb.BufferContext bc, int offset) => 
-    PartAttributeDeform._(bc, offset);
+  PartAttributeDeform createObject(fb.BufferContext bc, int offset) =>
+      PartAttributeDeform._(bc, offset);
 }
 
 class PartAttributeShader {
@@ -2156,25 +2548,39 @@ class PartAttributeShader {
     return reader.read(rootRef, 0);
   }
 
-  static const fb.Reader<PartAttributeShader> reader = _PartAttributeShaderReader();
+  static const fb.Reader<PartAttributeShader> reader =
+      _PartAttributeShaderReader();
 
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  String? get id => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get id =>
+      const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
   int get idHash => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 6, 0);
-  double get param0 => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 8, 0.0);
-  double get param1 => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 10, 0.0);
-  double get param2 => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 12, 0.0);
-  double get param3 => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 14, 0.0);
-  double get param4 => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 16, 0.0);
-  double get param5 => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 18, 0.0);
-  double get param6 => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 20, 0.0);
-  double get param7 => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 22, 0.0);
-  int get map0CellmapNameHash => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 24, 0);
-  int get map0NameHash => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 26, 0);
-  int get map1CellmapNameHash => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 28, 0);
-  int get map1NameHash => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 30, 0);
+  double get param0 =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 8, 0.0);
+  double get param1 =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 10, 0.0);
+  double get param2 =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 12, 0.0);
+  double get param3 =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 14, 0.0);
+  double get param4 =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 16, 0.0);
+  double get param5 =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 18, 0.0);
+  double get param6 =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 20, 0.0);
+  double get param7 =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 22, 0.0);
+  int get map0CellmapNameHash =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 24, 0);
+  int get map0NameHash =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 26, 0);
+  int get map1CellmapNameHash =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 28, 0);
+  int get map1NameHash =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 30, 0);
 
   @override
   String toString() {
@@ -2186,8 +2592,8 @@ class _PartAttributeShaderReader extends fb.TableReader<PartAttributeShader> {
   const _PartAttributeShaderReader();
 
   @override
-  PartAttributeShader createObject(fb.BufferContext bc, int offset) => 
-    PartAttributeShader._(bc, offset);
+  PartAttributeShader createObject(fb.BufferContext bc, int offset) =>
+      PartAttributeShader._(bc, offset);
 }
 
 class PartAttributeUserData {
@@ -2197,15 +2603,18 @@ class PartAttributeUserData {
     return reader.read(rootRef, 0);
   }
 
-  static const fb.Reader<PartAttributeUserData> reader = _PartAttributeUserDataReader();
+  static const fb.Reader<PartAttributeUserData> reader =
+      _PartAttributeUserDataReader();
 
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  IntValueEntry? get integer => IntValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 4);
+  IntValueEntry? get integer =>
+      IntValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 4);
   Bounds? get rect => Bounds.reader.vTableGetNullable(_bc, _bcOffset, 6);
   Vec2? get point => Vec2.reader.vTableGetNullable(_bc, _bcOffset, 8);
-  String? get str => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
+  String? get str =>
+      const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
 
   @override
   String toString() {
@@ -2213,12 +2622,13 @@ class PartAttributeUserData {
   }
 }
 
-class _PartAttributeUserDataReader extends fb.TableReader<PartAttributeUserData> {
+class _PartAttributeUserDataReader
+    extends fb.TableReader<PartAttributeUserData> {
   const _PartAttributeUserDataReader();
 
   @override
-  PartAttributeUserData createObject(fb.BufferContext bc, int offset) => 
-    PartAttributeUserData._(bc, offset);
+  PartAttributeUserData createObject(fb.BufferContext bc, int offset) =>
+      PartAttributeUserData._(bc, offset);
 }
 
 class SignalCommandParam {
@@ -2228,23 +2638,37 @@ class SignalCommandParam {
     return reader.read(rootRef, 0);
   }
 
-  static const fb.Reader<SignalCommandParam> reader = _SignalCommandParamReader();
+  static const fb.Reader<SignalCommandParam> reader =
+      _SignalCommandParamReader();
 
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  String? get paramId => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
-  SignalCommandParamType get type => SignalCommandParamType.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 6, 0));
-  SignalCommandParamValueTypeId? get valueType => SignalCommandParamValueTypeId._createOrNull(const fb.Uint8Reader().vTableGetNullable(_bc, _bcOffset, 8));
+  String? get paramId =>
+      const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  SignalCommandParamType get type => SignalCommandParamType.fromValue(
+    const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 6, 0),
+  );
+  SignalCommandParamValueTypeId? get valueType =>
+      SignalCommandParamValueTypeId._createOrNull(
+        const fb.Uint8Reader().vTableGetNullable(_bc, _bcOffset, 8),
+      );
   dynamic get value {
     switch (valueType?.value) {
-      case 1: return BoolValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 10);
-      case 2: return IntValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 10);
-      case 3: return IntValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 10);
-      case 4: return FloatValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 10);
-      case 5: return StringValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 10);
-      case 6: return NoneValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 10);
-      default: return null;
+      case 1:
+        return BoolValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 10);
+      case 2:
+        return IntValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 10);
+      case 3:
+        return IntValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 10);
+      case 4:
+        return FloatValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 10);
+      case 5:
+        return StringValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 10);
+      case 6:
+        return NoneValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 10);
+      default:
+        return null;
     }
   }
 
@@ -2258,8 +2682,8 @@ class _SignalCommandParamReader extends fb.TableReader<SignalCommandParam> {
   const _SignalCommandParamReader();
 
   @override
-  SignalCommandParam createObject(fb.BufferContext bc, int offset) => 
-    SignalCommandParam._(bc, offset);
+  SignalCommandParam createObject(fb.BufferContext bc, int offset) =>
+      SignalCommandParam._(bc, offset);
 }
 
 class PartAttributeSignal {
@@ -2269,14 +2693,19 @@ class PartAttributeSignal {
     return reader.read(rootRef, 0);
   }
 
-  static const fb.Reader<PartAttributeSignal> reader = _PartAttributeSignalReader();
+  static const fb.Reader<PartAttributeSignal> reader =
+      _PartAttributeSignalReader();
 
   final fb.BufferContext _bc;
   final int _bcOffset;
 
   bool get active => const fb.BoolReader().vTableGet(_bc, _bcOffset, 4, false);
-  String? get commandId => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
-  List<SignalCommandParam>? get params => const fb.ListReader<SignalCommandParam>(SignalCommandParam.reader).vTableGetNullable(_bc, _bcOffset, 8);
+  String? get commandId =>
+      const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  List<SignalCommandParam>? get params =>
+      const fb.ListReader<SignalCommandParam>(
+        SignalCommandParam.reader,
+      ).vTableGetNullable(_bc, _bcOffset, 8);
 
   @override
   String toString() {
@@ -2288,8 +2717,8 @@ class _PartAttributeSignalReader extends fb.TableReader<PartAttributeSignal> {
   const _PartAttributeSignalReader();
 
   @override
-  PartAttributeSignal createObject(fb.BufferContext bc, int offset) => 
-    PartAttributeSignal._(bc, offset);
+  PartAttributeSignal createObject(fb.BufferContext bc, int offset) =>
+      PartAttributeSignal._(bc, offset);
 }
 
 class PartAttributeAudio {
@@ -2299,14 +2728,18 @@ class PartAttributeAudio {
     return reader.read(rootRef, 0);
   }
 
-  static const fb.Reader<PartAttributeAudio> reader = _PartAttributeAudioReader();
+  static const fb.Reader<PartAttributeAudio> reader =
+      _PartAttributeAudioReader();
 
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  int get soundListNameHash => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 4, 0);
-  int get soundNameHash => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 6, 0);
-  String? get soundName => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  int get soundListNameHash =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 4, 0);
+  int get soundNameHash =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 6, 0);
+  String? get soundName =>
+      const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
   int get loopNum => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 10, 0);
 
   @override
@@ -2319,8 +2752,8 @@ class _PartAttributeAudioReader extends fb.TableReader<PartAttributeAudio> {
   const _PartAttributeAudioReader();
 
   @override
-  PartAttributeAudio createObject(fb.BufferContext bc, int offset) => 
-    PartAttributeAudio._(bc, offset);
+  PartAttributeAudio createObject(fb.BufferContext bc, int offset) =>
+      PartAttributeAudio._(bc, offset);
 }
 
 class InitialPartAttributes {
@@ -2330,50 +2763,88 @@ class InitialPartAttributes {
     return reader.read(rootRef, 0);
   }
 
-  static const fb.Reader<InitialPartAttributes> reader = _InitialPartAttributesReader();
+  static const fb.Reader<InitialPartAttributes> reader =
+      _InitialPartAttributesReader();
 
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  PartAttributesUpdateFlags get updateFlag => PartAttributesUpdateFlags.fromValue(const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 4, 0));
-  PartAttributeCell? get cell => PartAttributeCell.reader.vTableGetNullable(_bc, _bcOffset, 6);
-  double get positionX => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 8, 0.0);
-  double get positionY => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 10, 0.0);
-  double get positionZ => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 12, 0.0);
-  double get rotationX => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 14, 0.0);
-  double get rotationY => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 16, 0.0);
-  double get rotationZ => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 18, 0.0);
-  double get scaleX => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 20, 1.0);
-  double get scaleY => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 22, 1.0);
-  double get localScaleX => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 24, 1.0);
-  double get localScaleY => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 26, 1.0);
-  double get alpha => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 28, 1.0);
-  double get localAlpha => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 30, 1.0);
+  PartAttributesUpdateFlags get updateFlag =>
+      PartAttributesUpdateFlags.fromValue(
+        const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 4, 0),
+      );
+  PartAttributeCell? get cell =>
+      PartAttributeCell.reader.vTableGetNullable(_bc, _bcOffset, 6);
+  double get positionX =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 8, 0.0);
+  double get positionY =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 10, 0.0);
+  double get positionZ =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 12, 0.0);
+  double get rotationX =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 14, 0.0);
+  double get rotationY =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 16, 0.0);
+  double get rotationZ =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 18, 0.0);
+  double get scaleX =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 20, 1.0);
+  double get scaleY =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 22, 1.0);
+  double get localScaleX =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 24, 1.0);
+  double get localScaleY =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 26, 1.0);
+  double get alpha =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 28, 1.0);
+  double get localAlpha =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 30, 1.0);
   int get priority => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 32, 0);
   bool get flipH => const fb.BoolReader().vTableGet(_bc, _bcOffset, 34, false);
   bool get flipV => const fb.BoolReader().vTableGet(_bc, _bcOffset, 36, false);
   bool get $hide => const fb.BoolReader().vTableGet(_bc, _bcOffset, 38, false);
-  PartAttributePartColor? get partColor => PartAttributePartColor.reader.vTableGetNullable(_bc, _bcOffset, 40);
-  PartAttributeShader? get shader => PartAttributeShader.reader.vTableGetNullable(_bc, _bcOffset, 42);
-  PartAttributeVertex? get vertex => PartAttributeVertex.reader.vTableGetNullable(_bc, _bcOffset, 44);
-  double get pivotX => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 46, 0.0);
-  double get pivotY => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 48, 0.0);
-  double get anchorX => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 50, 0.0);
-  double get anchorY => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 52, 0.0);
-  double get sizeX => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 54, 1.0);
-  double get sizeY => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 56, 1.0);
-  bool get imgFlipH => const fb.BoolReader().vTableGet(_bc, _bcOffset, 58, false);
-  bool get imgFlipV => const fb.BoolReader().vTableGet(_bc, _bcOffset, 60, false);
-  double get uvTranslationX => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 62, 0.0);
-  double get uvTranslationY => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 64, 0.0);
-  double get uvRotationZ => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 66, 0.0);
-  double get uvScaleX => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 68, 1.0);
-  double get uvScaleY => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 70, 1.0);
-  double get boundingRadius => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 72, 0.0);
-  double get mask => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 74, 0.0);
-  double get skewX => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 76, 0.0);
-  double get skewY => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 78, 0.0);
-  PartAttributeDeform? get deform => PartAttributeDeform.reader.vTableGetNullable(_bc, _bcOffset, 80);
+  PartAttributePartColor? get partColor =>
+      PartAttributePartColor.reader.vTableGetNullable(_bc, _bcOffset, 40);
+  PartAttributeShader? get shader =>
+      PartAttributeShader.reader.vTableGetNullable(_bc, _bcOffset, 42);
+  PartAttributeVertex? get vertex =>
+      PartAttributeVertex.reader.vTableGetNullable(_bc, _bcOffset, 44);
+  double get pivotX =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 46, 0.0);
+  double get pivotY =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 48, 0.0);
+  double get anchorX =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 50, 0.0);
+  double get anchorY =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 52, 0.0);
+  double get sizeX =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 54, 1.0);
+  double get sizeY =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 56, 1.0);
+  bool get imgFlipH =>
+      const fb.BoolReader().vTableGet(_bc, _bcOffset, 58, false);
+  bool get imgFlipV =>
+      const fb.BoolReader().vTableGet(_bc, _bcOffset, 60, false);
+  double get uvTranslationX =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 62, 0.0);
+  double get uvTranslationY =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 64, 0.0);
+  double get uvRotationZ =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 66, 0.0);
+  double get uvScaleX =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 68, 1.0);
+  double get uvScaleY =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 70, 1.0);
+  double get boundingRadius =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 72, 0.0);
+  double get mask =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 74, 0.0);
+  double get skewX =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 76, 0.0);
+  double get skewY =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 78, 0.0);
+  PartAttributeDeform? get deform =>
+      PartAttributeDeform.reader.vTableGetNullable(_bc, _bcOffset, 80);
   int get texture => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 82, 0);
 
   @override
@@ -2382,12 +2853,13 @@ class InitialPartAttributes {
   }
 }
 
-class _InitialPartAttributesReader extends fb.TableReader<InitialPartAttributes> {
+class _InitialPartAttributesReader
+    extends fb.TableReader<InitialPartAttributes> {
   const _InitialPartAttributesReader();
 
   @override
-  InitialPartAttributes createObject(fb.BufferContext bc, int offset) => 
-    InitialPartAttributes._(bc, offset);
+  InitialPartAttributes createObject(fb.BufferContext bc, int offset) =>
+      InitialPartAttributes._(bc, offset);
 }
 
 class InitialEvents {
@@ -2402,11 +2874,16 @@ class InitialEvents {
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  PartAttributeUserData? get user => PartAttributeUserData.reader.vTableGetNullable(_bc, _bcOffset, 4);
-  PartAttributeSignal? get signal => PartAttributeSignal.reader.vTableGetNullable(_bc, _bcOffset, 6);
-  PartAttributeAudio? get audio => PartAttributeAudio.reader.vTableGetNullable(_bc, _bcOffset, 8);
-  PartAttributeInstance? get instance => PartAttributeInstance.reader.vTableGetNullable(_bc, _bcOffset, 10);
-  PartAttributeEffect? get effect => PartAttributeEffect.reader.vTableGetNullable(_bc, _bcOffset, 12);
+  PartAttributeUserData? get user =>
+      PartAttributeUserData.reader.vTableGetNullable(_bc, _bcOffset, 4);
+  PartAttributeSignal? get signal =>
+      PartAttributeSignal.reader.vTableGetNullable(_bc, _bcOffset, 6);
+  PartAttributeAudio? get audio =>
+      PartAttributeAudio.reader.vTableGetNullable(_bc, _bcOffset, 8);
+  PartAttributeInstance? get instance =>
+      PartAttributeInstance.reader.vTableGetNullable(_bc, _bcOffset, 10);
+  PartAttributeEffect? get effect =>
+      PartAttributeEffect.reader.vTableGetNullable(_bc, _bcOffset, 12);
 
   @override
   String toString() {
@@ -2418,8 +2895,8 @@ class _InitialEventsReader extends fb.TableReader<InitialEvents> {
   const _InitialEventsReader();
 
   @override
-  InitialEvents createObject(fb.BufferContext bc, int offset) => 
-    InitialEvents._(bc, offset);
+  InitialEvents createObject(fb.BufferContext bc, int offset) =>
+      InitialEvents._(bc, offset);
 }
 
 class PartTypeShape {
@@ -2434,7 +2911,9 @@ class PartTypeShape {
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  ShapeType get shapeType => ShapeType.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 4, 0));
+  ShapeType get shapeType => ShapeType.fromValue(
+    const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 4, 0),
+  );
 
   @override
   String toString() {
@@ -2446,8 +2925,8 @@ class _PartTypeShapeReader extends fb.TableReader<PartTypeShape> {
   const _PartTypeShapeReader();
 
   @override
-  PartTypeShape createObject(fb.BufferContext bc, int offset) => 
-    PartTypeShape._(bc, offset);
+  PartTypeShape createObject(fb.BufferContext bc, int offset) =>
+      PartTypeShape._(bc, offset);
 }
 
 class PartTypeText {
@@ -2462,16 +2941,24 @@ class PartTypeText {
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  String? get text => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
-  bool get textBitmap => const fb.BoolReader().vTableGet(_bc, _bcOffset, 6, false);
-  String? get textFamily => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
-  String? get textCharMap => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
+  String? get text =>
+      const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  bool get textBitmap =>
+      const fb.BoolReader().vTableGet(_bc, _bcOffset, 6, false);
+  String? get textFamily =>
+      const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  String? get textCharMap =>
+      const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
   int get textSize => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 12, 0);
-  double get textSpace => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 14, 0.0);
-  bool get textSmooth => const fb.BoolReader().vTableGet(_bc, _bcOffset, 16, false);
+  double get textSpace =>
+      const fb.Float32Reader().vTableGet(_bc, _bcOffset, 14, 0.0);
+  bool get textSmooth =>
+      const fb.BoolReader().vTableGet(_bc, _bcOffset, 16, false);
   int get textWidth => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 18, 0);
   int get textHeight => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 20, 0);
-  TextAnchor get eAnchor => TextAnchor.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 22, 0));
+  TextAnchor get eAnchor => TextAnchor.fromValue(
+    const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 22, 0),
+  );
 
   @override
   String toString() {
@@ -2483,8 +2970,8 @@ class _PartTypeTextReader extends fb.TableReader<PartTypeText> {
   const _PartTypeTextReader();
 
   @override
-  PartTypeText createObject(fb.BufferContext bc, int offset) => 
-    PartTypeText._(bc, offset);
+  PartTypeText createObject(fb.BufferContext bc, int offset) =>
+      PartTypeText._(bc, offset);
 }
 
 class PartTypeNines {
@@ -2499,11 +2986,16 @@ class PartTypeNines {
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  int get ninesMarginL => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 4, 0);
-  int get ninesMarginR => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 6, 0);
-  int get ninesMarginT => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 8, 0);
-  int get ninesMarginB => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 10, 0);
-  int get ninesFillMode => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 12, 0);
+  int get ninesMarginL =>
+      const fb.Int32Reader().vTableGet(_bc, _bcOffset, 4, 0);
+  int get ninesMarginR =>
+      const fb.Int32Reader().vTableGet(_bc, _bcOffset, 6, 0);
+  int get ninesMarginT =>
+      const fb.Int32Reader().vTableGet(_bc, _bcOffset, 8, 0);
+  int get ninesMarginB =>
+      const fb.Int32Reader().vTableGet(_bc, _bcOffset, 10, 0);
+  int get ninesFillMode =>
+      const fb.Int32Reader().vTableGet(_bc, _bcOffset, 12, 0);
 
   @override
   String toString() {
@@ -2515,8 +3007,8 @@ class _PartTypeNinesReader extends fb.TableReader<PartTypeNines> {
   const _PartTypeNinesReader();
 
   @override
-  PartTypeNines createObject(fb.BufferContext bc, int offset) => 
-    PartTypeNines._(bc, offset);
+  PartTypeNines createObject(fb.BufferContext bc, int offset) =>
+      PartTypeNines._(bc, offset);
 }
 
 class PartTypeInstance {
@@ -2531,10 +3023,14 @@ class PartTypeInstance {
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  String? get refAnimePack => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
-  int get refAnimePackHash => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 6, 0);
-  String? get refAnimeName => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
-  int get refAnimeNameHash => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 10, 0);
+  String? get refAnimePack =>
+      const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  int get refAnimePackHash =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 6, 0);
+  String? get refAnimeName =>
+      const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  int get refAnimeNameHash =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 10, 0);
 
   @override
   String toString() {
@@ -2546,8 +3042,8 @@ class _PartTypeInstanceReader extends fb.TableReader<PartTypeInstance> {
   const _PartTypeInstanceReader();
 
   @override
-  PartTypeInstance createObject(fb.BufferContext bc, int offset) => 
-    PartTypeInstance._(bc, offset);
+  PartTypeInstance createObject(fb.BufferContext bc, int offset) =>
+      PartTypeInstance._(bc, offset);
 }
 
 class PartTypeEffect {
@@ -2562,7 +3058,8 @@ class PartTypeEffect {
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  int get refEffectNameHash => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 4, 0);
+  int get refEffectNameHash =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 4, 0);
 
   @override
   String toString() {
@@ -2574,8 +3071,8 @@ class _PartTypeEffectReader extends fb.TableReader<PartTypeEffect> {
   const _PartTypeEffectReader();
 
   @override
-  PartTypeEffect createObject(fb.BufferContext bc, int offset) => 
-    PartTypeEffect._(bc, offset);
+  PartTypeEffect createObject(fb.BufferContext bc, int offset) =>
+      PartTypeEffect._(bc, offset);
 }
 
 class PartData {
@@ -2590,37 +3087,68 @@ class PartData {
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  String? get name => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get name =>
+      const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
   int get parentIndex => const fb.Int16Reader().vTableGet(_bc, _bcOffset, 6, 0);
-  BoundsType get boundsType => BoundsType.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 8, 0));
-  BlendType get blendType => BlendType.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 10, 0));
-  bool get visibleInsideMask => const fb.BoolReader().vTableGet(_bc, _bcOffset, 12, false);
-  bool get maskWrite => const fb.BoolReader().vTableGet(_bc, _bcOffset, 14, false);
-  bool get maskInfluence => const fb.BoolReader().vTableGet(_bc, _bcOffset, 16, false);
-  bool get drawAsMask => const fb.BoolReader().vTableGet(_bc, _bcOffset, 18, false);
-  bool get outputInfluence => const fb.BoolReader().vTableGet(_bc, _bcOffset, 20, true);
-  PartMeshBinding? get meshBinding => PartMeshBinding.reader.vTableGetNullable(_bc, _bcOffset, 22);
-  PartTypeTypeId? get partTypeType => PartTypeTypeId._createOrNull(const fb.Uint8Reader().vTableGetNullable(_bc, _bcOffset, 24));
+  BoundsType get boundsType => BoundsType.fromValue(
+    const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 8, 0),
+  );
+  BlendType get blendType => BlendType.fromValue(
+    const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 10, 0),
+  );
+  bool get visibleInsideMask =>
+      const fb.BoolReader().vTableGet(_bc, _bcOffset, 12, false);
+  bool get maskWrite =>
+      const fb.BoolReader().vTableGet(_bc, _bcOffset, 14, false);
+  bool get maskInfluence =>
+      const fb.BoolReader().vTableGet(_bc, _bcOffset, 16, false);
+  bool get drawAsMask =>
+      const fb.BoolReader().vTableGet(_bc, _bcOffset, 18, false);
+  bool get outputInfluence =>
+      const fb.BoolReader().vTableGet(_bc, _bcOffset, 20, true);
+  PartMeshBinding? get meshBinding =>
+      PartMeshBinding.reader.vTableGetNullable(_bc, _bcOffset, 22);
+  PartTypeTypeId? get partTypeType => PartTypeTypeId._createOrNull(
+    const fb.Uint8Reader().vTableGetNullable(_bc, _bcOffset, 24),
+  );
   dynamic get partType {
     switch (partTypeType?.value) {
-      case 1: return NoneValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 26);
-      case 2: return NoneValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 26);
-      case 3: return PartTypeShape.reader.vTableGetNullable(_bc, _bcOffset, 26);
-      case 4: return PartTypeText.reader.vTableGetNullable(_bc, _bcOffset, 26);
-      case 5: return PartTypeNines.reader.vTableGetNullable(_bc, _bcOffset, 26);
-      case 6: return PartTypeInstance.reader.vTableGetNullable(_bc, _bcOffset, 26);
-      case 7: return NoneValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 26);
-      case 8: return PartTypeEffect.reader.vTableGetNullable(_bc, _bcOffset, 26);
-      case 9: return NoneValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 26);
-      case 10: return NoneValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 26);
-      case 11: return NoneValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 26);
-      case 12: return NoneValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 26);
-      case 13: return NoneValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 26);
-      case 14: return NoneValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 26);
-      case 15: return NoneValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 26);
-      case 16: return NoneValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 26);
-      case 17: return NoneValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 26);
-      default: return null;
+      case 1:
+        return NoneValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 26);
+      case 2:
+        return NoneValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 26);
+      case 3:
+        return PartTypeShape.reader.vTableGetNullable(_bc, _bcOffset, 26);
+      case 4:
+        return PartTypeText.reader.vTableGetNullable(_bc, _bcOffset, 26);
+      case 5:
+        return PartTypeNines.reader.vTableGetNullable(_bc, _bcOffset, 26);
+      case 6:
+        return PartTypeInstance.reader.vTableGetNullable(_bc, _bcOffset, 26);
+      case 7:
+        return NoneValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 26);
+      case 8:
+        return PartTypeEffect.reader.vTableGetNullable(_bc, _bcOffset, 26);
+      case 9:
+        return NoneValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 26);
+      case 10:
+        return NoneValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 26);
+      case 11:
+        return NoneValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 26);
+      case 12:
+        return NoneValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 26);
+      case 13:
+        return NoneValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 26);
+      case 14:
+        return NoneValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 26);
+      case 15:
+        return NoneValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 26);
+      case 16:
+        return NoneValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 26);
+      case 17:
+        return NoneValueEntry.reader.vTableGetNullable(_bc, _bcOffset, 26);
+      default:
+        return null;
     }
   }
 
@@ -2634,8 +3162,8 @@ class _PartDataReader extends fb.TableReader<PartData> {
   const _PartDataReader();
 
   @override
-  PartData createObject(fb.BufferContext bc, int offset) => 
-    PartData._(bc, offset);
+  PartData createObject(fb.BufferContext bc, int offset) =>
+      PartData._(bc, offset);
 }
 
 class Label {
@@ -2651,7 +3179,8 @@ class Label {
   final int _bcOffset;
 
   int get nameHash => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 4, 0);
-  String? get name => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get name =>
+      const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
   int get time => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 8, 0);
 
   @override
@@ -2664,8 +3193,7 @@ class _LabelReader extends fb.TableReader<Label> {
   const _LabelReader();
 
   @override
-  Label createObject(fb.BufferContext bc, int offset) => 
-    Label._(bc, offset);
+  Label createObject(fb.BufferContext bc, int offset) => Label._(bc, offset);
 }
 
 class PartAnimationData {
@@ -2680,44 +3208,82 @@ class PartAnimationData {
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  int get cellKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 4, 4294967295);
-  int get positionXKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 6, 4294967295);
-  int get positionYKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 8, 4294967295);
-  int get positionZKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 10, 4294967295);
-  int get rotationXKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 12, 4294967295);
-  int get rotationYKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 14, 4294967295);
-  int get rotationZKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 16, 4294967295);
-  int get scaleXKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 18, 4294967295);
-  int get scaleYKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 20, 4294967295);
-  int get localScaleXKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 22, 4294967295);
-  int get localScaleYKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 24, 4294967295);
-  int get alphaKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 26, 4294967295);
-  int get localAlphaKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 28, 4294967295);
-  int get priorityKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 30, 4294967295);
-  int get flipHKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 32, 4294967295);
-  int get flipVKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 34, 4294967295);
-  int get hideKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 36, 4294967295);
-  int get partColorKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 38, 4294967295);
-  int get shaderKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 40, 4294967295);
-  int get vertexKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 42, 4294967295);
-  int get pivotXKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 44, 4294967295);
-  int get pivotYKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 46, 4294967295);
-  int get anchorXKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 48, 4294967295);
-  int get anchorYKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 50, 4294967295);
-  int get sizeXKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 52, 4294967295);
-  int get sizeYKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 54, 4294967295);
-  int get imgFlipHKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 56, 4294967295);
-  int get imgFlipVKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 58, 4294967295);
-  int get uvTranslationXKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 60, 4294967295);
-  int get uvTranslationYKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 62, 4294967295);
-  int get uvRotationZKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 64, 4294967295);
-  int get uvScaleXKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 66, 4294967295);
-  int get uvScaleYKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 68, 4294967295);
-  int get boundingRadiusKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 70, 4294967295);
-  int get maskKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 72, 4294967295);
-  int get skewKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 74, 4294967295);
-  int get deformKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 76, 4294967295);
-  int get textureKeys => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 78, 4294967295);
+  int get cellKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 4, 4294967295);
+  int get positionXKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 6, 4294967295);
+  int get positionYKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 8, 4294967295);
+  int get positionZKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 10, 4294967295);
+  int get rotationXKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 12, 4294967295);
+  int get rotationYKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 14, 4294967295);
+  int get rotationZKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 16, 4294967295);
+  int get scaleXKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 18, 4294967295);
+  int get scaleYKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 20, 4294967295);
+  int get localScaleXKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 22, 4294967295);
+  int get localScaleYKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 24, 4294967295);
+  int get alphaKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 26, 4294967295);
+  int get localAlphaKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 28, 4294967295);
+  int get priorityKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 30, 4294967295);
+  int get flipHKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 32, 4294967295);
+  int get flipVKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 34, 4294967295);
+  int get hideKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 36, 4294967295);
+  int get partColorKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 38, 4294967295);
+  int get shaderKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 40, 4294967295);
+  int get vertexKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 42, 4294967295);
+  int get pivotXKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 44, 4294967295);
+  int get pivotYKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 46, 4294967295);
+  int get anchorXKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 48, 4294967295);
+  int get anchorYKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 50, 4294967295);
+  int get sizeXKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 52, 4294967295);
+  int get sizeYKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 54, 4294967295);
+  int get imgFlipHKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 56, 4294967295);
+  int get imgFlipVKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 58, 4294967295);
+  int get uvTranslationXKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 60, 4294967295);
+  int get uvTranslationYKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 62, 4294967295);
+  int get uvRotationZKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 64, 4294967295);
+  int get uvScaleXKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 66, 4294967295);
+  int get uvScaleYKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 68, 4294967295);
+  int get boundingRadiusKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 70, 4294967295);
+  int get maskKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 72, 4294967295);
+  int get skewKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 74, 4294967295);
+  int get deformKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 76, 4294967295);
+  int get textureKeys =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 78, 4294967295);
 
   @override
   String toString() {
@@ -2729,8 +3295,8 @@ class _PartAnimationDataReader extends fb.TableReader<PartAnimationData> {
   const _PartAnimationDataReader();
 
   @override
-  PartAnimationData createObject(fb.BufferContext bc, int offset) => 
-    PartAnimationData._(bc, offset);
+  PartAnimationData createObject(fb.BufferContext bc, int offset) =>
+      PartAnimationData._(bc, offset);
 }
 
 class Keyframes {
@@ -2745,19 +3311,50 @@ class Keyframes {
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  List<int>? get runs => const fb.ListReader<int>(fb.Uint32Reader()).vTableGetNullable(_bc, _bcOffset, 4);
-  List<int>? get frame => const fb.ListReader<int>(fb.Uint16Reader()).vTableGetNullable(_bc, _bcOffset, 6);
-  List<InterpolationType>? get interpolation => const fb.ListReader<InterpolationType>(InterpolationType.reader).vTableGetNullable(_bc, _bcOffset, 8);
-  List<int>? get curve => const fb.ListReader<int>(fb.Uint16Reader()).vTableGetNullable(_bc, _bcOffset, 10);
-  List<int>? get value => const fb.ListReader<int>(fb.Uint32Reader()).vTableGetNullable(_bc, _bcOffset, 12);
-  List<KeyCurve>? get curves => const fb.ListReader<KeyCurve>(KeyCurve.reader).vTableGetNullable(_bc, _bcOffset, 14);
-  List<double>? get easingRates => const fb.ListReader<double>(fb.Float32Reader()).vTableGetNullable(_bc, _bcOffset, 16);
-  List<PartAttributeCell>? get cells => const fb.ListReader<PartAttributeCell>(PartAttributeCell.reader).vTableGetNullable(_bc, _bcOffset, 18);
-  List<PartAttributePartColor>? get partColors => const fb.ListReader<PartAttributePartColor>(PartAttributePartColor.reader).vTableGetNullable(_bc, _bcOffset, 20);
-  List<PartAttributeShader>? get shaders => const fb.ListReader<PartAttributeShader>(PartAttributeShader.reader).vTableGetNullable(_bc, _bcOffset, 22);
-  List<PartAttributeVertex>? get vertices => const fb.ListReader<PartAttributeVertex>(PartAttributeVertex.reader).vTableGetNullable(_bc, _bcOffset, 24);
-  List<Vec2>? get skews => const fb.ListReader<Vec2>(Vec2.reader).vTableGetNullable(_bc, _bcOffset, 26);
-  List<PartAttributeDeform>? get deforms => const fb.ListReader<PartAttributeDeform>(PartAttributeDeform.reader).vTableGetNullable(_bc, _bcOffset, 28);
+  List<int>? get runs => const fb.ListReader<int>(
+    fb.Uint32Reader(),
+  ).vTableGetNullable(_bc, _bcOffset, 4);
+  List<int>? get frame => const fb.ListReader<int>(
+    fb.Uint16Reader(),
+  ).vTableGetNullable(_bc, _bcOffset, 6);
+  List<InterpolationType>? get interpolation =>
+      const fb.ListReader<InterpolationType>(
+        InterpolationType.reader,
+      ).vTableGetNullable(_bc, _bcOffset, 8);
+  List<int>? get curve => const fb.ListReader<int>(
+    fb.Uint16Reader(),
+  ).vTableGetNullable(_bc, _bcOffset, 10);
+  List<int>? get value => const fb.ListReader<int>(
+    fb.Uint32Reader(),
+  ).vTableGetNullable(_bc, _bcOffset, 12);
+  List<KeyCurve>? get curves => const fb.ListReader<KeyCurve>(
+    KeyCurve.reader,
+  ).vTableGetNullable(_bc, _bcOffset, 14);
+  List<double>? get easingRates => const fb.ListReader<double>(
+    fb.Float32Reader(),
+  ).vTableGetNullable(_bc, _bcOffset, 16);
+  List<PartAttributeCell>? get cells => const fb.ListReader<PartAttributeCell>(
+    PartAttributeCell.reader,
+  ).vTableGetNullable(_bc, _bcOffset, 18);
+  List<PartAttributePartColor>? get partColors =>
+      const fb.ListReader<PartAttributePartColor>(
+        PartAttributePartColor.reader,
+      ).vTableGetNullable(_bc, _bcOffset, 20);
+  List<PartAttributeShader>? get shaders =>
+      const fb.ListReader<PartAttributeShader>(
+        PartAttributeShader.reader,
+      ).vTableGetNullable(_bc, _bcOffset, 22);
+  List<PartAttributeVertex>? get vertices =>
+      const fb.ListReader<PartAttributeVertex>(
+        PartAttributeVertex.reader,
+      ).vTableGetNullable(_bc, _bcOffset, 24);
+  List<Vec2>? get skews => const fb.ListReader<Vec2>(
+    Vec2.reader,
+  ).vTableGetNullable(_bc, _bcOffset, 26);
+  List<PartAttributeDeform>? get deforms =>
+      const fb.ListReader<PartAttributeDeform>(
+        PartAttributeDeform.reader,
+      ).vTableGetNullable(_bc, _bcOffset, 28);
 
   @override
   String toString() {
@@ -2769,8 +3366,8 @@ class _KeyframesReader extends fb.TableReader<Keyframes> {
   const _KeyframesReader();
 
   @override
-  Keyframes createObject(fb.BufferContext bc, int offset) => 
-    Keyframes._(bc, offset);
+  Keyframes createObject(fb.BufferContext bc, int offset) =>
+      Keyframes._(bc, offset);
 }
 
 class AnimationData {
@@ -2785,13 +3382,26 @@ class AnimationData {
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  String? get name => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get name =>
+      const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
   int get nameHash => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 6, 0);
-  List<InitialPartAttributes>? get partsInitialAttributes => const fb.ListReader<InitialPartAttributes>(InitialPartAttributes.reader).vTableGetNullable(_bc, _bcOffset, 8);
-  List<PartAnimationData>? get partsAnimationData => const fb.ListReader<PartAnimationData>(PartAnimationData.reader).vTableGetNullable(_bc, _bcOffset, 10);
-  List<EventsPerFrame>? get events => const fb.ListReader<EventsPerFrame>(EventsPerFrame.reader).vTableGetNullable(_bc, _bcOffset, 12);
-  List<InitialEvents>? get initialEvents => const fb.ListReader<InitialEvents>(InitialEvents.reader).vTableGetNullable(_bc, _bcOffset, 14);
-  List<Label>? get labels => const fb.ListReader<Label>(Label.reader).vTableGetNullable(_bc, _bcOffset, 16);
+  List<InitialPartAttributes>? get partsInitialAttributes =>
+      const fb.ListReader<InitialPartAttributes>(
+        InitialPartAttributes.reader,
+      ).vTableGetNullable(_bc, _bcOffset, 8);
+  List<PartAnimationData>? get partsAnimationData =>
+      const fb.ListReader<PartAnimationData>(
+        PartAnimationData.reader,
+      ).vTableGetNullable(_bc, _bcOffset, 10);
+  List<EventsPerFrame>? get events => const fb.ListReader<EventsPerFrame>(
+    EventsPerFrame.reader,
+  ).vTableGetNullable(_bc, _bcOffset, 12);
+  List<InitialEvents>? get initialEvents => const fb.ListReader<InitialEvents>(
+    InitialEvents.reader,
+  ).vTableGetNullable(_bc, _bcOffset, 14);
+  List<Label>? get labels => const fb.ListReader<Label>(
+    Label.reader,
+  ).vTableGetNullable(_bc, _bcOffset, 16);
   int get startFrame => const fb.Int16Reader().vTableGet(_bc, _bcOffset, 18, 0);
   int get endFrame => const fb.Int16Reader().vTableGet(_bc, _bcOffset, 20, 0);
   int get totalFrame => const fb.Int16Reader().vTableGet(_bc, _bcOffset, 22, 0);
@@ -2809,8 +3419,8 @@ class _AnimationDataReader extends fb.TableReader<AnimationData> {
   const _AnimationDataReader();
 
   @override
-  AnimationData createObject(fb.BufferContext bc, int offset) => 
-    AnimationData._(bc, offset);
+  AnimationData createObject(fb.BufferContext bc, int offset) =>
+      AnimationData._(bc, offset);
 }
 
 class ExternalTexture {
@@ -2826,7 +3436,8 @@ class ExternalTexture {
   final int _bcOffset;
 
   int get nameHash => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 4, 0);
-  String? get name => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get name =>
+      const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
 
   @override
   String toString() {
@@ -2838,8 +3449,8 @@ class _ExternalTextureReader extends fb.TableReader<ExternalTexture> {
   const _ExternalTextureReader();
 
   @override
-  ExternalTexture createObject(fb.BufferContext bc, int offset) => 
-    ExternalTexture._(bc, offset);
+  ExternalTexture createObject(fb.BufferContext bc, int offset) =>
+      ExternalTexture._(bc, offset);
 }
 
 class ExternalInstance {
@@ -2854,10 +3465,14 @@ class ExternalInstance {
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  String? get animePackName => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
-  int get animePackNameHash => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 6, 0);
-  String? get animeName => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
-  int get animeNameHash => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 10, 0);
+  String? get animePackName =>
+      const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  int get animePackNameHash =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 6, 0);
+  String? get animeName =>
+      const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  int get animeNameHash =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 10, 0);
 
   @override
   String toString() {
@@ -2869,8 +3484,8 @@ class _ExternalInstanceReader extends fb.TableReader<ExternalInstance> {
   const _ExternalInstanceReader();
 
   @override
-  ExternalInstance createObject(fb.BufferContext bc, int offset) => 
-    ExternalInstance._(bc, offset);
+  ExternalInstance createObject(fb.BufferContext bc, int offset) =>
+      ExternalInstance._(bc, offset);
 }
 
 class EmbeddedAsset {
@@ -2886,8 +3501,10 @@ class EmbeddedAsset {
   final int _bcOffset;
 
   int get nameHash => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 4, 0);
-  String? get name => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
-  List<int>? get data => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 8);
+  String? get name =>
+      const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  List<int>? get data =>
+      const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 8);
 
   @override
   String toString() {
@@ -2899,8 +3516,8 @@ class _EmbeddedAssetReader extends fb.TableReader<EmbeddedAsset> {
   const _EmbeddedAssetReader();
 
   @override
-  EmbeddedAsset createObject(fb.BufferContext bc, int offset) => 
-    EmbeddedAsset._(bc, offset);
+  EmbeddedAsset createObject(fb.BufferContext bc, int offset) =>
+      EmbeddedAsset._(bc, offset);
 }
 
 class SsAnimeBinary {
@@ -2916,18 +3533,40 @@ class SsAnimeBinary {
   final int _bcOffset;
 
   int get version => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 4, 0);
-  String? get name => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get name =>
+      const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
   int get nameHash => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 8, 0);
-  List<PartData>? get parts => const fb.ListReader<PartData>(PartData.reader).vTableGetNullable(_bc, _bcOffset, 10);
-  List<AnimationData>? get animations => const fb.ListReader<AnimationData>(AnimationData.reader).vTableGetNullable(_bc, _bcOffset, 12);
-  List<CellMap>? get cellmaps => const fb.ListReader<CellMap>(CellMap.reader).vTableGetNullable(_bc, _bcOffset, 14);
-  List<Effect>? get effects => const fb.ListReader<Effect>(Effect.reader).vTableGetNullable(_bc, _bcOffset, 16);
-  List<SoundList>? get soundLists => const fb.ListReader<SoundList>(SoundList.reader).vTableGetNullable(_bc, _bcOffset, 18);
-  List<FontBitmap>? get fontBitmaps => const fb.ListReader<FontBitmap>(FontBitmap.reader).vTableGetNullable(_bc, _bcOffset, 20);
-  List<ExternalTexture>? get externalTextures => const fb.ListReader<ExternalTexture>(ExternalTexture.reader).vTableGetNullable(_bc, _bcOffset, 22);
-  List<ExternalInstance>? get externalInstances => const fb.ListReader<ExternalInstance>(ExternalInstance.reader).vTableGetNullable(_bc, _bcOffset, 24);
-  List<EmbeddedAsset>? get embeddedAssets => const fb.ListReader<EmbeddedAsset>(EmbeddedAsset.reader).vTableGetNullable(_bc, _bcOffset, 26);
-  Keyframes? get keyframes => Keyframes.reader.vTableGetNullable(_bc, _bcOffset, 28);
+  List<PartData>? get parts => const fb.ListReader<PartData>(
+    PartData.reader,
+  ).vTableGetNullable(_bc, _bcOffset, 10);
+  List<AnimationData>? get animations => const fb.ListReader<AnimationData>(
+    AnimationData.reader,
+  ).vTableGetNullable(_bc, _bcOffset, 12);
+  List<CellMap>? get cellmaps => const fb.ListReader<CellMap>(
+    CellMap.reader,
+  ).vTableGetNullable(_bc, _bcOffset, 14);
+  List<Effect>? get effects => const fb.ListReader<Effect>(
+    Effect.reader,
+  ).vTableGetNullable(_bc, _bcOffset, 16);
+  List<SoundList>? get soundLists => const fb.ListReader<SoundList>(
+    SoundList.reader,
+  ).vTableGetNullable(_bc, _bcOffset, 18);
+  List<FontBitmap>? get fontBitmaps => const fb.ListReader<FontBitmap>(
+    FontBitmap.reader,
+  ).vTableGetNullable(_bc, _bcOffset, 20);
+  List<ExternalTexture>? get externalTextures =>
+      const fb.ListReader<ExternalTexture>(
+        ExternalTexture.reader,
+      ).vTableGetNullable(_bc, _bcOffset, 22);
+  List<ExternalInstance>? get externalInstances =>
+      const fb.ListReader<ExternalInstance>(
+        ExternalInstance.reader,
+      ).vTableGetNullable(_bc, _bcOffset, 24);
+  List<EmbeddedAsset>? get embeddedAssets => const fb.ListReader<EmbeddedAsset>(
+    EmbeddedAsset.reader,
+  ).vTableGetNullable(_bc, _bcOffset, 26);
+  Keyframes? get keyframes =>
+      Keyframes.reader.vTableGetNullable(_bc, _bcOffset, 28);
 
   @override
   String toString() {
@@ -2939,6 +3578,6 @@ class _SsAnimeBinaryReader extends fb.TableReader<SsAnimeBinary> {
   const _SsAnimeBinaryReader();
 
   @override
-  SsAnimeBinary createObject(fb.BufferContext bc, int offset) => 
-    SsAnimeBinary._(bc, offset);
+  SsAnimeBinary createObject(fb.BufferContext bc, int offset) =>
+      SsAnimeBinary._(bc, offset);
 }

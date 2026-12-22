@@ -46,8 +46,20 @@ void main() {
     final mesh = MeshBuffers(
       x: Float32List.fromList(<double>[0, 10, 0, 100, 110, 100]),
       y: Float32List.fromList(<double>[0, 0, 10, 50, 50, 60]),
-      uv: Float32List.fromList(
-          <double>[0, 0, 8, 0, 0, 8, 16, 16, 24, 16, 16, 24]),
+      uv: Float32List.fromList(<double>[
+        0,
+        0,
+        8,
+        0,
+        0,
+        8,
+        16,
+        16,
+        24,
+        16,
+        16,
+        24,
+      ]),
       indices: Int32List.fromList(<int>[0, 1, 2, 0, 2, 1]),
       vertexOffsets: Uint32List.fromList(<int>[0, 0, 0, 3, 6, 6, 6]),
       indexOffsets: Uint32List.fromList(<int>[0, 0, 0, 3, 6, 6, 6]),
@@ -77,7 +89,10 @@ void main() {
         _Raw.of(b.buildNormalGeometry(<int>[4], f)!),
       ]);
       final merged = b.buildTexturedGeometry(
-          <int>[0, 1, 2, 3, 4], <bool>[false, false, true, true, false], f)!;
+        <int>[0, 1, 2, 3, 4],
+        <bool>[false, false, true, true, false],
+        f,
+      )!;
       expect(merged.positions, expected.positions);
       expect(merged.texCoords, expected.texCoords);
       expect(merged.colors, expected.colors);
@@ -94,7 +109,10 @@ void main() {
         _Raw.of(b.buildMeshGeometry(<int>[2], f)!),
       ]);
       final merged = b.buildTexturedGeometry(
-          <int>[5, 3, 1, 0, 2], <bool>[false, true, true, false, true], f)!;
+        <int>[5, 3, 1, 0, 2],
+        <bool>[false, true, true, false, true],
+        f,
+      )!;
       expect(merged.positions, expected.positions);
       expect(merged.texCoords, expected.texCoords);
       expect(merged.colors, expected.colors);
@@ -106,13 +124,21 @@ void main() {
       final fits = GeometryBuilder.maxBakeVertices ~/ 5;
       final b = GeometryBuilder();
       expect(
-          b.buildTexturedGeometry(
-              List<int>.filled(fits, 0), List<bool>.filled(fits, false), f),
-          isNotNull);
+        b.buildTexturedGeometry(
+          List<int>.filled(fits, 0),
+          List<bool>.filled(fits, false),
+          f,
+        ),
+        isNotNull,
+      );
       expect(
-          b.buildTexturedGeometry(List<int>.filled(fits + 1, 0),
-              List<bool>.filled(fits + 1, false), f),
-          isNull);
+        b.buildTexturedGeometry(
+          List<int>.filled(fits + 1, 0),
+          List<bool>.filled(fits + 1, false),
+          f,
+        ),
+        isNull,
+      );
     });
   });
 
@@ -121,16 +147,28 @@ void main() {
       final f = frame();
       final b = GeometryBuilder();
       final expected = _Interleaved.concat(<_Interleaved>[
-        _Interleaved.of(b.buildNormalInterleaved(<int>[0, 1], f,
-            texWidth: 64, texHeight: 32)!),
-        _Interleaved.of(b.buildMeshInterleaved(<int>[2, 3], f,
-            texWidth: 64, texHeight: 32)!),
-        _Interleaved.of(b
-            .buildNormalInterleaved(<int>[4], f, texWidth: 64, texHeight: 32)!),
+        _Interleaved.of(
+          b.buildNormalInterleaved(
+            <int>[0, 1],
+            f,
+            texWidth: 64,
+            texHeight: 32,
+          )!,
+        ),
+        _Interleaved.of(
+          b.buildMeshInterleaved(<int>[2, 3], f, texWidth: 64, texHeight: 32)!,
+        ),
+        _Interleaved.of(
+          b.buildNormalInterleaved(<int>[4], f, texWidth: 64, texHeight: 32)!,
+        ),
       ]);
       final merged = b.buildTexturedInterleaved(
-          <int>[0, 1, 2, 3, 4], <bool>[false, false, true, true, false], f,
-          texWidth: 64, texHeight: 32)!;
+        <int>[0, 1, 2, 3, 4],
+        <bool>[false, false, true, true, false],
+        f,
+        texWidth: 64,
+        texHeight: 32,
+      )!;
       expect(merged.vertices, expected.vertices);
       expect(merged.indices, expected.indices);
       expect(merged.vertexCount, expected.vertexCount);
@@ -142,13 +180,19 @@ void main() {
       final b = GeometryBuilder();
       final expected = _Interleaved.concat(<_Interleaved>[
         _Interleaved.of(
-            b.buildMeshInterleaved(<int>[3], f, texWidth: 64, texHeight: 32)!),
-        _Interleaved.of(b
-            .buildNormalInterleaved(<int>[0], f, texWidth: 64, texHeight: 32)!),
+          b.buildMeshInterleaved(<int>[3], f, texWidth: 64, texHeight: 32)!,
+        ),
+        _Interleaved.of(
+          b.buildNormalInterleaved(<int>[0], f, texWidth: 64, texHeight: 32)!,
+        ),
       ]);
       final merged = b.buildTexturedInterleaved(
-          <int>[5, 3, 1, 0], <bool>[false, true, true, false], f,
-          texWidth: 64, texHeight: 32)!;
+        <int>[5, 3, 1, 0],
+        <bool>[false, true, true, false],
+        f,
+        texWidth: 64,
+        texHeight: 32,
+      )!;
       expect(merged.vertices, expected.vertices);
       expect(merged.indices, expected.indices);
       expect(merged.vertexCount, expected.vertexCount);
@@ -164,23 +208,35 @@ void main() {
       final b = _plan(<int>[2], 2);
       final g = GeometryBuilder();
       final expected = _Raw.concat(<_Raw>[
-        _Raw.of(g.buildEffectGroup(a, a.commands!, 0, f,
-            texWidth: 64, texHeight: 32)!),
-        _Raw.of(g.buildEffectGroup(b, b.commands!, 1, f,
-            texWidth: 64, texHeight: 32)!),
+        _Raw.of(
+          g.buildEffectGroup(
+            a,
+            a.commands!,
+            0,
+            f,
+            texWidth: 64,
+            texHeight: 32,
+          )!,
+        ),
+        _Raw.of(
+          g.buildEffectGroup(
+            b,
+            b.commands!,
+            1,
+            f,
+            texWidth: 64,
+            texHeight: 32,
+          )!,
+        ),
       ]);
-      final run = g.buildEffectRun(<efbs.EffectDrawPlan>[
-        a,
-        a,
-        b
-      ], <efbs.EffectDrawCommand>[
-        ...a.commands!,
-        ...b.commands!
-      ], <int>[
-        0,
-        0,
-        1
-      ], f, texWidth: 64, texHeight: 32)!;
+      final run = g.buildEffectRun(
+        <efbs.EffectDrawPlan>[a, a, b],
+        <efbs.EffectDrawCommand>[...a.commands!, ...b.commands!],
+        <int>[0, 0, 1],
+        f,
+        texWidth: 64,
+        texHeight: 32,
+      )!;
       expect(run.positions, expected.positions);
       expect(run.texCoords, expected.texCoords);
       expect(run.colors, expected.colors);
@@ -193,23 +249,35 @@ void main() {
       final b = _plan(<int>[2], 2);
       final g = GeometryBuilder();
       final expected = _Interleaved.concat(<_Interleaved>[
-        _Interleaved.of(g.buildEffectGroupInterleaved(a, a.commands!, 0, f,
-            texWidth: 64, texHeight: 32)!),
-        _Interleaved.of(g.buildEffectGroupInterleaved(b, b.commands!, 1, f,
-            texWidth: 64, texHeight: 32)!),
+        _Interleaved.of(
+          g.buildEffectGroupInterleaved(
+            a,
+            a.commands!,
+            0,
+            f,
+            texWidth: 64,
+            texHeight: 32,
+          )!,
+        ),
+        _Interleaved.of(
+          g.buildEffectGroupInterleaved(
+            b,
+            b.commands!,
+            1,
+            f,
+            texWidth: 64,
+            texHeight: 32,
+          )!,
+        ),
       ]);
-      final run = g.buildEffectRunInterleaved(<efbs.EffectDrawPlan>[
-        a,
-        a,
-        b
-      ], <efbs.EffectDrawCommand>[
-        ...a.commands!,
-        ...b.commands!
-      ], <int>[
-        0,
-        0,
-        1
-      ], f, texWidth: 64, texHeight: 32)!;
+      final run = g.buildEffectRunInterleaved(
+        <efbs.EffectDrawPlan>[a, a, b],
+        <efbs.EffectDrawCommand>[...a.commands!, ...b.commands!],
+        <int>[0, 0, 1],
+        f,
+        texWidth: 64,
+        texHeight: 32,
+      )!;
       expect(run.vertices, expected.vertices);
       expect(run.indices, expected.indices);
       expect(run.vertexCount, expected.vertexCount);
@@ -235,18 +303,24 @@ void main() {
     }
     final bytes = Uint8List.fromList(File(ssabPath).readAsBytesSync());
     final spy = _SpanSpy();
-    final player =
-        SpriteStudioInternalPlayer.load(bytes, renderBackendOverride: spy);
+    final player = SpriteStudioInternalPlayer.load(
+      bytes,
+      renderBackendOverride: spy,
+    );
     addTearDown(player.dispose);
     expect(
-        player.setupAnimation(SsAnimeInfo(bytes).animationNames.first), isTrue);
+      player.setupAnimation(SsAnimeInfo(bytes).animationNames.first),
+      isTrue,
+    );
     player.play();
     for (var i = 0; i < 30; i++) {
       player.update(const Duration(milliseconds: 33));
       spy.spans.clear();
       final recorder = ui.PictureRecorder();
-      player.paint(ui.Canvas(recorder),
-          dst: const ui.Rect.fromLTWH(0, 0, 256, 256));
+      player.paint(
+        ui.Canvas(recorder),
+        dst: const ui.Rect.fromLTWH(0, 0, 256, 256),
+      );
       recorder.endRecording().dispose();
       // Several batches, all in the one call — what makes them one draw.
       expect(spy.spans, hasLength(1), reason: 'frame $i');
@@ -267,19 +341,25 @@ void main() {
     }
     final bytes = Uint8List.fromList(File(ssabPath).readAsBytesSync());
     final spy = _SpanSpy();
-    final player =
-        SpriteStudioInternalPlayer.load(bytes, renderBackendOverride: spy);
+    final player = SpriteStudioInternalPlayer.load(
+      bytes,
+      renderBackendOverride: spy,
+    );
     addTearDown(player.dispose);
     expect(
-        player.setupAnimation(SsAnimeInfo(bytes).animationNames.first), isTrue);
+      player.setupAnimation(SsAnimeInfo(bytes).animationNames.first),
+      isTrue,
+    );
     player.play();
     var longest = 0;
     for (var i = 0; i < 30; i++) {
       player.update(const Duration(milliseconds: 33));
       spy.effectSpans.clear();
       final recorder = ui.PictureRecorder();
-      player.paint(ui.Canvas(recorder),
-          dst: const ui.Rect.fromLTWH(0, 0, 256, 256));
+      player.paint(
+        ui.Canvas(recorder),
+        dst: const ui.Rect.fromLTWH(0, 0, 256, 256),
+      );
       recorder.endRecording().dispose();
       for (final (from, to) in spy.effectSpans) {
         final kinds = spy.kinds;
@@ -294,8 +374,11 @@ void main() {
         if (to - from > longest) longest = to - from;
       }
     }
-    expect(longest, greaterThan(1),
-        reason: 'Effect.ssab must put effect parts next to each other');
+    expect(
+      longest,
+      greaterThan(1),
+      reason: 'Effect.ssab must put effect parts next to each other',
+    );
   });
 }
 
@@ -309,8 +392,14 @@ efbs.EffectDrawPlan _plan(List<int> quads, double seed) {
   final commands = <efbs.EffectDrawCommandObjectBuilder>[];
   var offset = 0;
   for (final n in quads) {
-    commands.add(efbs.EffectDrawCommandObjectBuilder(
-        cellmapHash: 7, quadCount: n, particleOffset: offset, blend: 1));
+    commands.add(
+      efbs.EffectDrawCommandObjectBuilder(
+        cellmapHash: 7,
+        quadCount: n,
+        particleOffset: offset,
+        blend: 1,
+      ),
+    );
     for (var q = 0; q < n; q++) {
       for (var c = 0; c < 4; c++) {
         verts.addAll(<double>[seed * 10 + offset + q * 3 + c, seed * 5 - c]);
@@ -322,14 +411,16 @@ efbs.EffectDrawPlan _plan(List<int> quads, double seed) {
     }
     offset += n;
   }
-  return efbs.EffectDrawPlan(efbs.EffectDrawPlanObjectBuilder(
-    commands: commands,
-    vertStride: 2,
-    verts: verts,
-    uvs: uvs,
-    colors: colors,
-    indices: indices,
-  ).toBytes());
+  return efbs.EffectDrawPlan(
+    efbs.EffectDrawPlanObjectBuilder(
+      commands: commands,
+      vertStride: 2,
+      verts: verts,
+      uvs: uvs,
+      colors: colors,
+      indices: indices,
+    ).toBytes(),
+  );
 }
 
 fbs.PartStateObjectBuilder _part(int index, double alpha) =>
@@ -382,10 +473,11 @@ class _Raw {
   _Raw(this.positions, this.texCoords, this.colors, this.indices);
 
   factory _Raw.of(MeshGeometry g) => _Raw(
-      List<double>.of(g.positions),
-      List<double>.of(g.texCoords!),
-      List<int>.of(g.colors),
-      List<int>.of(g.indices));
+    List<double>.of(g.positions),
+    List<double>.of(g.texCoords!),
+    List<int>.of(g.colors),
+    List<int>.of(g.indices),
+  );
 
   /// [parts] laid end to end, each one's indices shifted past the vertices
   /// before it.
@@ -412,10 +504,11 @@ class _Interleaved {
   _Interleaved(this.vertices, this.indices, this.vertexCount, this.indexCount);
 
   factory _Interleaved.of(InterleavedGeometry g) => _Interleaved(
-      List<double>.of(g.vertices),
-      List<int>.of(g.indices),
-      g.vertexCount,
-      g.indexCount);
+    List<double>.of(g.vertices),
+    List<int>.of(g.indices),
+    g.vertexCount,
+    g.indexCount,
+  );
 
   factory _Interleaved.concat(List<_Interleaved> parts) {
     final out = _Interleaved(<double>[], <int>[], 0, 0);
@@ -442,15 +535,28 @@ class _SpanSpy implements RenderBackend {
   int batchCount = 0;
 
   @override
-  void emitTextured(ui.Canvas canvas, List<fbs.DrawBatch> batches, int from,
-      int to, DrawFrame frame, RenderHost host, PlayerMask masking) {
+  void emitTextured(
+    ui.Canvas canvas,
+    List<fbs.DrawBatch> batches,
+    int from,
+    int to,
+    DrawFrame frame,
+    RenderHost host,
+    PlayerMask masking,
+  ) {
     spans.add((from, to));
     batchCount = batches.length;
   }
 
   @override
-  void emitEffect(ui.Canvas canvas, List<fbs.DrawBatch> batches, int from,
-      int to, DrawFrame frame, RenderHost host) {
+  void emitEffect(
+    ui.Canvas canvas,
+    List<fbs.DrawBatch> batches,
+    int from,
+    int to,
+    DrawFrame frame,
+    RenderHost host,
+  ) {
     effectSpans.add((from, to));
     kinds = <fbs.DrawBatchKind>[for (final b in batches) b.kind];
   }
@@ -459,10 +565,12 @@ class _SpanSpy implements RenderBackend {
   set onResourcesReady(ui.VoidCallback? callback) {}
 
   @override
-  void beginFrame(ui.Canvas canvas,
-      {ui.Rect? dst,
-      ui.Size? sourceSize,
-      SsRootTransform root = SsRootTransform.identity}) {}
+  void beginFrame(
+    ui.Canvas canvas, {
+    ui.Rect? dst,
+    ui.Size? sourceSize,
+    SsRootTransform root = SsRootTransform.identity,
+  }) {}
 
   @override
   void finish() {}
@@ -480,13 +588,21 @@ class _SpanSpy implements RenderBackend {
   void popTransform(ui.Canvas canvas) {}
 
   @override
-  void emitShape(ui.Canvas canvas, fbs.DrawBatch batch, DrawFrame frame,
-      RenderHost host, PlayerMask masking) {}
+  void emitShape(
+    ui.Canvas canvas,
+    fbs.DrawBatch batch,
+    DrawFrame frame,
+    RenderHost host,
+    PlayerMask masking,
+  ) {}
 
   @override
-  MaskContext? renderCoverage(DrawFrame frame, RenderHost host, MaskPlan plan,
-          Map<int, int> textureByRank) =>
-      null;
+  MaskContext? renderCoverage(
+    DrawFrame frame,
+    RenderHost host,
+    MaskPlan plan,
+    Map<int, int> textureByRank,
+  ) => null;
 
   @override
   void dispose() {}

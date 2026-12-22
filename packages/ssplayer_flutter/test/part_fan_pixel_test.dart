@@ -48,94 +48,104 @@ List<double> _fanWeights(double s, double t) {
 }
 
 void main() {
-  test('partcolor.frag shades the four corners across the part\'s fan',
-      () async {
-    TestWidgetsFlutterBinding.ensureInitialized();
-    // Package-local key: under `flutter test` the package's own assets sit at
-    // the bundle root, as part_shader_test.dart does.
-    final program =
-        await ui.FragmentProgram.fromAsset('shaders/partcolor.frag');
-    final shader = program.fragmentShader();
-    addTearDown(shader.dispose);
-    final white = await _whitePixel();
-    addTearDown(white.dispose);
+  test(
+    'partcolor.frag shades the four corners across the part\'s fan',
+    () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      // Package-local key: under `flutter test` the package's own assets sit at
+      // the bundle root, as part_shader_test.dart does.
+      final program = await ui.FragmentProgram.fromAsset(
+        'shaders/partcolor.frag',
+      );
+      final shader = program.fragmentShader();
+      addTearDown(shader.dispose);
+      final white = await _whitePixel();
+      addTearDown(white.dispose);
 
-    // Mix at rate 1 over a white texel: the output is the corner gradient.
-    final coef = partColorCoef(fbs.BlendType.Mix);
-    // Declaration order of shaders/partcolor.frag, mirroring
-    // CanvasBackend._setPartColorUniforms.
-    var i = 0;
-    void f(double v) => shader.setFloat(i++, v);
-    f(0); // uOrigin — the quad starts at the origin…
-    f(0);
-    f(1 / _size); // uInv — …and spans _size, so (s, t) is the unit square
-    f(0);
-    f(0);
-    f(1 / _size);
-    f(1); // uTexSize — a 1×1 texture
-    f(1);
-    for (var k = 0; k < 4; k++) {
-      f(k < coef.length ? coef[k] : 0); // uCoef
-    }
-    for (var k = 0; k < 4; k++) {
-      f(1); // uRate (LT, RT, LB, RB)
-    }
-    for (final c in _corners) {
-      f(c[0]); // uColLT..uColRB, opaque
-      f(c[1]);
-      f(c[2]);
+      // Mix at rate 1 over a white texel: the output is the corner gradient.
+      final coef = partColorCoef(fbs.BlendType.Mix);
+      // Declaration order of shaders/partcolor.frag, mirroring
+      // CanvasBackend._setPartColorUniforms.
+      var i = 0;
+      void f(double v) => shader.setFloat(i++, v);
+      f(0); // uOrigin — the quad starts at the origin…
+      f(0);
+      f(1 / _size); // uInv — …and spans _size, so (s, t) is the unit square
+      f(0);
+      f(0);
+      f(1 / _size);
+      f(1); // uTexSize — a 1×1 texture
       f(1);
-    }
-    for (var k = 0; k < 8; k++) {
-      f(0.5); // uUvA / uUvB — the middle of the single texel
-    }
-    f(0); // uMaskBits
-    f(0); // masking off
-    f(1); // the tile grid
-    f(1);
-    for (var k = 0; k < 6 + 8; k++) {
-      f(0); // uMaskUv, uMaskOff, uMaskInc, uMaskInv
-    }
-    shader
-      ..setImageSampler(0, white)
-      ..setImageSampler(1, white);
+      for (var k = 0; k < 4; k++) {
+        f(k < coef.length ? coef[k] : 0); // uCoef
+      }
+      for (var k = 0; k < 4; k++) {
+        f(1); // uRate (LT, RT, LB, RB)
+      }
+      for (final c in _corners) {
+        f(c[0]); // uColLT..uColRB, opaque
+        f(c[1]);
+        f(c[2]);
+        f(1);
+      }
+      for (var k = 0; k < 8; k++) {
+        f(0.5); // uUvA / uUvB — the middle of the single texel
+      }
+      f(0); // uMaskBits
+      f(0); // masking off
+      f(1); // the tile grid
+      f(1);
+      for (var k = 0; k < 6 + 8; k++) {
+        f(0); // uMaskUv, uMaskOff, uMaskInc, uMaskInv
+      }
+      shader
+        ..setImageSampler(0, white)
+        ..setImageSampler(1, white);
 
-    final recorder = ui.PictureRecorder();
-    ui.Canvas(recorder).drawRect(
+      final recorder = ui.PictureRecorder();
+      ui.Canvas(recorder).drawRect(
         const ui.Rect.fromLTWH(0, 0, _size * 1.0, _size * 1.0),
-        ui.Paint()..shader = shader);
-    final picture = recorder.endRecording();
-    final image = await picture.toImage(_size, _size);
-    final bytes = (await image.toByteData())!.buffer.asUint8List();
-    picture.dispose();
-    image.dispose();
+        ui.Paint()..shader = shader,
+      );
+      final picture = recorder.endRecording();
+      final image = await picture.toImage(_size, _size);
+      final bytes = (await image.toByteData())!.buffer.asUint8List();
+      picture.dispose();
+      image.dispose();
 
-    var worst = 0;
-    var where = '';
-    for (var y = 0; y < _size; y++) {
-      for (var x = 0; x < _size; x++) {
-        final w = _fanWeights((x + 0.5) / _size, (y + 0.5) / _size);
-        for (var c = 0; c < 3; c++) {
-          var expected = 0.0;
-          for (var k = 0; k < 4; k++) {
-            expected += w[k] * _corners[k][c];
-          }
-          final off =
-              (bytes[(y * _size + x) * 4 + c] - (expected * 255).round()).abs();
-          if (off > worst) {
-            worst = off;
-            where = '($x, $y) channel $c';
+      var worst = 0;
+      var where = '';
+      for (var y = 0; y < _size; y++) {
+        for (var x = 0; x < _size; x++) {
+          final w = _fanWeights((x + 0.5) / _size, (y + 0.5) / _size);
+          for (var c = 0; c < 3; c++) {
+            var expected = 0.0;
+            for (var k = 0; k < 4; k++) {
+              expected += w[k] * _corners[k][c];
+            }
+            final off =
+                (bytes[(y * _size + x) * 4 + c] - (expected * 255).round())
+                    .abs();
+            if (off > worst) {
+              worst = off;
+              where = '($x, $y) channel $c';
+            }
           }
         }
       }
-    }
-    expect(worst, lessThanOrEqualTo(2), reason: 'furthest off at $where');
-  });
+      expect(worst, lessThanOrEqualTo(2), reason: 'furthest off at $where');
+    },
+  );
 }
 
 Future<ui.Image> _whitePixel() {
   final c = Completer<ui.Image>();
-  ui.decodeImageFromPixels(Uint8List.fromList(<int>[255, 255, 255, 255]), 1,
-      1, ui.PixelFormat.rgba8888, c.complete);
+  ui.decodeImageFromPixels(
+    Uint8List.fromList(<int>[255, 255, 255, 255]),
+    1,
+    1,
+    ui.PixelFormat.rgba8888,
+    c.complete,
+  );
   return c.future;
 }

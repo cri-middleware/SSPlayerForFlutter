@@ -163,11 +163,11 @@ class DrawFrame {
     this.shape,
     this.alphaScale = 1.0,
     int? partCount,
-  })  : _partByIndex = partByIndex,
-        partCount = partCount ?? partByIndex.length,
-        _bytes = null,
-        _data = null,
-        _slots = null;
+  }) : _partByIndex = partByIndex,
+       partCount = partCount ?? partByIndex.length,
+       _bytes = null,
+       _data = null,
+       _slots = null;
 
   DrawFrame._fromBytes({
     required this.frameData,
@@ -182,10 +182,10 @@ class DrawFrame {
     this.mesh,
     this.shape,
     this.alphaScale = 1.0,
-  })  : _partByIndex = null,
-        _bytes = bytes,
-        _data = data,
-        _slots = slots;
+  }) : _partByIndex = null,
+       _bytes = bytes,
+       _data = data,
+       _slots = slots;
 
   /// Bundles the frame's FlatBuffers root with its SoA views. Returns null when
   /// the frame carries no drawable structure (`draw_order` / `parts` absent).
@@ -223,7 +223,9 @@ class DrawFrame {
         var maxIndex = -1;
         for (var i = 0; i < partsLength; i++) {
           final index = data.getInt16(
-              partsAt + i * _partStateSize + _partIndexAt, Endian.little);
+            partsAt + i * _partStateSize + _partIndexAt,
+            Endian.little,
+          );
           if (index > maxIndex) maxIndex = index;
         }
         final size = (maxIndex + 1).clamp(0, _maxDenseParts);
@@ -238,8 +240,10 @@ class DrawFrame {
         }
         final frame = DrawFrame._fromBytes(
           frameData: frameData,
-          drawOrder: frameBytes.buffer
-              .asUint16List(frameBytes.offsetInBytes + orderAt, orderLength),
+          drawOrder: frameBytes.buffer.asUint16List(
+            frameBytes.offsetInBytes + orderAt,
+            orderLength,
+          ),
           bytes: frameBytes,
           data: data,
           slots: slots,
@@ -390,9 +394,8 @@ class DrawFrame {
   bool _matchesAccessors() {
     final parts = frameData.parts;
     final order = frameData.drawOrder;
-    var same = parts != null &&
-        order != null &&
-        order.length == drawOrder.length;
+    var same =
+        parts != null && order != null && order.length == drawOrder.length;
     for (var i = 0; same && i < drawOrder.length; i++) {
       same = order![i] == drawOrder[i];
     }
@@ -409,9 +412,9 @@ class DrawFrame {
         same = state == null
             ? at < 0
             : at >= 0 &&
-                state.partIndex ==
-                    _data!.getInt16(at + _partIndexAt, Endian.little) &&
-                state.alpha == _data.getFloat32(at + _alphaAt, Endian.little);
+                  state.partIndex ==
+                      _data!.getInt16(at + _partIndexAt, Endian.little) &&
+                  state.alpha == _data.getFloat32(at + _alphaAt, Endian.little);
       }
     }
     if (!same) {
@@ -465,8 +468,9 @@ class DrawFrame {
       return (partOf(partIndex)?.alpha ?? 1.0).clamp(0.0, 1.0) * alphaScale;
     }
     final at = partIndex >= 0 && partIndex < partCount ? slots[partIndex] : -1;
-    final alpha =
-        at < 0 ? 1.0 : _data!.getFloat32(at + _alphaAt, Endian.little);
+    final alpha = at < 0
+        ? 1.0
+        : _data!.getFloat32(at + _alphaAt, Endian.little);
     return alpha.clamp(0.0, 1.0) * alphaScale;
   }
 }
@@ -513,12 +517,12 @@ class MeshGeometry {
 
   /// Wraps this block for `Canvas.drawVertices`.
   ui.Vertices toVertices() => ui.Vertices.raw(
-        ui.VertexMode.triangles,
-        positions,
-        textureCoordinates: texCoords,
-        colors: colors,
-        indices: indices,
-      );
+    ui.VertexMode.triangles,
+    positions,
+    textureCoordinates: texCoords,
+    colors: colors,
+    indices: indices,
+  );
 }
 
 /// An interleaved vertex block for the flutter_gpu path — for the sprite
@@ -536,7 +540,11 @@ class MeshGeometry {
 /// bake writes to match.
 class InterleavedGeometry {
   const InterleavedGeometry(
-      this.vertices, this.indices, this.vertexCount, this.indexCount);
+    this.vertices,
+    this.indices,
+    this.vertexCount,
+    this.indexCount,
+  );
 
   /// `vertexCount * stride` floats, tightly interleaved in attribute location
   /// order (stride per the pipeline this block feeds — 8 for the sprite
@@ -734,8 +742,10 @@ class GeometryBuilder {
   ///
   /// **Aliases scratch** — consume before the next call.
   Float32List cellRectScratch(
-          PartColorQuad quad, double texWidth, double texHeight) =>
-      quad.cellRect(texWidth, texHeight, _cellRectScratch);
+    PartColorQuad quad,
+    double texWidth,
+    double texHeight,
+  ) => quad.cellRect(texWidth, texHeight, _cellRectScratch);
 
   /// [DrawFrame.build] against this builder's reusable dense part table, so the
   /// per-frame `List.filled` the plain constructor does is paid once per player
@@ -826,7 +836,10 @@ class GeometryBuilder {
   /// the block. Returns null when nothing was emitted or the run passes
   /// [maxBakeVertices].
   MeshGeometry? buildTexturedGeometry(
-      List<int> parts, List<bool> mesh, DrawFrame frame) {
+    List<int> parts,
+    List<bool> mesh,
+    DrawFrame frame,
+  ) {
     final (vTotal, iTotal) = _texturedTotals(parts, mesh, frame);
     if (vTotal == 0 || iTotal == 0 || vTotal > maxBakeVertices) return null;
 
@@ -843,8 +856,15 @@ class GeometryBuilder {
       if (!mesh[k]) {
         _writeNormal(p, frame, positions, texCoords, colors, indices);
       } else if (meshBuffers != null) {
-        _writeMesh(p, meshBuffers, frame.alphaOf(p), positions, texCoords,
-            colors, indices);
+        _writeMesh(
+          p,
+          meshBuffers,
+          frame.alphaOf(p),
+          positions,
+          texCoords,
+          colors,
+          indices,
+        );
       }
     }
     return _bakedGeometry(positions, texCoords, colors, indices);
@@ -852,8 +872,10 @@ class GeometryBuilder {
 
   /// [buildTexturedGeometry] for `Canvas.drawVertices`.
   ui.Vertices? buildTexturedParts(
-          List<int> parts, List<bool> mesh, DrawFrame frame) =>
-      buildTexturedGeometry(parts, mesh, frame)?.toVertices();
+    List<int> parts,
+    List<bool> mesh,
+    DrawFrame frame,
+  ) => buildTexturedGeometry(parts, mesh, frame)?.toVertices();
 
   /// The vertices part [p] adds to a textured bake ([buildTexturedGeometry],
   /// [buildTexturedInterleaved]): a Normal part's fan, or a Mesh part's own
@@ -867,7 +889,10 @@ class GeometryBuilder {
   /// The vertex and index totals a textured bake of [parts] writes at most:
   /// a whole fan per Normal part, a Mesh part's own ranges.
   static (int, int) _texturedTotals(
-      List<int> parts, List<bool> mesh, DrawFrame frame) {
+    List<int> parts,
+    List<bool> mesh,
+    DrawFrame frame,
+  ) {
     final meshBuffers = frame.mesh;
     var vTotal = 0;
     var iTotal = 0;
@@ -888,8 +913,14 @@ class GeometryBuilder {
 
   /// Writes Normal part [p]'s fan at the bake's cursors (see
   /// [buildNormalParts]). A part outside the SoA writes nothing.
-  void _writeNormal(int p, DrawFrame frame, Float32List positions,
-      Float32List texCoords, Int32List colors, Uint16List indices) {
+  void _writeNormal(
+    int p,
+    DrawFrame frame,
+    Float32List positions,
+    Float32List texCoords,
+    Int32List colors,
+    Uint16List indices,
+  ) {
     final world = frame.world;
     final local = frame.local;
     final uv = frame.uv;
@@ -936,14 +967,24 @@ class GeometryBuilder {
   /// memory at construction, so a view is safe and skips one array copy per
   /// buffer. A view spans `[0, n)` — the untouched tail (when a part was
   /// skipped) is never referenced.
-  MeshGeometry? _bakedGeometry(Float32List positions, Float32List texCoords,
-      Int32List colors, Uint16List indices) {
+  MeshGeometry? _bakedGeometry(
+    Float32List positions,
+    Float32List texCoords,
+    Int32List colors,
+    Uint16List indices,
+  ) {
     if (_vAt == 0 || _iAt == 0) return null;
     return MeshGeometry(
-      positions:
-          Float32List.view(positions.buffer, positions.offsetInBytes, _vAt * 2),
-      texCoords:
-          Float32List.view(texCoords.buffer, texCoords.offsetInBytes, _vAt * 2),
+      positions: Float32List.view(
+        positions.buffer,
+        positions.offsetInBytes,
+        _vAt * 2,
+      ),
+      texCoords: Float32List.view(
+        texCoords.buffer,
+        texCoords.offsetInBytes,
+        _vAt * 2,
+      ),
       colors: Int32List.view(colors.buffer, colors.offsetInBytes, _vAt),
       indices: Uint16List.view(indices.buffer, indices.offsetInBytes, _iAt),
     );
@@ -954,8 +995,9 @@ class GeometryBuilder {
   // ([_idx]) is shared (a player uses one backend, so the two bakes never
   // interleave). Pure typed-data — no flutter_gpu here, so it stays web-safe.
   Float32List _interScratch = Float32List(0);
-  Float32List _inter(int n) =>
-      _interScratch.length >= n ? _interScratch : (_interScratch = Float32List(n));
+  Float32List _inter(int n) => _interScratch.length >= n
+      ? _interScratch
+      : (_interScratch = Float32List(n));
 
   /// Floats per vertex in the peeled-PartColor bakes ([buildPartColorInterleaved]
   /// / [buildMeshPartColorInterleaved]) — 32 floats = 128 bytes, every `vec4`
@@ -976,8 +1018,17 @@ class GeometryBuilder {
   /// the 20-float replay `MaskDraw.writeReplay` flattens, or null when the part
   /// is unmasked (→ `enabled = 0`). ALL 32 floats are written every call, so no
   /// stale scratch leaks into the padding lanes.
-  static int _writePcVertex(Float32List v, int fp, double x, double y, double u,
-      double vv, PartColorCorner col, List<double> coef, Float32List? mask) {
+  static int _writePcVertex(
+    Float32List v,
+    int fp,
+    double x,
+    double y,
+    double u,
+    double vv,
+    PartColorCorner col,
+    List<double> coef,
+    Float32List? mask,
+  ) {
     v[fp] = x; // a_position
     v[fp + 1] = y;
     v[fp + 2] = u; // a_uv (normalised)
@@ -1012,8 +1063,12 @@ class GeometryBuilder {
   /// what a `DeviceBuffer` binds. Returns null when nothing was emitted. The
   /// returned views alias grow-only scratch — consume (copy into a
   /// `DeviceBuffer`) before the next bake.
-  InterleavedGeometry? buildNormalInterleaved(List<int> parts, DrawFrame frame,
-      {required double texWidth, required double texHeight}) {
+  InterleavedGeometry? buildNormalInterleaved(
+    List<int> parts,
+    DrawFrame frame, {
+    required double texWidth,
+    required double texHeight,
+  }) {
     final count = parts.length;
     if (count == 0 || count > _maxQuads) return null;
 
@@ -1035,8 +1090,12 @@ class GeometryBuilder {
   /// UVs are normalised by [texWidth]/[texHeight] and the colour is premultiplied
   /// white×alpha `(a,a,a,a)`. Part-local indices are rebased. Returns null when
   /// nothing was emitted. Views alias scratch — consume before the next bake.
-  InterleavedGeometry? buildMeshInterleaved(List<int> parts, DrawFrame frame,
-      {required double texWidth, required double texHeight}) {
+  InterleavedGeometry? buildMeshInterleaved(
+    List<int> parts,
+    DrawFrame frame, {
+    required double texWidth,
+    required double texHeight,
+  }) {
     final mesh = frame.mesh;
     if (mesh == null || mesh.isEmpty || parts.isEmpty) return null;
 
@@ -1069,8 +1128,12 @@ class GeometryBuilder {
   /// exactly as [buildNormalInterleaved] or [buildMeshInterleaved] writes it.
   /// Views alias scratch — consume before the next bake.
   InterleavedGeometry? buildTexturedInterleaved(
-      List<int> parts, List<bool> mesh, DrawFrame frame,
-      {required double texWidth, required double texHeight}) {
+    List<int> parts,
+    List<bool> mesh,
+    DrawFrame frame, {
+    required double texWidth,
+    required double texHeight,
+  }) {
     final (vTotal, iTotal) = _texturedTotals(parts, mesh, frame);
     if (vTotal == 0 || iTotal == 0 || vTotal > maxBakeVertices) return null;
 
@@ -1088,7 +1151,14 @@ class GeometryBuilder {
         _interleaveNormal(p, frame, verts, indices, invW, invH);
       } else if (meshBuffers != null) {
         _interleaveMesh(
-            p, meshBuffers, frame.alphaOf(p), verts, indices, invW, invH);
+          p,
+          meshBuffers,
+          frame.alphaOf(p),
+          verts,
+          indices,
+          invW,
+          invH,
+        );
       }
     }
     return _bakedInterleaved(verts, indices);
@@ -1097,8 +1167,14 @@ class GeometryBuilder {
   /// Writes Normal part [p]'s fan at the bake's cursors as
   /// [buildNormalInterleaved] lays it out. A part outside the SoA writes
   /// nothing.
-  void _interleaveNormal(int p, DrawFrame frame, Float32List verts,
-      Uint16List indices, double invW, double invH) {
+  void _interleaveNormal(
+    int p,
+    DrawFrame frame,
+    Float32List verts,
+    Uint16List indices,
+    double invW,
+    double invH,
+  ) {
     final world = frame.world;
     final local = frame.local;
     final uv = frame.uv;
@@ -1144,8 +1220,15 @@ class GeometryBuilder {
   /// Writes Mesh part [p] at the bake's cursors as [buildMeshInterleaved]
   /// lays it out, with [a] as its premultiplied white. A part with no mesh
   /// range writes nothing; an index outside the part's own vertices is dropped.
-  void _interleaveMesh(int p, MeshBuffers mesh, double a, Float32List verts,
-      Uint16List indices, double invW, double invH) {
+  void _interleaveMesh(
+    int p,
+    MeshBuffers mesh,
+    double a,
+    Float32List verts,
+    Uint16List indices,
+    double invW,
+    double invH,
+  ) {
     final vr = mesh.vertexRange(p);
     final ir = mesh.indexRange(p);
     if (vr == null || ir == null) return;
@@ -1176,7 +1259,9 @@ class GeometryBuilder {
   /// The sprite-pipeline block the interleaving writers left at the head of
   /// the scratch, or null when they wrote nothing.
   InterleavedGeometry? _bakedInterleaved(
-      Float32List verts, Uint16List indices) {
+    Float32List verts,
+    Uint16List indices,
+  ) {
     if (_vAt == 0 || _iAt == 0) return null;
     return InterleavedGeometry(
       Float32List.view(verts.buffer, verts.offsetInBytes, _vAt * 8),
@@ -1198,9 +1283,14 @@ class GeometryBuilder {
   /// (null = unmasked). [pcs] / [masks] are parallel to [parts]; a part whose
   /// quad is degenerate is dropped (its [pcs]/[masks] entry with it). Views alias
   /// scratch — consume before the next bake.
-  InterleavedGeometry? buildPartColorInterleaved(List<int> parts,
-      List<PartColor> pcs, List<Float32List?> masks, DrawFrame frame,
-      {required double texWidth, required double texHeight}) {
+  InterleavedGeometry? buildPartColorInterleaved(
+    List<int> parts,
+    List<PartColor> pcs,
+    List<Float32List?> masks,
+    DrawFrame frame, {
+    required double texWidth,
+    required double texHeight,
+  }) {
     final count = parts.length;
     if (count == 0 || count > _maxQuads) return null;
 
@@ -1221,16 +1311,59 @@ class GeometryBuilder {
       // Corners in quad-winding order lt, rt, lb, rb — each carries its own
       // colour + rate so the 4-corner gradient falls out of interpolation.
       fp = _writePcVertex(
-          verts, fp, c[0], c[1], ua[0] * invW, ua[1] * invH, pc.lt, pc.coef, mask);
+        verts,
+        fp,
+        c[0],
+        c[1],
+        ua[0] * invW,
+        ua[1] * invH,
+        pc.lt,
+        pc.coef,
+        mask,
+      );
       fp = _writePcVertex(
-          verts, fp, c[2], c[3], ua[2] * invW, ua[3] * invH, pc.rt, pc.coef, mask);
+        verts,
+        fp,
+        c[2],
+        c[3],
+        ua[2] * invW,
+        ua[3] * invH,
+        pc.rt,
+        pc.coef,
+        mask,
+      );
       fp = _writePcVertex(
-          verts, fp, c[4], c[5], ub[0] * invW, ub[1] * invH, pc.lb, pc.coef, mask);
+        verts,
+        fp,
+        c[4],
+        c[5],
+        ub[0] * invW,
+        ub[1] * invH,
+        pc.lb,
+        pc.coef,
+        mask,
+      );
       fp = _writePcVertex(
-          verts, fp, c[6], c[7], ub[2] * invW, ub[3] * invH, pc.rb, pc.coef, mask);
+        verts,
+        fp,
+        c[6],
+        c[7],
+        ub[2] * invW,
+        ub[3] * invH,
+        pc.rb,
+        pc.coef,
+        mask,
+      );
       final o = quad.center;
       fp = _writeFanCentre(
-          verts, fp, partColorStride, o[0], o[1], o[2] * invW, o[3] * invH);
+        verts,
+        fp,
+        partColorStride,
+        o[0],
+        o[1],
+        o[2] * invW,
+        o[3] * invH,
+      );
       for (final q in fanIndices) {
         indices[ip++] = vBase + q;
       }
@@ -1265,8 +1398,12 @@ class GeometryBuilder {
   /// part's own PartColor scaled by the instance chain, or
   /// [PartColor.passthrough] when it has none. Views alias scratch — consume
   /// before the next bake.
-  InterleavedGeometry? buildSsShaderInterleaved(PartColorQuad quad, PartColor pc,
-      {required double texWidth, required double texHeight}) {
+  InterleavedGeometry? buildSsShaderInterleaved(
+    PartColorQuad quad,
+    PartColor pc, {
+    required double texWidth,
+    required double texHeight,
+  }) {
     final verts = _inter(_fanVertices * ssShaderStride);
     final indices = _idx(fanIndices.length);
     final invW = texWidth > 0 ? 1.0 / texWidth : 0.0;
@@ -1277,16 +1414,55 @@ class GeometryBuilder {
     // Corners in quad-winding order lt, rt, lb, rb — each carries its own colour
     // + rate so the 4-corner gradient falls out of interpolation.
     fp = _writeSsVertex(
-        verts, fp, c[0], c[1], ua[0] * invW, ua[1] * invH, pc.lt, pc.coef);
+      verts,
+      fp,
+      c[0],
+      c[1],
+      ua[0] * invW,
+      ua[1] * invH,
+      pc.lt,
+      pc.coef,
+    );
     fp = _writeSsVertex(
-        verts, fp, c[2], c[3], ua[2] * invW, ua[3] * invH, pc.rt, pc.coef);
+      verts,
+      fp,
+      c[2],
+      c[3],
+      ua[2] * invW,
+      ua[3] * invH,
+      pc.rt,
+      pc.coef,
+    );
     fp = _writeSsVertex(
-        verts, fp, c[4], c[5], ub[0] * invW, ub[1] * invH, pc.lb, pc.coef);
+      verts,
+      fp,
+      c[4],
+      c[5],
+      ub[0] * invW,
+      ub[1] * invH,
+      pc.lb,
+      pc.coef,
+    );
     fp = _writeSsVertex(
-        verts, fp, c[6], c[7], ub[2] * invW, ub[3] * invH, pc.rb, pc.coef);
+      verts,
+      fp,
+      c[6],
+      c[7],
+      ub[2] * invW,
+      ub[3] * invH,
+      pc.rb,
+      pc.coef,
+    );
     final o = quad.center;
     fp = _writeFanCentre(
-        verts, fp, ssShaderStride, o[0], o[1], o[2] * invW, o[3] * invH);
+      verts,
+      fp,
+      ssShaderStride,
+      o[0],
+      o[1],
+      o[2] * invW,
+      o[3] * invH,
+    );
     var ip = 0;
     for (final q in fanIndices) {
       indices[ip++] = q;
@@ -1302,8 +1478,16 @@ class GeometryBuilder {
   /// Writes one integration-shader vertex ([ssShaderStride] floats) at [fp] and
   /// returns the next cursor. ALL 12 floats are written every call, so no stale
   /// scratch leaks through.
-  static int _writeSsVertex(Float32List v, int fp, double x, double y, double u,
-      double vv, PartColorCorner col, List<double> coef) {
+  static int _writeSsVertex(
+    Float32List v,
+    int fp,
+    double x,
+    double y,
+    double u,
+    double vv,
+    PartColorCorner col,
+    List<double> coef,
+  ) {
     v[fp] = x; // a_position
     v[fp + 1] = y;
     v[fp + 2] = u; // a_uv (normalised)
@@ -1325,8 +1509,15 @@ class GeometryBuilder {
   /// every other lane (the blend coefficients, a mask replay) copied from the
   /// last corner, which shares them. Both the [partColorStride] and the
   /// [ssShaderStride] layout keep colour in lanes 4–7 and rate in lane 11.
-  static int _writeFanCentre(Float32List v, int fp, int stride, double x,
-      double y, double u, double vv) {
+  static int _writeFanCentre(
+    Float32List v,
+    int fp,
+    int stride,
+    double x,
+    double y,
+    double u,
+    double vv,
+  ) {
     v.setRange(fp, fp + stride, v, fp - stride);
     v[fp] = x;
     v[fp + 1] = y;
@@ -1361,9 +1552,14 @@ class GeometryBuilder {
   /// [pcs] / [masks] are parallel to [parts] (`pcs[i]` / `masks[i]` describe
   /// `parts[i]`; `masks[i]` null = unmasked). Views alias scratch — consume
   /// before the next bake.
-  InterleavedGeometry? buildMeshPartColorInterleaved(List<int> parts,
-      List<PartColor> pcs, List<Float32List?> masks, DrawFrame frame,
-      {required double texWidth, required double texHeight}) {
+  InterleavedGeometry? buildMeshPartColorInterleaved(
+    List<int> parts,
+    List<PartColor> pcs,
+    List<Float32List?> masks,
+    DrawFrame frame, {
+    required double texWidth,
+    required double texHeight,
+  }) {
     final mesh = frame.mesh;
     if (mesh == null || mesh.isEmpty || parts.isEmpty) return null;
 
@@ -1395,8 +1591,17 @@ class GeometryBuilder {
       final mask = masks[slot];
       // Whole-only: the lt corner (colour + rate) applies to every vertex.
       for (var v = vr.$1; v < vr.$2; v++) {
-        fp = _writePcVertex(verts, fp, mesh.x[v], mesh.y[v],
-            mesh.uv[v * 2] * invW, mesh.uv[v * 2 + 1] * invH, pc.lt, pc.coef, mask);
+        fp = _writePcVertex(
+          verts,
+          fp,
+          mesh.x[v],
+          mesh.y[v],
+          mesh.uv[v * 2] * invW,
+          mesh.uv[v * 2 + 1] * invH,
+          pc.lt,
+          pc.coef,
+          mask,
+        );
       }
       final vCount = vr.$2 - vr.$1;
       for (var i = ir.$1; i < ir.$2; i++) {
@@ -1480,19 +1685,23 @@ class GeometryBuilder {
           final wRT = fx * (1.0 - fy);
           final wLB = (1.0 - fx) * fy;
           final wRB = fx * fy;
-          final sr = tinted.lt.r * wLT +
+          final sr =
+              tinted.lt.r * wLT +
               tinted.rt.r * wRT +
               tinted.lb.r * wLB +
               tinted.rb.r * wRB;
-          final sg = tinted.lt.g * wLT +
+          final sg =
+              tinted.lt.g * wLT +
               tinted.rt.g * wRT +
               tinted.lb.g * wLB +
               tinted.rb.g * wRB;
-          final sb = tinted.lt.b * wLT +
+          final sb =
+              tinted.lt.b * wLT +
               tinted.rt.b * wRT +
               tinted.lb.b * wLB +
               tinted.rb.b * wRB;
-          final sa = tinted.lt.a * wLT +
+          final sa =
+              tinted.lt.a * wLT +
               tinted.rt.a * wRT +
               tinted.lb.a * wLB +
               tinted.rb.a * wRB;
@@ -1537,7 +1746,9 @@ class GeometryBuilder {
   /// `shaders/gpu/shapemask.vert`). Premultiplied colour, center-first fan.
   /// Returns null if empty.
   InterleavedGeometry? buildShapeColorInterleaved(
-      List<int> parts, DrawFrame frame) {
+    List<int> parts,
+    DrawFrame frame,
+  ) {
     final shape = frame.shape;
     if (shape == null || parts.isEmpty) return null;
 
@@ -1581,7 +1792,8 @@ class GeometryBuilder {
         final wy = m1 * lx + m5 * ly + m13;
         verts[fp] = wx;
         verts[fp + 1] = wy;
-        verts[fp + 2] = wx; // a_local: player-local pos again (v_local for the mask)
+        verts[fp + 2] =
+            wx; // a_local: player-local pos again (v_local for the mask)
         verts[fp + 3] = wy;
 
         double r, g, b, a;
@@ -1597,19 +1809,23 @@ class GeometryBuilder {
           final wRT = fx * (1.0 - fy);
           final wLB = (1.0 - fx) * fy;
           final wRB = fx * fy;
-          final sr = tinted.lt.r * wLT +
+          final sr =
+              tinted.lt.r * wLT +
               tinted.rt.r * wRT +
               tinted.lb.r * wLB +
               tinted.rb.r * wRB;
-          final sg = tinted.lt.g * wLT +
+          final sg =
+              tinted.lt.g * wLT +
               tinted.rt.g * wRT +
               tinted.lb.g * wLB +
               tinted.rb.g * wRB;
-          final sb = tinted.lt.b * wLT +
+          final sb =
+              tinted.lt.b * wLT +
               tinted.rt.b * wRT +
               tinted.lb.b * wLB +
               tinted.rb.b * wRB;
-          final sa = tinted.lt.a * wLT +
+          final sa =
+              tinted.lt.a * wLT +
               tinted.rt.a * wRT +
               tinted.lb.a * wLB +
               tinted.rb.a * wRB;
@@ -1667,8 +1883,11 @@ class GeometryBuilder {
   /// Returns null when nothing was emitted. Split out from [buildMeshParts] so
   /// the bake is inspectable (a `ui.Vertices` is opaque) — the "already
   /// world-space" invariant is the one thing worth pinning down in a test.
-  MeshGeometry? buildMeshGeometry(List<int> parts, DrawFrame frame,
-      {double? alphaOverride}) {
+  MeshGeometry? buildMeshGeometry(
+    List<int> parts,
+    DrawFrame frame, {
+    double? alphaOverride,
+  }) {
     final mesh = frame.mesh;
     if (mesh == null || mesh.isEmpty || parts.isEmpty) return null;
 
@@ -1695,16 +1914,30 @@ class GeometryBuilder {
     _vAt = 0;
     _iAt = 0;
     for (final p in parts) {
-      _writeMesh(p, mesh, alphaOverride ?? frame.alphaOf(p), positions,
-          texCoords, colors, indices);
+      _writeMesh(
+        p,
+        mesh,
+        alphaOverride ?? frame.alphaOf(p),
+        positions,
+        texCoords,
+        colors,
+        indices,
+      );
     }
     return _bakedGeometry(positions, texCoords, colors, indices);
   }
 
   /// Writes Mesh part [p] at the bake's cursors (see [buildMeshGeometry]),
   /// white × [alpha]. A part with no mesh range writes nothing.
-  void _writeMesh(int p, MeshBuffers mesh, double alpha, Float32List positions,
-      Float32List texCoords, Int32List colors, Uint16List indices) {
+  void _writeMesh(
+    int p,
+    MeshBuffers mesh,
+    double alpha,
+    Float32List positions,
+    Float32List texCoords,
+    Int32List colors,
+    Uint16List indices,
+  ) {
     final vr = mesh.vertexRange(p);
     final ir = mesh.indexRange(p);
     if (vr == null || ir == null) return;
@@ -1744,9 +1977,14 @@ class GeometryBuilder {
     DrawFrame frame, {
     required double texWidth,
     required double texHeight,
-  }) =>
-      buildEffectGroup(plan, <efbs.EffectDrawCommand>[cmd], part, frame,
-          texWidth: texWidth, texHeight: texHeight);
+  }) => buildEffectGroup(
+    plan,
+    <efbs.EffectDrawCommand>[cmd],
+    part,
+    frame,
+    texWidth: texWidth,
+    texHeight: texHeight,
+  );
 
   /// Bakes a run of adjacent `EffectDrawCommand`s that share cellmap + blend
   /// into ONE vertex block, so the caller draws the whole group with a
@@ -1790,8 +2028,20 @@ class GeometryBuilder {
 
     _vAt = 0;
     _iAt = 0;
-    _writeEffectCommands(plan, cmds, 0, cmds.length, part, frame, texWidth,
-        texHeight, positions, texCoords, colors, indices);
+    _writeEffectCommands(
+      plan,
+      cmds,
+      0,
+      cmds.length,
+      part,
+      frame,
+      texWidth,
+      texHeight,
+      positions,
+      texCoords,
+      colors,
+      indices,
+    );
     return _bakedGeometry(positions, texCoords, colors, indices);
   }
 
@@ -1829,8 +2079,20 @@ class GeometryBuilder {
           parts[to] == part) {
         to++;
       }
-      _writeEffectCommands(plan, cmds, from, to, part, frame, texWidth,
-          texHeight, positions, texCoords, colors, indices);
+      _writeEffectCommands(
+        plan,
+        cmds,
+        from,
+        to,
+        part,
+        frame,
+        texWidth,
+        texHeight,
+        positions,
+        texCoords,
+        colors,
+        indices,
+      );
       from = to;
     }
     return _bakedGeometry(positions, texCoords, colors, indices);
@@ -1850,18 +2112,19 @@ class GeometryBuilder {
   /// bake's cursors (see [buildEffectGroup]). Nothing is written when the
   /// plan's buffers are missing or the part is outside the SoA.
   void _writeEffectCommands(
-      efbs.EffectDrawPlan plan,
-      List<efbs.EffectDrawCommand> cmds,
-      int from,
-      int to,
-      int part,
-      DrawFrame frame,
-      double texWidth,
-      double texHeight,
-      Float32List positions,
-      Float32List texCoords,
-      Int32List colors,
-      Uint16List indices) {
+    efbs.EffectDrawPlan plan,
+    List<efbs.EffectDrawCommand> cmds,
+    int from,
+    int to,
+    int part,
+    DrawFrame frame,
+    double texWidth,
+    double texHeight,
+    Float32List positions,
+    Float32List texCoords,
+    Int32List colors,
+    Uint16List indices,
+  ) {
     final typed = EffectPlanArrays.of(plan);
     final Float32List verts, uvs, planColors;
     final Int32List planIndices;
@@ -1961,8 +2224,14 @@ class GeometryBuilder {
     required double texWidth,
     required double texHeight,
   }) {
-    final g = buildEffectGroup(plan, cmds, part, frame,
-        texWidth: texWidth, texHeight: texHeight);
+    final g = buildEffectGroup(
+      plan,
+      cmds,
+      part,
+      frame,
+      texWidth: texWidth,
+      texHeight: texHeight,
+    );
     return g == null ? null : _effectInterleaved(g, texWidth, texHeight);
   }
 
@@ -1976,13 +2245,22 @@ class GeometryBuilder {
     required double texWidth,
     required double texHeight,
   }) {
-    final g = buildEffectRun(plans, cmds, parts, frame,
-        texWidth: texWidth, texHeight: texHeight);
+    final g = buildEffectRun(
+      plans,
+      cmds,
+      parts,
+      frame,
+      texWidth: texWidth,
+      texHeight: texHeight,
+    );
     return g == null ? null : _effectInterleaved(g, texWidth, texHeight);
   }
 
   InterleavedGeometry? _effectInterleaved(
-      MeshGeometry g, double texWidth, double texHeight) {
+    MeshGeometry g,
+    double texWidth,
+    double texHeight,
+  ) {
     final tc = g.texCoords;
     if (tc == null) return null; // an effect group always has UVs
     final cols = g.colors;
@@ -2028,8 +2306,11 @@ class GeometryBuilder {
   ///
   /// [out] is an optional scratch of at least 8 floats, with the same aliasing
   /// contract as [shapeWorldOutlineOf]'s.
-  static Float32List? worldCornersOf(int part, DrawFrame frame,
-      [Float32List? out]) {
+  static Float32List? worldCornersOf(
+    int part,
+    DrawFrame frame, [
+    Float32List? out,
+  ]) {
     final world = frame.world;
     final local = frame.local;
     final m = part * DrawFrame.worldStride;
@@ -2135,10 +2416,22 @@ class GeometryBuilder {
           final wLB = (1.0 - fx) * fy;
           final wRB = fx * fy;
           colors[cPos++] = _argb(
-            tinted.lt.r * wLT + tinted.rt.r * wRT + tinted.lb.r * wLB + tinted.rb.r * wRB,
-            tinted.lt.g * wLT + tinted.rt.g * wRT + tinted.lb.g * wLB + tinted.rb.g * wRB,
-            tinted.lt.b * wLT + tinted.rt.b * wRT + tinted.lb.b * wLB + tinted.rb.b * wRB,
-            tinted.lt.a * wLT + tinted.rt.a * wRT + tinted.lb.a * wLB + tinted.rb.a * wRB,
+            tinted.lt.r * wLT +
+                tinted.rt.r * wRT +
+                tinted.lb.r * wLB +
+                tinted.rb.r * wRB,
+            tinted.lt.g * wLT +
+                tinted.rt.g * wRT +
+                tinted.lb.g * wLB +
+                tinted.rb.g * wRB,
+            tinted.lt.b * wLT +
+                tinted.rt.b * wRT +
+                tinted.lb.b * wLB +
+                tinted.rb.b * wRB,
+            tinted.lt.a * wLT +
+                tinted.rt.a * wRT +
+                tinted.lb.a * wLB +
+                tinted.rb.a * wRB,
           );
         }
       }
@@ -2156,7 +2449,11 @@ class GeometryBuilder {
 
     // Zero-copy views (see `_bakedGeometry`).
     return MeshGeometry(
-      positions: Float32List.view(positions.buffer, positions.offsetInBytes, vPos),
+      positions: Float32List.view(
+        positions.buffer,
+        positions.offsetInBytes,
+        vPos,
+      ),
       // A Shape samples nothing; the caller pairs this with a white Paint.
       texCoords: null,
       colors: Int32List.view(colors.buffer, colors.offsetInBytes, cPos),
@@ -2173,8 +2470,11 @@ class GeometryBuilder {
   /// [out] is an optional grow-only scratch; when it is supplied and big enough
   /// the result is a **view into it**, valid only until the next call that
   /// shares it.
-  static Float32List? shapeWorldOutlineOf(int part, DrawFrame frame,
-      [Float32List? out]) {
+  static Float32List? shapeWorldOutlineOf(
+    int part,
+    DrawFrame frame, [
+    Float32List? out,
+  ]) {
     final shape = frame.shape;
     if (shape == null) return null;
     final n = shape.countOf(part);
@@ -2207,8 +2507,8 @@ class GeometryBuilder {
   /// oversized scratch — the view object is the only allocation left.
   static Float32List _outlineView(Float32List buf, int need) =>
       buf.length == need
-          ? buf
-          : Float32List.view(buf.buffer, buf.offsetInBytes, need);
+      ? buf
+      : Float32List.view(buf.buffer, buf.offsetInBytes, need);
 
   /// Part [part]'s mesh vertices in world space, interleaved `[x,y,…]`, or null
   /// when it has no *drawable* mesh geometry this frame. Mesh SoA is already
@@ -2220,8 +2520,11 @@ class GeometryBuilder {
   ///
   /// [out] is an optional grow-only scratch, with the same aliasing contract as
   /// [shapeWorldOutlineOf]'s.
-  static Float32List? meshWorldOutlineOf(int part, DrawFrame frame,
-      [Float32List? out]) {
+  static Float32List? meshWorldOutlineOf(
+    int part,
+    DrawFrame frame, [
+    Float32List? out,
+  ]) {
     final mesh = frame.mesh;
     if (mesh == null) return null;
     final vr = mesh.vertexRange(part);

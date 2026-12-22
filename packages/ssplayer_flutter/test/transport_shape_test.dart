@@ -77,8 +77,7 @@ void main() {
     // A switch with nothing to switch to. Nothing is reset — not the section,
     // not the playhead, not the loop budget. Restarting is `play`'s job.
     expect(player.setAnimation(player.animationNames.first), isTrue);
-    expect(player.totalFrames, 4,
-        reason: 'a no-op must not drop the section');
+    expect(player.totalFrames, 4, reason: 'a no-op must not drop the section');
   });
 
   test('a section does NOT survive a real switch', () async {
@@ -100,8 +99,11 @@ void main() {
     // Frame numbers are only meaningful inside the animation they came from, so
     // the section is left to reset rather than carried across.
     player.setAnimation(anims[1]);
-    expect(player.totalFrames, isNot(4),
-        reason: 'setup should restore the full range');
+    expect(
+      player.totalFrames,
+      isNot(4),
+      reason: 'setup should restore the full range',
+    );
     expect(player.totalFrames, greaterThan(4));
     expect(fullLength, greaterThan(4));
   });
@@ -114,7 +116,9 @@ void main() {
     }
 
     player.setPlaybackDirection(
-        SsPlaybackDirection.backward, SsPlaybackStyle.pingPong);
+      SsPlaybackDirection.backward,
+      SsPlaybackStyle.pingPong,
+    );
     expect(player.playbackDirection, SsPlaybackDirection.backward);
     expect(player.playbackStyle, SsPlaybackStyle.pingPong);
 
@@ -134,14 +138,19 @@ void main() {
 
     player.loopCount = -1;
     player.setPlaybackDirection(
-        SsPlaybackDirection.backward, SsPlaybackStyle.normal);
+      SsPlaybackDirection.backward,
+      SsPlaybackStyle.normal,
+    );
     player.play();
     player.seek(player.endFrame.toDouble());
 
     final from = player.frameNo;
     player.advance(const Duration(milliseconds: 16));
-    expect(player.frameNo, lessThan(from),
-        reason: 'the playhead should retreat');
+    expect(
+      player.frameNo,
+      lessThan(from),
+      reason: 'the playhead should retreat',
+    );
   });
 
   test('skipFrames applies and DOES survive setAnimation', () async {
@@ -157,7 +166,11 @@ void main() {
     expect(player.frameSkipEnabled, isFalse);
 
     player.setAnimation(player.animationNames.first);
-    expect(player.frameSkipEnabled, isFalse, reason: 'host policy is re-applied');
+    expect(
+      player.frameSkipEnabled,
+      isFalse,
+      reason: 'host policy is re-applied',
+    );
   });
 }
 

@@ -19,7 +19,8 @@ Future<void> pumpUntil(WidgetTester tester, bool Function() until) async {
   for (var i = 0; i < 400; i++) {
     if (until()) return;
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 5)));
+      () => Future<void>.delayed(const Duration(milliseconds: 5)),
+    );
     await tester.pump();
   }
   fail('timed out waiting for the widget');
@@ -46,20 +47,27 @@ void main() {
   Widget wrap(Widget child) =>
       Directionality(textDirection: TextDirection.ltr, child: child);
 
-  testWidgets('loads, selects the pack first animation, and plays',
-      (tester) async {
+  testWidgets('loads, selects the pack first animation, and plays', (
+    tester,
+  ) async {
     if (assetDir == null) {
-      markTestSkipped('overall assets missing — run scripts/deploy-examples.sh');
+      markTestSkipped(
+        'overall assets missing — run scripts/deploy-examples.sh',
+      );
       return;
     }
     SpriteStudioPlayer? seen;
-    await tester.pumpWidget(wrap(SpriteStudioAnimation.asset(
-      'assets/x/Basic.ssab',
-      width: 100,
-      height: 100,
-      bundle: _DirBundle(assetDir),
-      onPlayerCreated: (p) => seen = p,
-    )));
+    await tester.pumpWidget(
+      wrap(
+        SpriteStudioAnimation.asset(
+          'assets/x/Basic.ssab',
+          width: 100,
+          height: 100,
+          bundle: _DirBundle(assetDir),
+          onPlayerCreated: (p) => seen = p,
+        ),
+      ),
+    );
     expect(seen, isNotNull, reason: 'onPlayerCreated fires before the load');
     await pumpUntil(tester, () => _drawing);
 
@@ -72,17 +80,22 @@ void main() {
     expect(player.loopCount, -1);
   });
 
-  testWidgets('shows the placeholder until the first frame is drawable',
-      (tester) async {
+  testWidgets('shows the placeholder until the first frame is drawable', (
+    tester,
+  ) async {
     if (assetDir == null) {
       markTestSkipped('overall assets missing');
       return;
     }
-    await tester.pumpWidget(wrap(SpriteStudioAnimation.asset(
-      'assets/x/Basic.ssab',
-      bundle: _DirBundle(assetDir),
-      placeholder: const Text('loading'),
-    )));
+    await tester.pumpWidget(
+      wrap(
+        SpriteStudioAnimation.asset(
+          'assets/x/Basic.ssab',
+          bundle: _DirBundle(assetDir),
+          placeholder: const Text('loading'),
+        ),
+      ),
+    );
     // Before the load resolves: the placeholder, not an empty box that reads as
     // a broken pack.
     expect(find.text('loading'), findsOneWidget);
@@ -92,8 +105,9 @@ void main() {
     expect(find.text('loading'), findsNothing);
   });
 
-  testWidgets('playing off from the first build leaves the first frame posed',
-      (tester) async {
+  testWidgets('playing off from the first build leaves the first frame posed', (
+    tester,
+  ) async {
     if (assetDir == null) {
       markTestSkipped('overall assets missing');
       return;
@@ -102,12 +116,14 @@ void main() {
     // One bundle across builds: a different one is a different source, and the
     // widget builds a new player for it.
     final bundle = _DirBundle(assetDir);
-    Widget build(bool playing) => wrap(SpriteStudioAnimation.asset(
-          'assets/x/Basic.ssab',
-          playing: playing,
-          bundle: bundle,
-          onPlayerCreated: (p) => seen = p,
-        ));
+    Widget build(bool playing) => wrap(
+      SpriteStudioAnimation.asset(
+        'assets/x/Basic.ssab',
+        playing: playing,
+        bundle: bundle,
+        onPlayerCreated: (p) => seen = p,
+      ),
+    );
     await tester.pumpWidget(build(false));
     await pumpUntil(tester, () => _drawing);
 
@@ -120,20 +136,23 @@ void main() {
     expect(seen!.isPausing, isFalse);
   });
 
-  testWidgets('playing is a state: off holds in place, on carries on',
-      (tester) async {
+  testWidgets('playing is a state: off holds in place, on carries on', (
+    tester,
+  ) async {
     if (assetDir == null) {
       markTestSkipped('overall assets missing');
       return;
     }
     SpriteStudioPlayer? seen;
     final bundle = _DirBundle(assetDir);
-    Widget build(bool playing) => wrap(SpriteStudioAnimation.asset(
-          'assets/x/Basic.ssab',
-          playing: playing,
-          bundle: bundle,
-          onPlayerCreated: (p) => seen = p,
-        ));
+    Widget build(bool playing) => wrap(
+      SpriteStudioAnimation.asset(
+        'assets/x/Basic.ssab',
+        playing: playing,
+        bundle: bundle,
+        onPlayerCreated: (p) => seen = p,
+      ),
+    );
     await tester.pumpWidget(build(true));
     await pumpUntil(tester, () => _drawing);
     await pumpFrames(tester, 10);
@@ -155,21 +174,24 @@ void main() {
     expect(player.frameNo, greaterThan(held));
   });
 
-  testWidgets('playing on after every loop has played starts over',
-      (tester) async {
+  testWidgets('playing on after every loop has played starts over', (
+    tester,
+  ) async {
     if (assetDir == null) {
       markTestSkipped('overall assets missing');
       return;
     }
     SpriteStudioPlayer? seen;
     final bundle = _DirBundle(assetDir);
-    Widget build(bool playing) => wrap(SpriteStudioAnimation.asset(
-          'assets/x/Basic.ssab',
-          loopCount: 1,
-          playing: playing,
-          bundle: bundle,
-          onPlayerCreated: (p) => seen = p,
-        ));
+    Widget build(bool playing) => wrap(
+      SpriteStudioAnimation.asset(
+        'assets/x/Basic.ssab',
+        loopCount: 1,
+        playing: playing,
+        bundle: bundle,
+        onPlayerCreated: (p) => seen = p,
+      ),
+    );
     await tester.pumpWidget(build(true));
     await pumpUntil(tester, () => _drawing);
     final player = seen!;
@@ -185,22 +207,29 @@ void main() {
     expect(player.frameNo, player.startFrame);
   });
 
-  testWidgets('an event parameter replaces what onPlayerCreated put there',
-      (tester) async {
+  testWidgets('an event parameter replaces what onPlayerCreated put there', (
+    tester,
+  ) async {
     if (assetDir == null) {
-      markTestSkipped('overall assets missing — run scripts/deploy-examples.sh');
+      markTestSkipped(
+        'overall assets missing — run scripts/deploy-examples.sh',
+      );
       return;
     }
     var fromParameter = 0;
     var fromCreated = 0;
-    await tester.pumpWidget(wrap(SpriteStudioAnimation.asset(
-      'assets/x/Basic.ssab',
-      width: 100,
-      height: 100,
-      bundle: _DirBundle(assetDir),
-      onAnimationStarted: () => fromParameter++,
-      onPlayerCreated: (p) => p.onAnimationStarted = () => fromCreated++,
-    )));
+    await tester.pumpWidget(
+      wrap(
+        SpriteStudioAnimation.asset(
+          'assets/x/Basic.ssab',
+          width: 100,
+          height: 100,
+          bundle: _DirBundle(assetDir),
+          onAnimationStarted: () => fromParameter++,
+          onPlayerCreated: (p) => p.onAnimationStarted = () => fromCreated++,
+        ),
+      ),
+    );
     await pumpUntil(tester, () => _drawing);
 
     expect(fromParameter, 1);
@@ -209,18 +238,22 @@ void main() {
 
   testWidgets('changing the asset key builds a new player', (tester) async {
     if (assetDir == null) {
-      markTestSkipped('overall assets missing — run scripts/deploy-examples.sh');
+      markTestSkipped(
+        'overall assets missing — run scripts/deploy-examples.sh',
+      );
       return;
     }
     final bundle = _DirBundle(assetDir);
     final created = <SpriteStudioPlayer>[];
-    Widget at(String key) => wrap(SpriteStudioAnimation.asset(
-          key,
-          width: 100,
-          height: 100,
-          bundle: bundle,
-          onPlayerCreated: created.add,
-        ));
+    Widget at(String key) => wrap(
+      SpriteStudioAnimation.asset(
+        key,
+        width: 100,
+        height: 100,
+        bundle: bundle,
+        onPlayerCreated: created.add,
+      ),
+    );
 
     await tester.pumpWidget(at('assets/x/Basic.ssab'));
     await pumpUntil(tester, () => _drawing);
@@ -233,20 +266,23 @@ void main() {
     expect(created.last.isPlaying, isTrue);
   });
 
-  testWidgets('changing the animation does not rebuild the player',
-      (tester) async {
+  testWidgets('changing the animation does not rebuild the player', (
+    tester,
+  ) async {
     if (assetDir == null) {
       markTestSkipped('overall assets missing');
       return;
     }
     final created = <SpriteStudioPlayer>[];
     final bundle = _DirBundle(assetDir);
-    Widget build(String? animation) => wrap(SpriteStudioAnimation.asset(
-          'assets/x/Basic.ssab',
-          animation: animation,
-          bundle: bundle,
-          onPlayerCreated: created.add,
-        ));
+    Widget build(String? animation) => wrap(
+      SpriteStudioAnimation.asset(
+        'assets/x/Basic.ssab',
+        animation: animation,
+        bundle: bundle,
+        onPlayerCreated: created.add,
+      ),
+    );
 
     await tester.pumpWidget(build(null));
     await pumpUntil(tester, () => _drawing);
@@ -270,22 +306,24 @@ void main() {
     expect(created.single.frameNo, greaterThanOrEqualTo(before));
   });
 
-  testWidgets('switching the animation starts the new one while playing',
-      (tester) async {
+  testWidgets('switching the animation starts the new one while playing', (
+    tester,
+  ) async {
     if (assetDir == null) {
       markTestSkipped('overall assets missing');
       return;
     }
     SpriteStudioPlayer? seen;
     final bundle = _DirBundle(assetDir);
-    Widget build(String? animation, {bool playing = true}) =>
-        wrap(SpriteStudioAnimation.asset(
-          'assets/x/PartsColor.ssab',
-          animation: animation,
-          playing: playing,
-          bundle: bundle,
-          onPlayerCreated: (p) => seen = p,
-        ));
+    Widget build(String? animation, {bool playing = true}) => wrap(
+      SpriteStudioAnimation.asset(
+        'assets/x/PartsColor.ssab',
+        animation: animation,
+        playing: playing,
+        bundle: bundle,
+        onPlayerCreated: (p) => seen = p,
+      ),
+    );
     await tester.pumpWidget(build(null));
     await pumpUntil(tester, () => _drawing);
     final player = seen!;
@@ -317,21 +355,24 @@ void main() {
     expect(player.frameNo, running);
   });
 
-  testWidgets('with a transition a switch crossfades, and the prop goes back',
-      (tester) async {
+  testWidgets('with a transition a switch crossfades, and the prop goes back', (
+    tester,
+  ) async {
     if (assetDir == null) {
       markTestSkipped('overall assets missing');
       return;
     }
     SpriteStudioPlayer? seen;
     final bundle = _DirBundle(assetDir);
-    Widget build(String? animation) => wrap(SpriteStudioAnimation.asset(
-          'assets/x/PartsColor.ssab',
-          animation: animation,
-          transition: const Duration(milliseconds: 300),
-          bundle: bundle,
-          onPlayerCreated: (p) => seen = p,
-        ));
+    Widget build(String? animation) => wrap(
+      SpriteStudioAnimation.asset(
+        'assets/x/PartsColor.ssab',
+        animation: animation,
+        transition: const Duration(milliseconds: 300),
+        bundle: bundle,
+        onPlayerCreated: (p) => seen = p,
+      ),
+    );
     await tester.pumpWidget(build(null));
     await pumpUntil(tester, () => _drawing);
     final player = seen!;
@@ -355,8 +396,9 @@ void main() {
     expect(player.isPlaying, isTrue);
   });
 
-  testWidgets('a one-shot switch plays out and hands back, props alone',
-      (tester) async {
+  testWidgets('a one-shot switch plays out and hands back, props alone', (
+    tester,
+  ) async {
     if (assetDir == null) {
       markTestSkipped('overall assets missing');
       return;
@@ -368,17 +410,23 @@ void main() {
     var oneShot = false;
     final bundle = _DirBundle(assetDir);
     late StateSetter setOuter;
-    await tester.pumpWidget(wrap(StatefulBuilder(builder: (context, setState) {
-      setOuter = setState;
-      return SpriteStudioAnimation.asset(
-        'assets/x/PartsColor.ssab',
-        animation: names.isEmpty ? null : (oneShot ? names[1] : names[0]),
-        loopCount: oneShot ? 1 : -1,
-        bundle: bundle,
-        onPlayerCreated: (p) => seen = p,
-        onAnimationFinished: () => setOuter(() => oneShot = false),
-      );
-    })));
+    await tester.pumpWidget(
+      wrap(
+        StatefulBuilder(
+          builder: (context, setState) {
+            setOuter = setState;
+            return SpriteStudioAnimation.asset(
+              'assets/x/PartsColor.ssab',
+              animation: names.isEmpty ? null : (oneShot ? names[1] : names[0]),
+              loopCount: oneShot ? 1 : -1,
+              bundle: bundle,
+              onPlayerCreated: (p) => seen = p,
+              onAnimationFinished: () => setOuter(() => oneShot = false),
+            );
+          },
+        ),
+      ),
+    );
     await pumpUntil(tester, () => _drawing);
     final player = seen!;
     setOuter(() => names = player.animationNames);
@@ -400,28 +448,30 @@ void main() {
     expect(player.isPlaying, isTrue);
   });
 
-  testWidgets('speedScale and the flips reach the player before the load',
-      (tester) async {
+  testWidgets('speedScale and the flips reach the player before the load', (
+    tester,
+  ) async {
     if (assetDir == null) {
       markTestSkipped('overall assets missing');
       return;
     }
     SpriteStudioPlayer? seen;
     final bundle = _DirBundle(assetDir);
-    Widget build({double speed = 2, bool flipY = false}) =>
-        wrap(SpriteStudioAnimation.asset(
-          'assets/x/Basic.ssab',
-          speedScale: speed,
-          flipX: true,
-          flipY: flipY,
-          bundle: bundle,
-          onPlayerCreated: (p) {
-            seen = p;
-            // Before the load, and already carrying the parameters.
-            expect(p.speedScale, 2);
-            expect(p.flipX, isTrue);
-          },
-        ));
+    Widget build({double speed = 2, bool flipY = false}) => wrap(
+      SpriteStudioAnimation.asset(
+        'assets/x/Basic.ssab',
+        speedScale: speed,
+        flipX: true,
+        flipY: flipY,
+        bundle: bundle,
+        onPlayerCreated: (p) {
+          seen = p;
+          // Before the load, and already carrying the parameters.
+          expect(p.speedScale, 2);
+          expect(p.flipX, isTrue);
+        },
+      ),
+    );
     await tester.pumpWidget(build());
     await pumpUntil(tester, () => _drawing);
     expect(seen!.speedScale, 2, reason: 'the load keeps what was cached');
@@ -441,19 +491,20 @@ void main() {
     SpriteStudioPlayer? seen;
     void mine() {}
     final bundle = _DirBundle(assetDir);
-    Widget build({double speed = 1, Widget? placeholder}) =>
-        wrap(SpriteStudioAnimation.asset(
-          'assets/x/Basic.ssab',
-          speedScale: speed,
-          placeholder: placeholder,
-          bundle: bundle,
-          onPlayerCreated: (p) {
-            seen = p;
-            p
-              ..speedScale = 3
-              ..onAnimationLooped = mine;
-          },
-        ));
+    Widget build({double speed = 1, Widget? placeholder}) => wrap(
+      SpriteStudioAnimation.asset(
+        'assets/x/Basic.ssab',
+        speedScale: speed,
+        placeholder: placeholder,
+        bundle: bundle,
+        onPlayerCreated: (p) {
+          seen = p;
+          p
+            ..speedScale = 3
+            ..onAnimationLooped = mine;
+        },
+      ),
+    );
     await tester.pumpWidget(build());
     await pumpUntil(tester, () => _drawing);
     expect(seen!.speedScale, 3, reason: 'the load did not put the prop back');
@@ -461,8 +512,11 @@ void main() {
     // A rebuild that changes neither leaves both alone.
     await tester.pumpWidget(build(placeholder: const SizedBox()));
     expect(seen!.speedScale, 3);
-    expect(seen!.onAnimationLooped, same(mine),
-        reason: 'no onAnimationLooped parameter, so the slot is not ours');
+    expect(
+      seen!.onAnimationLooped,
+      same(mine),
+      reason: 'no onAnimationLooped parameter, so the slot is not ours',
+    );
 
     await tester.pumpWidget(build(speed: 1.5));
     expect(seen!.speedScale, 1.5);
@@ -478,23 +532,28 @@ void main() {
     final log = <String>[];
     final bundle = _DirBundle(assetDir);
     // Two cycles, so the keys are crossed again after the closure is swapped.
-    Widget build(String tag, {bool withUserData = true}) =>
-        wrap(SpriteStudioAnimation.asset(
-          'assets/x/UserData.ssab',
-          loopCount: 2,
-          bundle: bundle,
-          onPlayerCreated: (p) => seen = p,
-          onLoaded: (_) => log.add('loaded'),
-          onAnimationStarted: () => log.add('started'),
-          onAnimationLooped: () => log.add('looped'),
-          onAnimationFinished: () => log.add('finished'),
-          onUserData: withUserData ? (_) => log.add('userData:$tag') : null,
-        ));
+    Widget build(String tag, {bool withUserData = true}) => wrap(
+      SpriteStudioAnimation.asset(
+        'assets/x/UserData.ssab',
+        loopCount: 2,
+        bundle: bundle,
+        onPlayerCreated: (p) => seen = p,
+        onLoaded: (_) => log.add('loaded'),
+        onAnimationStarted: () => log.add('started'),
+        onAnimationLooped: () => log.add('looped'),
+        onAnimationFinished: () => log.add('finished'),
+        onUserData: withUserData ? (_) => log.add('userData:$tag') : null,
+      ),
+    );
     await tester.pumpWidget(build('a'));
     await pumpUntil(tester, () => _drawing);
-    expect(log.take(2), ['started', 'loaded'],
-        reason: 'the start the widget issues after the load is reported, '
-            'before onLoaded');
+    expect(
+      log.take(2),
+      ['started', 'loaded'],
+      reason:
+          'the start the widget issues after the load is reported, '
+          'before onLoaded',
+    );
 
     // A new closure on each build is what inline callbacks look like; the one
     // given last is the one that fires.
@@ -519,18 +578,24 @@ void main() {
     // here, so the test follows whatever the fixture calls it.
     Future<String> aPart(WidgetTester tester, AssetBundle bundle) async {
       SpriteStudioPlayer? seen;
-      await tester.pumpWidget(wrap(SpriteStudioAnimation.asset(
-        'assets/x/Basic.ssab',
-        bundle: bundle,
-        onPlayerCreated: (p) => seen = p,
-      )));
+      await tester.pumpWidget(
+        wrap(
+          SpriteStudioAnimation.asset(
+            'assets/x/Basic.ssab',
+            bundle: bundle,
+            onPlayerCreated: (p) => seen = p,
+          ),
+        ),
+      );
       await pumpUntil(tester, () => _drawing);
-      return seen!.partNames.names
-          .firstWhere((n) => seen!.partTransform(n) != null && n != 'root');
+      return seen!.partNames.names.firstWhere(
+        (n) => seen!.partTransform(n) != null && n != 'root',
+      );
     }
 
-    testWidgets('an anchor in them follows a part with no player of its own',
-        (tester) async {
+    testWidgets('an anchor in them follows a part with no player of its own', (
+      tester,
+    ) async {
       if (assetDir == null) {
         markTestSkipped('overall assets missing');
         return;
@@ -541,23 +606,27 @@ void main() {
       SpriteStudioPlayer? seen;
       // Tight constraints, which a view alone fills: the children must cover
       // that same box, or the anchor centres on a different one.
-      await tester.pumpWidget(wrap(Center(
-        child: SizedBox(
-          width: 300,
-          height: 200,
-          child: SpriteStudioAnimation.asset(
-            'assets/x/Basic.ssab',
-            bundle: bundle,
-            onPlayerCreated: (p) => seen = p,
-            children: [
-              SpriteStudioPartAnchor(
-                partName: part,
-                child: SizedBox(key: marker, width: 1, height: 1),
+      await tester.pumpWidget(
+        wrap(
+          Center(
+            child: SizedBox(
+              width: 300,
+              height: 200,
+              child: SpriteStudioAnimation.asset(
+                'assets/x/Basic.ssab',
+                bundle: bundle,
+                onPlayerCreated: (p) => seen = p,
+                children: [
+                  SpriteStudioPartAnchor(
+                    partName: part,
+                    child: SizedBox(key: marker, width: 1, height: 1),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
-      )));
+      );
       await pumpUntil(tester, () => find.byKey(marker).evaluate().isNotEmpty);
 
       final view = tester.getRect(find.byType(SpriteStudioView));
@@ -568,17 +637,19 @@ void main() {
       expect(at.dy, closeTo(view.center.dy + t.y, 1e-6));
     });
 
-    testWidgets('an anchor moves with the fit on a player that is not playing',
-        (tester) async {
-      if (assetDir == null) {
-        markTestSkipped('overall assets missing');
-        return;
-      }
-      final bundle = _DirBundle(assetDir);
-      final part = await aPart(tester, bundle);
-      final marker = GlobalKey();
-      SpriteStudioPlayer? seen;
-      Widget fitted(BoxFit fit) => wrap(Center(
+    testWidgets(
+      'an anchor moves with the fit on a player that is not playing',
+      (tester) async {
+        if (assetDir == null) {
+          markTestSkipped('overall assets missing');
+          return;
+        }
+        final bundle = _DirBundle(assetDir);
+        final part = await aPart(tester, bundle);
+        final marker = GlobalKey();
+        SpriteStudioPlayer? seen;
+        Widget fitted(BoxFit fit) => wrap(
+          Center(
             child: SizedBox(
               width: 300,
               height: 100,
@@ -596,34 +667,41 @@ void main() {
                 ],
               ),
             ),
-          ));
-      await tester.pumpWidget(fitted(BoxFit.contain));
-      await pumpUntil(tester, () => find.byKey(marker).evaluate().isNotEmpty);
-      final before = tester.getTopLeft(find.byKey(marker));
+          ),
+        );
+        await tester.pumpWidget(fitted(BoxFit.contain));
+        await pumpUntil(tester, () => find.byKey(marker).evaluate().isNotEmpty);
+        final before = tester.getTopLeft(find.byKey(marker));
 
-      await tester.pumpWidget(fitted(BoxFit.cover));
-      await tester.pump();
+        await tester.pumpWidget(fitted(BoxFit.cover));
+        await tester.pump();
 
-      final view = tester.getRect(find.byType(SpriteStudioView));
-      final t = seen!.partTransform(part)!.getTranslation();
-      final at = tester.getTopLeft(find.byKey(marker));
-      expect(at, isNot(before));
-      expect(at.dx, closeTo(view.center.dx + t.x, 1e-6));
-      expect(at.dy, closeTo(view.center.dy + t.y, 1e-6));
-    });
+        final view = tester.getRect(find.byType(SpriteStudioView));
+        final t = seen!.partTransform(part)!.getTranslation();
+        final at = tester.getTopLeft(find.byKey(marker));
+        expect(at, isNot(before));
+        expect(at.dx, closeTo(view.center.dx + t.x, 1e-6));
+        expect(at.dy, closeTo(view.center.dy + t.y, 1e-6));
+      },
+    );
 
-    testWidgets('are built with the first frame, not over the placeholder',
-        (tester) async {
+    testWidgets('are built with the first frame, not over the placeholder', (
+      tester,
+    ) async {
       if (assetDir == null) {
         markTestSkipped('overall assets missing');
         return;
       }
-      await tester.pumpWidget(wrap(SpriteStudioAnimation.asset(
-        'assets/x/Basic.ssab',
-        bundle: _DirBundle(assetDir),
-        placeholder: const Text('loading'),
-        children: const [Text('over')],
-      )));
+      await tester.pumpWidget(
+        wrap(
+          SpriteStudioAnimation.asset(
+            'assets/x/Basic.ssab',
+            bundle: _DirBundle(assetDir),
+            placeholder: const Text('loading'),
+            children: const [Text('over')],
+          ),
+        ),
+      );
       expect(find.text('loading'), findsOneWidget);
       expect(find.text('over'), findsNothing);
       await pumpUntil(tester, () => _drawing);
@@ -636,28 +714,34 @@ void main() {
         return;
       }
       SpriteStudioPlayer? created, reached;
-      await tester.pumpWidget(wrap(SpriteStudioAnimation.asset(
-        'assets/x/Basic.ssab',
-        bundle: _DirBundle(assetDir),
-        onPlayerCreated: (p) => created = p,
-        children: [
-          Builder(builder: (context) {
-            reached = SpriteStudioAnimation.playerOf(context);
-            return const SizedBox();
-          }),
-        ],
-      )));
+      await tester.pumpWidget(
+        wrap(
+          SpriteStudioAnimation.asset(
+            'assets/x/Basic.ssab',
+            bundle: _DirBundle(assetDir),
+            onPlayerCreated: (p) => created = p,
+            children: [
+              Builder(
+                builder: (context) {
+                  reached = SpriteStudioAnimation.playerOf(context);
+                  return const SizedBox();
+                },
+              ),
+            ],
+          ),
+        ),
+      );
       await pumpUntil(tester, () => reached != null);
       expect(reached, same(created));
     });
   });
 
-  testWidgets('an anchor with no player and none above it says so',
-      (tester) async {
-    await tester.pumpWidget(wrap(const SpriteStudioPartAnchor(
-      partName: 'apple',
-      child: SizedBox(),
-    )));
+  testWidgets('an anchor with no player and none above it says so', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      wrap(const SpriteStudioPartAnchor(partName: 'apple', child: SizedBox())),
+    );
     final error = tester.takeException();
     expect(error, isA<FlutterError>());
     expect('$error', contains('no player to follow'));
@@ -665,12 +749,16 @@ void main() {
 
   testWidgets('a load failure reaches onError, not the zone', (tester) async {
     Object? reported;
-    await tester.pumpWidget(wrap(SpriteStudioAnimation.asset(
-      'assets/nope/Missing.ssab',
-      bundle: _EmptyBundle(),
-      placeholder: const Text('loading'),
-      onError: (e, _) => reported = e,
-    )));
+    await tester.pumpWidget(
+      wrap(
+        SpriteStudioAnimation.asset(
+          'assets/nope/Missing.ssab',
+          bundle: _EmptyBundle(),
+          placeholder: const Text('loading'),
+          onError: (e, _) => reported = e,
+        ),
+      ),
+    );
     await pumpUntil(tester, () => reported != null);
 
     // Still the placeholder: there is nothing to draw, and the widget does not

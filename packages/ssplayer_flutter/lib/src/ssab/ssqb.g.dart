@@ -18,10 +18,14 @@ enum SequenceType {
 
   factory SequenceType.fromValue(int value) {
     switch (value) {
-      case 0: return SequenceType.Last;
-      case 1: return SequenceType.Keep;
-      case 2: return SequenceType.Top;
-      default: throw StateError('Invalid value $value for bit flag enum');
+      case 0:
+        return SequenceType.Last;
+      case 1:
+        return SequenceType.Keep;
+      case 2:
+        return SequenceType.Top;
+      default:
+        throw StateError('Invalid value $value for bit flag enum');
     }
   }
 
@@ -56,11 +60,16 @@ class SequenceItem {
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  String? get refAnimePack => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
-  int get refAnimePackHash => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 6, 0);
-  String? get refAnimeName => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
-  int get refAnimeNameHash => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 10, 0);
-  int get repeatCount => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 12, 0);
+  String? get refAnimePack =>
+      const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  int get refAnimePackHash =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 6, 0);
+  String? get refAnimeName =>
+      const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  int get refAnimeNameHash =>
+      const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 10, 0);
+  int get repeatCount =>
+      const fb.Int32Reader().vTableGet(_bc, _bcOffset, 12, 0);
 
   @override
   String toString() {
@@ -72,8 +81,8 @@ class _SequenceItemReader extends fb.TableReader<SequenceItem> {
   const _SequenceItemReader();
 
   @override
-  SequenceItem createObject(fb.BufferContext bc, int offset) => 
-    SequenceItem._(bc, offset);
+  SequenceItem createObject(fb.BufferContext bc, int offset) =>
+      SequenceItem._(bc, offset);
 }
 
 class Sequence {
@@ -88,11 +97,16 @@ class Sequence {
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  String? get name => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get name =>
+      const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
   int get nameHash => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 6, 0);
   int get index => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 8, 0);
-  SequenceType get type => SequenceType.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 10, 0));
-  List<SequenceItem>? get list => const fb.ListReader<SequenceItem>(SequenceItem.reader).vTableGetNullable(_bc, _bcOffset, 12);
+  SequenceType get type => SequenceType.fromValue(
+    const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 10, 0),
+  );
+  List<SequenceItem>? get list => const fb.ListReader<SequenceItem>(
+    SequenceItem.reader,
+  ).vTableGetNullable(_bc, _bcOffset, 12);
 
   @override
   String toString() {
@@ -104,8 +118,8 @@ class _SequenceReader extends fb.TableReader<Sequence> {
   const _SequenceReader();
 
   @override
-  Sequence createObject(fb.BufferContext bc, int offset) => 
-    Sequence._(bc, offset);
+  Sequence createObject(fb.BufferContext bc, int offset) =>
+      Sequence._(bc, offset);
 }
 
 class SsSequenceBinary {
@@ -121,7 +135,9 @@ class SsSequenceBinary {
   final int _bcOffset;
 
   int get version => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 4, 0);
-  List<Sequence>? get sequenceList => const fb.ListReader<Sequence>(Sequence.reader).vTableGetNullable(_bc, _bcOffset, 6);
+  List<Sequence>? get sequenceList => const fb.ListReader<Sequence>(
+    Sequence.reader,
+  ).vTableGetNullable(_bc, _bcOffset, 6);
 
   @override
   String toString() {
@@ -133,6 +149,6 @@ class _SsSequenceBinaryReader extends fb.TableReader<SsSequenceBinary> {
   const _SsSequenceBinaryReader();
 
   @override
-  SsSequenceBinary createObject(fb.BufferContext bc, int offset) => 
-    SsSequenceBinary._(bc, offset);
+  SsSequenceBinary createObject(fb.BufferContext bc, int offset) =>
+      SsSequenceBinary._(bc, offset);
 }

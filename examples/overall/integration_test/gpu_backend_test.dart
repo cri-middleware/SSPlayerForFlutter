@@ -80,8 +80,11 @@ const List<String> _reloadPacks = <String>['Basic', 'PartsColor'];
 const List<_Fit> _fits = <_Fit>[
   _Fit('Ringo/Ringo', SsPlacement(alignment: Alignment.bottomCenter)),
   _Fit('overall/Mask', SsPlacement(fit: BoxFit.cover), scale: 2),
-  _Fit('overall/Basic', SsPlacement(alignment: Alignment.centerLeft),
-      flipX: true),
+  _Fit(
+    'overall/Basic',
+    SsPlacement(alignment: Alignment.centerLeft),
+    flipX: true,
+  ),
 ];
 
 class _Fit {
@@ -114,20 +117,32 @@ void main() {
       await loadSsRuntime();
       if (_gpuOff()) return;
       final key = 'assets/spritestudio/overall/$pack.ssab';
-      final canvasPx =
-          await _rgba(await _render(SpriteStudioBackend.canvas, key));
-      final gpuPx =
-          await _rgba(await _renderReloaded(SpriteStudioBackend.gpu, key));
+      final canvasPx = await _rgba(
+        await _render(SpriteStudioBackend.canvas, key),
+      );
+      final gpuPx = await _rgba(
+        await _renderReloaded(SpriteStudioBackend.gpu, key),
+      );
       final gpuOpaque = _opaqueCount(gpuPx);
       final rgbDiff = _rgbMeanDiff(gpuPx, canvasPx);
-      debugPrint('[gpu-reload:$pack] gpuOpaque=$gpuOpaque '
-          'rgbDiff=${rgbDiff.toStringAsFixed(2)}');
-      expect(gpuOpaque, greaterThan(200),
-          reason: '[$pack] flutter_gpu produced a (near) blank frame after '
-              'reload — backend rebuild dropped its textures');
-      expect(rgbDiff, lessThan(6.0),
-          reason: '[$pack] GPU colours diverge from Canvas after reload — the '
-              'backend teardown/rebuild lost state');
+      debugPrint(
+        '[gpu-reload:$pack] gpuOpaque=$gpuOpaque '
+        'rgbDiff=${rgbDiff.toStringAsFixed(2)}',
+      );
+      expect(
+        gpuOpaque,
+        greaterThan(200),
+        reason:
+            '[$pack] flutter_gpu produced a (near) blank frame after '
+            'reload — backend rebuild dropped its textures',
+      );
+      expect(
+        rgbDiff,
+        lessThan(6.0),
+        reason:
+            '[$pack] GPU colours diverge from Canvas after reload — the '
+            'backend teardown/rebuild lost state',
+      );
     });
   }
 
@@ -144,8 +159,10 @@ void main() {
 /// render pass for a GPU one.
 bool _gpuOff() {
   if (isFlutterGpuAvailable()) return false;
-  markTestSkipped('flutter_gpu is off — add the Info.plist keys at the top of '
-      'this file');
+  markTestSkipped(
+    'flutter_gpu is off — add the Info.plist keys at the top of '
+    'this file',
+  );
   return true;
 }
 
@@ -153,11 +170,13 @@ bool _gpuOff() {
 /// own colour parity is [_gate]'s, with its known divergences, and a fit moves
 /// pixels without touching their colour.
 Future<void> _fitGate(WidgetTester tester, _Fit fit) async {
-  final canvasPx =
-      await _rgba(await _renderFitted(SpriteStudioBackend.canvas, fit));
+  final canvasPx = await _rgba(
+    await _renderFitted(SpriteStudioBackend.canvas, fit),
+  );
   final gpuPx = await _rgba(await _renderFitted(SpriteStudioBackend.gpu, fit));
-  final plainPx =
-      await _rgba(await _render(SpriteStudioBackend.canvas, fit.key));
+  final plainPx = await _rgba(
+    await _render(SpriteStudioBackend.canvas, fit.key),
+  );
 
   final canvasOpaque = _opaqueCount(canvasPx);
   final gpuOpaque = _opaqueCount(gpuPx);
@@ -166,24 +185,42 @@ Future<void> _fitGate(WidgetTester tester, _Fit fit) async {
   final matchPlain = _alphaMatch(canvasPx, plainPx, flip: false);
   final rgbDiff = _rgbMeanDiff(gpuPx, canvasPx);
 
-  debugPrint('[gpu-fit:${fit.pack}] canvasOpaque=$canvasOpaque '
-      'gpuOpaque=$gpuOpaque matchDirect=${matchDirect.toStringAsFixed(3)} '
-      'matchFlip=${matchFlip.toStringAsFixed(3)} '
-      'vsUnfitted=${matchPlain.toStringAsFixed(3)} '
-      'rgbMeanDiff=${rgbDiff.toStringAsFixed(2)}');
+  debugPrint(
+    '[gpu-fit:${fit.pack}] canvasOpaque=$canvasOpaque '
+    'gpuOpaque=$gpuOpaque matchDirect=${matchDirect.toStringAsFixed(3)} '
+    'matchFlip=${matchFlip.toStringAsFixed(3)} '
+    'vsUnfitted=${matchPlain.toStringAsFixed(3)} '
+    'rgbMeanDiff=${rgbDiff.toStringAsFixed(2)}',
+  );
 
-  expect(canvasOpaque, greaterThan(200),
-      reason: '[${fit.pack}] Canvas reference is (near) blank under the fit');
+  expect(
+    canvasOpaque,
+    greaterThan(200),
+    reason: '[${fit.pack}] Canvas reference is (near) blank under the fit',
+  );
   // Otherwise the case compares two unfitted frames and proves nothing.
-  expect(matchPlain, lessThan(0.99),
-      reason: '[${fit.pack}] the placement left the frame as it was');
-  expect(gpuOpaque, greaterThan(200),
-      reason: '[${fit.pack}] flutter_gpu produced a (near) blank fitted frame');
-  expect(matchDirect, greaterThanOrEqualTo(matchFlip),
-      reason: '[${fit.pack}] the fitted GPU frame looks vertically flipped');
-  expect(matchDirect, greaterThan(0.95),
-      reason: '[${fit.pack}] GPU/Canvas coverage disagrees under the fit — '
-          'the two backends placed the animation differently');
+  expect(
+    matchPlain,
+    lessThan(0.99),
+    reason: '[${fit.pack}] the placement left the frame as it was',
+  );
+  expect(
+    gpuOpaque,
+    greaterThan(200),
+    reason: '[${fit.pack}] flutter_gpu produced a (near) blank fitted frame',
+  );
+  expect(
+    matchDirect,
+    greaterThanOrEqualTo(matchFlip),
+    reason: '[${fit.pack}] the fitted GPU frame looks vertically flipped',
+  );
+  expect(
+    matchDirect,
+    greaterThan(0.95),
+    reason:
+        '[${fit.pack}] GPU/Canvas coverage disagrees under the fit — '
+        'the two backends placed the animation differently',
+  );
 }
 
 Future<void> _gate(WidgetTester tester, String pack) async {
@@ -197,28 +234,45 @@ Future<void> _gate(WidgetTester tester, String pack) async {
   final matchFlip = _alphaMatch(gpuPx, canvasPx, flip: true);
   final rgbDiff = _rgbMeanDiff(gpuPx, canvasPx);
 
-  debugPrint('[gpu-gate:$pack] canvasOpaque=$canvasOpaque gpuOpaque=$gpuOpaque '
-      'matchDirect=${matchDirect.toStringAsFixed(3)} '
-      'matchFlip=${matchFlip.toStringAsFixed(3)} '
-      'rgbMeanDiff=${rgbDiff.toStringAsFixed(2)}');
+  debugPrint(
+    '[gpu-gate:$pack] canvasOpaque=$canvasOpaque gpuOpaque=$gpuOpaque '
+    'matchDirect=${matchDirect.toStringAsFixed(3)} '
+    'matchFlip=${matchFlip.toStringAsFixed(3)} '
+    'rgbMeanDiff=${rgbDiff.toStringAsFixed(2)}',
+  );
 
   // The harness itself must be sane: Canvas renders content.
-  expect(canvasOpaque, greaterThan(200),
-      reason: '[$pack] Canvas reference is (near) blank — bad pack/harness');
+  expect(
+    canvasOpaque,
+    greaterThan(200),
+    reason: '[$pack] Canvas reference is (near) blank — bad pack/harness',
+  );
   // The GPU round-trip must produce output.
-  expect(gpuOpaque, greaterThan(200),
-      reason: '[$pack] flutter_gpu produced a (near) blank frame');
+  expect(
+    gpuOpaque,
+    greaterThan(200),
+    reason: '[$pack] flutter_gpu produced a (near) blank frame',
+  );
   // Orientation: GPU should line up with Canvas, not its vertical mirror. `>=`
   // (not `>`) because a fully-opaque frame has uniform alpha coverage, so the
   // flip check ties at 1.0 — there the byte-exact rgbDiff below is what proves a
   // flipped frame would fail (its colours would be mirrored).
-  expect(matchDirect, greaterThanOrEqualTo(matchFlip),
-      reason: '[$pack] GPU output looks vertically flipped — flip _kNdcYSign');
-  expect(matchDirect, greaterThan(0.9),
-      reason: '[$pack] GPU/Canvas coverage disagrees beyond a Y-flip');
+  expect(
+    matchDirect,
+    greaterThanOrEqualTo(matchFlip),
+    reason: '[$pack] GPU output looks vertically flipped — flip _kNdcYSign',
+  );
+  expect(
+    matchDirect,
+    greaterThan(0.9),
+    reason: '[$pack] GPU/Canvas coverage disagrees beyond a Y-flip',
+  );
   // Colour parity — the backend's whole justification.
-  expect(rgbDiff, lessThan(6.0),
-      reason: '[$pack] GPU colours diverge from Canvas (premult/upload/blend)');
+  expect(
+    rgbDiff,
+    lessThan(6.0),
+    reason: '[$pack] GPU colours diverge from Canvas (premult/upload/blend)',
+  );
 }
 
 /// Renders [pack] frame-by-frame through [backend] into an offscreen image,
@@ -253,7 +307,9 @@ Future<ui.Image> _renderFitted(SpriteStudioBackend backend, _Fit fit) async {
 /// reload so the captured frame lands on the SAME playhead as [_render]'s
 /// reference, making the two directly comparable.
 Future<ui.Image> _renderReloaded(
-    SpriteStudioBackend backend, String assetKey) async {
+  SpriteStudioBackend backend,
+  String assetKey,
+) async {
   final player = SpriteStudioPlayer(backend: backend);
   await player.loadAsset(assetKey);
   _home(player);
@@ -331,7 +387,8 @@ double _rgbMeanDiff(Uint8List gpu, Uint8List canvas) {
   for (var i = 0; i < _w * _h; i++) {
     final o = i * 4;
     if (gpu[o + 3] > 16 && canvas[o + 3] > 16) {
-      sum += (gpu[o] - canvas[o]).abs() +
+      sum +=
+          (gpu[o] - canvas[o]).abs() +
           (gpu[o + 1] - canvas[o + 1]).abs() +
           (gpu[o + 2] - canvas[o + 2]).abs();
       n++;

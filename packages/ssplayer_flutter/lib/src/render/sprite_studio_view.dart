@@ -56,8 +56,9 @@ class SpriteStudioView extends LeafRenderObjectWidget {
     this.alignment = Alignment.center,
     this.frame,
   }) : assert(
-            fit == BoxFit.contain || fit == BoxFit.cover || fit == BoxFit.none,
-            'fit takes BoxFit.contain, BoxFit.cover or BoxFit.none');
+         fit == BoxFit.contain || fit == BoxFit.cover || fit == BoxFit.none,
+         'fit takes BoxFit.contain, BoxFit.cover or BoxFit.none',
+       );
 
   final SpriteStudioPlayer player;
 
@@ -95,7 +96,9 @@ class SpriteStudioView extends LeafRenderObjectWidget {
 
   @override
   void updateRenderObject(
-      BuildContext context, SpriteStudioRenderBox renderObject) {
+    BuildContext context,
+    SpriteStudioRenderBox renderObject,
+  ) {
     renderObject
       ..player = player
       ..width = width
@@ -119,13 +122,13 @@ class SpriteStudioRenderBox extends RenderBox {
     AlignmentGeometry alignment = Alignment.center,
     Rect? frame,
     TextDirection? textDirection,
-  })  : _player = player,
-        _width = width,
-        _height = height,
-        _fit = fit,
-        _alignment = alignment,
-        _frame = frame,
-        _textDirection = textDirection;
+  }) : _player = player,
+       _width = width,
+       _height = height,
+       _fit = fit,
+       _alignment = alignment,
+       _frame = frame,
+       _textDirection = textDirection;
 
   SpriteStudioPlayer _player;
   SpriteStudioPlayer get player => _player;
@@ -199,8 +202,10 @@ class SpriteStudioRenderBox extends RenderBox {
   /// `Image`'s sizing: the given dimensions, else the box's, kept in aspect
   /// within the constraints; the smallest size before there is a box.
   Size _sizeFor(BoxConstraints constraints) {
-    constraints = BoxConstraints.tightFor(width: _width, height: _height)
-        .enforce(constraints);
+    constraints = BoxConstraints.tightFor(
+      width: _width,
+      height: _height,
+    ).enforce(constraints);
     final box = _box;
     if (box == null || box.isEmpty) return constraints.smallest;
     return constraints.constrainSizeAndAttemptToPreserveAspectRatio(box.size);

@@ -158,8 +158,10 @@ class SsAnimeInfo {
   /// extension) followed by [externalTextureNames] (with extension). Mirrors
   /// ForGodot's `get_cellmap_names`; all are legitimately replaceable via
   /// [SpriteStudioPlayer.setCellmapTexture].
-  List<String> get replaceableTextureNames =>
-      <String>[...cellmapNames, ...externalTextureNames];
+  List<String> get replaceableTextureNames => <String>[
+    ...cellmapNames,
+    ...externalTextureNames,
+  ];
 
   /// The [SpriteStudioPlayer.textures] registry key for [name], resolving a
   /// cellmap name FIRST (`common`) then an external-texture file name
@@ -239,8 +241,12 @@ class SsAnimeInfo {
   ///
   /// [source] is the handle of the source that fired them, stamped on each
   /// decoded event; null when the caller has none to give.
-  SsPassedEvents decodePassedEvents(String animationName, List<int> indices,
-      {PartNameTable partNames = PartNameTable.empty, int? source}) {
+  SsPassedEvents decodePassedEvents(
+    String animationName,
+    List<int> indices, {
+    PartNameTable partNames = PartNameTable.empty,
+    int? source,
+  }) {
     if (indices.isEmpty) return _emptyEvents;
     final events = _animationByName(animationName)?.events;
     if (events == null) return _emptyEvents;
@@ -260,8 +266,7 @@ class SsAnimeInfo {
       final sigs = frame.signals;
       if (sigs != null) {
         for (final s in sigs) {
-          final decoded =
-              _decodeSignal(s, partNames, frame.frameIndex, source);
+          final decoded = _decodeSignal(s, partNames, frame.frameIndex, source);
           if (decoded != null) signals.add(decoded);
         }
       }
@@ -282,8 +287,12 @@ class SsAnimeInfo {
     audios: <SsAudioEvent>[],
   );
 
-  static SsUserData _decodeUser(ssab.EventUserData e, PartNameTable partNames,
-      int frameNo, int? source) {
+  static SsUserData _decodeUser(
+    ssab.EventUserData e,
+    PartNameTable partNames,
+    int frameNo,
+    int? source,
+  ) {
     final v = e.value;
     final r = v?.rect;
     final p = v?.point;
@@ -292,15 +301,21 @@ class SsAnimeInfo {
       partName: partNames.nameAt(e.partIndex),
       frameNo: frameNo,
       integer: v?.integer?.value,
-      rect: r == null ? null : ui.Rect.fromLTRB(r.left, r.top, r.right, r.bottom),
+      rect: r == null
+          ? null
+          : ui.Rect.fromLTRB(r.left, r.top, r.right, r.bottom),
       point: p == null ? null : ui.Offset(p.v1, p.v2),
       string: v?.str,
       source: source,
     );
   }
 
-  static SsSignal? _decodeSignal(ssab.EventSignal e, PartNameTable partNames,
-      int frameNo, int? source) {
+  static SsSignal? _decodeSignal(
+    ssab.EventSignal e,
+    PartNameTable partNames,
+    int frameNo,
+    int? source,
+  ) {
     final v = e.value;
     // Match the sibling players: an inactive signal is not surfaced.
     if (v == null || !v.active) return null;
@@ -333,8 +348,12 @@ class SsAnimeInfo {
     return null; // None / unset
   }
 
-  static SsAudioEvent? _decodeAudio(ssab.EventAudio e, PartNameTable partNames,
-      int frameNo, int? source) {
+  static SsAudioEvent? _decodeAudio(
+    ssab.EventAudio e,
+    PartNameTable partNames,
+    int frameNo,
+    int? source,
+  ) {
     final v = e.value;
     if (v == null) return null;
     return SsAudioEvent(

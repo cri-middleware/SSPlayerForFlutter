@@ -13,10 +13,16 @@ import 'package:ssruntime_dart/src/ssruntime_bindings.g.dart';
 /// the `@Native(assetId: 'package:ssruntime_dart/ssruntime')` functions resolve
 /// it.
 void main() {
-  test('@Native ss_runtime_create/destroy resolve the bundled libssruntime', () {
-    final ctx = ss_runtime_create();
-    expect(ctx, isNot(equals(ffi.nullptr)),
-        reason: 'ss_runtime_create via the bundled code asset');
-    ss_runtime_destroy(ctx);
-  });
+  test(
+    '@Native ss_runtime_create/destroy resolve the bundled libssruntime',
+    () {
+      final ctx = ss_runtime_create();
+      expect(
+        ctx,
+        isNot(equals(ffi.nullptr)),
+        reason: 'ss_runtime_create via the bundled code asset',
+      );
+      ss_runtime_destroy(ctx);
+    },
+  );
 }

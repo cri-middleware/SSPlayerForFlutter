@@ -93,17 +93,26 @@ final class SsabPack {
     if (resource == null) {
       final reads = ssRuntime.ssabSchemaVersion;
       final version = asset.SsAnimeBinary(ssab).version;
-      throw StateError(reads != null && version != reads
-          ? 'This .ssab has schema version $version and this runtime reads '
-              'version $reads: the converter and the player are from '
-              'different releases.'
-          : 'The runtime could not read this .ssab.');
+      throw StateError(
+        reads != null && version != reads
+            ? 'This .ssab has schema version $version and this runtime reads '
+                  'version $reads: the converter and the player are from '
+                  'different releases.'
+            : 'The runtime could not read this .ssab.',
+      );
     }
-    final pack = SsabPack._(ssab, resource, maskFlags, partNames, effectParts,
-        instanceParts, packHash)
-      .._holders = 1;
-    (_open[ssab.length] ??= <WeakReference<SsabPack>>[])
-        .add(WeakReference<SsabPack>(pack));
+    final pack = SsabPack._(
+      ssab,
+      resource,
+      maskFlags,
+      partNames,
+      effectParts,
+      instanceParts,
+      packHash,
+    ).._holders = 1;
+    (_open[ssab.length] ??= <WeakReference<SsabPack>>[]).add(
+      WeakReference<SsabPack>(pack),
+    );
     return pack;
   }
 
