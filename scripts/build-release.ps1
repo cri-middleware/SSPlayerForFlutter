@@ -94,8 +94,9 @@ function Show-Usage {
     Write-Host "                          INDEPENDENT, so a release is usually a subset."
     Write-Host "  checks=<full|analyze|skip>"
     Write-Host "                          How much to run per package before packing it"
-    Write-Host "                          (default: $Checks). full = analyze + tests; analyze ="
-    Write-Host "                          the analyzer only; skip = neither. The tests need the"
+    Write-Host "                          (default: $Checks). full = format + analyze +"
+    Write-Host "                          tests; analyze = format + analyze; skip = none of"
+    Write-Host "                          them. The tests need the"
     Write-Host "                          Brain, which the build hooks download from the pinned"
     Write-Host "                          SDK release -- so checks=full is also the only thing"
     Write-Host "                          here that proves that download works end to end."
@@ -568,6 +569,10 @@ try {
         }
 
         if ($Checks -ne "skip" -and $runner) {
+            # pub.dev takes 10 points off a package with one unformatted file.
+            Write-Host "   dart format"
+            Push-Location $pkgDir
+            try { & dart format --output=none --set-exit-if-changed .; if ($LASTEXITCODE) { Add-Failure "$name`: not formatted (run dart format .)" } } finally { Pop-Location }
             Write-Host "   $runner analyze"
             Push-Location $pkgDir
             try { & $runner analyze; if ($LASTEXITCODE) { Add-Failure "$name`: analyze failed" } } finally { Pop-Location }

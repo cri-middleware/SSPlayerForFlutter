@@ -90,6 +90,7 @@ for f in \
       --builders-out="$BUILDERS_OUT_DIR/${name}_builders.g.dart" \
       --reader-library="$reader" \
       "$out/${name}.g.dart"
+    dart format "$out/${name}.g.dart" "$BUILDERS_OUT_DIR/${name}_builders.g.dart"
   fi
 done
 

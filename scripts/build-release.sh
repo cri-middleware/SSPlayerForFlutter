@@ -110,8 +110,9 @@ usage () {
   echo "                          INDEPENDENT, so a release is usually a subset."
   echo "  checks=<full|analyze|skip>"
   echo "                          How much to run per package before packing it"
-  echo "                          (default: $CHECKS). full = analyze + tests; analyze ="
-  echo "                          the analyzer only; skip = neither. The tests need the"
+  echo "                          (default: $CHECKS). full = format + analyze +"
+  echo "                          tests; analyze = format + analyze; skip = none of"
+  echo "                          them. The tests need the"
   echo "                          Brain, which the build hooks download from the pinned"
   echo "                          SDK release -- so checks=full is also the only thing"
   echo "                          here that proves that download works end to end."
@@ -608,6 +609,9 @@ for name in $SELECTED; do
   fi
 
   if [ "$CHECKS" != "skip" ] && [ -n "$RUNNER" ]; then
+    # pub.dev takes 10 points off a package with one unformatted file.
+    echo "   dart format"
+    ( cd "$PKG_DIR" && dart format --output=none --set-exit-if-changed . ) || fail "$name: not formatted (run dart format .)"
     echo "   $RUNNER analyze"
     ( cd "$PKG_DIR" && $RUNNER analyze ) || fail "$name: analyze failed"
   fi

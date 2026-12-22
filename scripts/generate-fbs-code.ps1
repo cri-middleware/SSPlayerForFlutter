@@ -83,6 +83,8 @@ try {
                 "--builders-out=$(Join-Path $BuildersOutDir "${name}_builders.g.dart")" `
                 "--reader-library=$($ReaderLibrary[$name])" $dest
             if ($LASTEXITCODE) { throw "strip_fbs_builders failed for $dest" }
+            & dart format $dest (Join-Path $BuildersOutDir "${name}_builders.g.dart")
+            if ($LASTEXITCODE) { throw "dart format failed for $dest" }
         }
     }
 } finally { Remove-Item -Recurse -Force $tmpFb -ErrorAction SilentlyContinue }
