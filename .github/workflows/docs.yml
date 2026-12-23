@@ -45,7 +45,7 @@ jobs:
           cache: pip
           cache-dependency-path: docs/requirements.txt
 
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           flutter-version: 3.50.1
           channel: stable
@@ -94,7 +94,7 @@ jobs:
 
       - name: Install wasm-pack
         if: github.event_name != 'pull_request' && steps.brain-cache.outputs.cache-hit != 'true'
-        uses: taiki-e/install-action@9f78f439ff4ba5688fff80825994fe9316579347 # v2.90.17
+        uses: taiki-e/install-action@796b71f44efba433c90f3fb578eeb2fc2e0c364c # v2.91.2
         with:
           tool: wasm-pack
 
