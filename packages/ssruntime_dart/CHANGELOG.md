@@ -6,6 +6,8 @@ All notable changes to `ssruntime_dart` are documented here. The format is based
 
 ## [Unreleased]
 
+## [7.0.0] - 2026-12-24
+
 ### Changed
 - **SpriteStudio-SDK 7.0.0**: the build hook fetches `libssruntime` from that release.
 - **The start frame's events wait until playback moves.** `SsRuntime.update` no longer reports them
@@ -39,5 +41,6 @@ All notable changes to `ssruntime_dart` are documented here. The format is based
 - **Native delivery via Dart native assets**: the runtime is bundled automatically, with no
   CocoaPods and no vendored framework.
 
+[7.0.0]: https://github.com/cri-middleware/SSPlayerForFlutter/releases/tag/ssruntime_dart-v7.0.0
 [7.0.0-beta.2]: https://github.com/cri-middleware/SSPlayerForFlutter/releases/tag/ssruntime_dart-v7.0.0-beta.2
 [7.0.0-beta.1]: https://github.com/cri-middleware/SSPlayerForFlutter/releases/tag/ssruntime_dart-v7.0.0-beta.1

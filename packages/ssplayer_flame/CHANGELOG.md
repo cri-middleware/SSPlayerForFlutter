@@ -6,6 +6,8 @@ All notable changes to `ssplayer_flame` are documented here. The format is based
 
 ## [Unreleased]
 
+## [7.0.0] - 2026-12-24
+
 ### Changed
 - **Independently played instance and effect parts move only while the component's player plays**, as
   in `ssplayer_flutter` 7.0.0. They used to keep running under `pause()`.
@@ -37,5 +39,6 @@ All notable changes to `ssplayer_flame` are documented here. The format is based
   disabled, and a focus the game sets — play the sections `ssplayer_flutter`'s UI state rule calls for,
   and that can take taps and hovers on named parts only.
 
+[7.0.0]: https://github.com/cri-middleware/SSPlayerForFlutter/releases/tag/ssplayer_flame-v7.0.0
 [7.0.0-beta.2]: https://github.com/cri-middleware/SSPlayerForFlutter/releases/tag/ssplayer_flame-v7.0.0-beta.2
 [7.0.0-beta.1]: https://github.com/cri-middleware/SSPlayerForFlutter/releases/tag/ssplayer_flame-v7.0.0-beta.1

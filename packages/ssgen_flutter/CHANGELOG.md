@@ -6,6 +6,8 @@ All notable changes to `ssgen_flutter` are documented here. The format is based 
 
 ## [Unreleased]
 
+## [7.0.0] - 2026-12-24
+
 ### Changed
 - **SpriteStudio-SDK 7.0.0**, through `ssgen_dart`.
 - **Two kinds of data no longer convert**, and the error names the parts: a part using SpriteStudio's
@@ -25,5 +27,6 @@ All notable changes to `ssgen_flutter` are documented here. The format is based 
   `sswatch` runner watches `SpriteStudio_Source/`, reconverts what went stale and pushes the fresh
   pack into the running app over the Dart VM Service.
 
+[7.0.0]: https://github.com/cri-middleware/SSPlayerForFlutter/releases/tag/ssgen_flutter-v7.0.0
 [7.0.0-beta.2]: https://github.com/cri-middleware/SSPlayerForFlutter/releases/tag/ssgen_flutter-v7.0.0-beta.2
 [7.0.0-beta.1]: https://github.com/cri-middleware/SSPlayerForFlutter/releases/tag/ssgen_flutter-v7.0.0-beta.1

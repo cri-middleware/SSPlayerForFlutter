@@ -6,6 +6,8 @@ All notable changes to `ssconverter_dart` are documented here. The format is bas
 
 ## [Unreleased]
 
+## [7.0.0] - 2026-12-24
+
 ### Changed
 - **SpriteStudio-SDK 7.0.0**: the build hook fetches `libssconverter` from that release.
 - **Two kinds of data no longer convert**, and the error names the parts: a part using SpriteStudio's
@@ -30,5 +32,6 @@ All notable changes to `ssconverter_dart` are documented here. The format is bas
   and the `SsConverter` library, which turn `.sspj` / `.ssae` projects into the `.ssab` pack the
   player loads. Desktop only.
 
+[7.0.0]: https://github.com/cri-middleware/SSPlayerForFlutter/releases/tag/ssconverter_dart-v7.0.0
 [7.0.0-beta.2]: https://github.com/cri-middleware/SSPlayerForFlutter/releases/tag/ssconverter_dart-v7.0.0-beta.2
 [7.0.0-beta.1]: https://github.com/cri-middleware/SSPlayerForFlutter/releases/tag/ssconverter_dart-v7.0.0-beta.1
