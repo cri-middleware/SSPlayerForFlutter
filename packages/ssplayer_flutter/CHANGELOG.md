@@ -7,6 +7,8 @@ All notable changes to `ssplayer_flutter` are documented here. The format is bas
 ## [Unreleased]
 
 ### Changed
+- **SpriteStudio-SDK 7.0.0**: the WebAssembly runtime in the package is from that release, as is the
+  native one `ssruntime_dart` fetches.
 - **Independently played instance and effect parts move only while the player plays.** They kept
   running under `pause()`, and after track 0 had finished while another track played on. Now they
   hold where they are; `resume()` carries them on and `play()` starts them over.
@@ -27,6 +29,10 @@ All notable changes to `ssplayer_flutter` are documented here. The format is bas
   The ticker used to stop before it was applied.
 - **`reload()` keeps a start that is still waiting.** The start frame's events used to come before
   `resume()`.
+- **An effect part keeps going** when a crossfade or a track switch changes only its independent
+  playback. It used to start over.
+- **A color or cell override set right after `play()`** on a start frame that has a key is no longer
+  handed back to the animation at once.
 
 ## [7.0.0-beta.2] - 2026-12-02
 

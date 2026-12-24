@@ -6,6 +6,13 @@ All notable changes to `ssgen_flutter` are documented here. The format is based 
 
 ## [Unreleased]
 
+### Changed
+- **SpriteStudio-SDK 7.0.0**, through `ssgen_dart`.
+- **Two kinds of data no longer convert**, and the error names the parts: a part using SpriteStudio's
+  deprecated per-part Inheritance Settings, and a text part set as a mask. Both used to convert and
+  then draw differently from SpriteStudio. For the first, run "Convert Deprecated Features To Ver.6
+  Compatible." in SpriteStudio; for the second, use a shape or Mask part as the mask.
+
 ## [7.0.0-beta.2] - 2026-12-02
 
 ### Added

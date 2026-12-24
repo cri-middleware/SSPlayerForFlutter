@@ -15,8 +15,8 @@ guides.
 >   cell.
 
 Both part types still occupy their place in the draw order, so an animation that uses them plays
-with those parts missing rather than failing. They are also skipped as mask writers: a text or
-9-slice part authored as a mask contributes no coverage. If you ship one, replace it with an
+with those parts missing rather than failing. As a mask, a 9-slice part contributes no coverage, and
+a text part stops the conversion with an error naming it. If you ship one, replace it with an
 ordinary part at authoring time.
 
 ## Platforms

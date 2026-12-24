@@ -6,6 +6,17 @@ All notable changes to `ssruntime_dart` are documented here. The format is based
 
 ## [Unreleased]
 
+### Changed
+- **SpriteStudio-SDK 7.0.0**: the build hook fetches `libssruntime` from that release.
+- **The start frame's events wait until playback moves.** `SsRuntime.update` no longer reports them
+  while `pause` or `stop` holds a start; the first update after `resume` does, once.
+
+### Fixed
+- An effect part keeps going when a crossfade or a track switch changes only its independent
+  playback. It used to start over.
+- A color or cell override with the `OverwriteOnNextKeyframe` priority, set on a start frame that has
+  a key, is kept when a frame is built before the first update.
+
 ## [7.0.0-beta.2] - 2026-12-02
 
 ### Added
