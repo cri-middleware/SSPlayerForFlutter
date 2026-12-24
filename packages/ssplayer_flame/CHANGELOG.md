@@ -6,6 +6,17 @@ All notable changes to `ssplayer_flame` are documented here. The format is based
 
 ## [Unreleased]
 
+### Changed
+- **Independently played instance and effect parts move only while the component's player plays**, as
+  in `ssplayer_flutter` 7.0.0. They used to keep running under `pause()`.
+- **The start frame's events wait until playback moves.** After `pause()` right after `play()`, the
+  game loop still brought the start frame's user data, signals and audio. Now they come once, on the
+  first tick after `resume()`.
+
+### Fixed
+- Instance and effect parts show on the start frame when `pause()` or `stop()` comes right after
+  `play()`.
+
 ## [7.0.0-beta.2] - 2026-12-02
 
 ### Added
