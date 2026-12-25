@@ -26,7 +26,7 @@ done
 git show origin/main:packages/ssruntime_dart/hook/build.dart origin/main:packages/ssconverter_dart/hook/build.dart | grep '^const _sdkVersion'
 ```
 
-A run releases every package whose current version has no tag yet, named or not. Steps 4 and 5 take the decision in place of their `<versions>`, in quotes, as in `"ssruntime_dart@7.0.0-beta.2 ssplayer_flutter@7.0.0-beta.2"`.
+A run releases every package whose current version has no tag yet, named or not. Steps 4 and 5 take the decision in place of their `<versions>`, in quotes, as in `"ssruntime_dart@7.0.1 ssplayer_flutter@7.0.1"`.
 
 ### 2. Write the changelog
 
@@ -247,7 +247,7 @@ done
 git show origin/main:packages/ssruntime_dart/hook/build.dart origin/main:packages/ssconverter_dart/hook/build.dart | grep '^const _sdkVersion'
 ```
 
-run は、指定したかどうかに関わらず、現在のバージョンにまだタグが無いパッケージをすべて出します。手順 4・5 は、決めた組を引用符で囲んで `<versions>` の位置に受け取ります（`"ssruntime_dart@7.0.0-beta.2 ssplayer_flutter@7.0.0-beta.2"` など）。
+run は、指定したかどうかに関わらず、現在のバージョンにまだタグが無いパッケージをすべて出します。手順 4・5 は、決めた組を引用符で囲んで `<versions>` の位置に受け取ります（`"ssruntime_dart@7.0.1 ssplayer_flutter@7.0.1"` など）。
 
 ### 2. changelog を書く
 
