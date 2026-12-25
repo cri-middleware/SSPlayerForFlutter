@@ -119,8 +119,8 @@ flutter test          # Brain は ssruntime_dart のビルドフック（Native 
 
 ```yaml
 dependencies:
-  ssplayer_flutter: ^7.0.0-beta.1
-  ssplayer_flame: ^7.0.0-beta.1          # Flame を使うときだけ
+  ssplayer_flutter: ^7.0.0
+  ssplayer_flame: ^7.0.0          # Flame を使うときだけ
 
 dependency_overrides:
   ssplayer_flutter:
