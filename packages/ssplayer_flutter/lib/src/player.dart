@@ -861,6 +861,7 @@ class SpriteStudioPlayer extends ChangeNotifier {
   /// so it gets its single tick instead.
   void _stopTicker(SpriteStudioInternalPlayer internal) {
     if (_ticker?.isActive ?? false) _ticker!.stop();
+    if (!_advancing) _loopPulse = false;
     if (internal.isFrameInvalidated || internal.isPoseDue) _tickOnceIfStopped();
   }
 
@@ -875,9 +876,13 @@ class SpriteStudioPlayer extends ChangeNotifier {
   }
 
   /// Moves the playhead to [frame] (fractional allowed) without changing whether
-  /// it is playing. Throws a [StateError] before [load].
+  /// it is playing. The next tick reports the events of the frame it lands on,
+  /// and none in between; a player that is not ticking runs one for it, and an
+  /// externally-clocked one takes the next [advance]. Throws a [StateError]
+  /// before [load].
   void seek(double frame) {
     _requireInternal().seek(frame);
+    _tickOnceIfStopped();
     notifyListeners();
   }
 
@@ -976,6 +981,7 @@ class SpriteStudioPlayer extends ChangeNotifier {
       _reportRefusedSection(startFrame, endFrame, given);
       return false;
     }
+    _tickOnceIfStopped();
     notifyListeners();
     return true;
   }
@@ -1129,10 +1135,10 @@ class SpriteStudioPlayer extends ChangeNotifier {
 
   /// Whether the most recent advance crossed a loop boundary. This is the loop
   /// *edge*: the next advance clears or sets it, and [play] and [setAnimation]
-  /// clear it, but it still reads true after a [pause], a [seek] or a [stop]
-  /// that followed the crossing. Read it once per advance, from a per-frame
-  /// callback, or use [onAnimationLooped].
-  bool get justLooped => _internal?.justLooped ?? false;
+  /// clear it, and so do a [pause] and a [stop], after which no advance comes.
+  /// Read it once per advance, from a per-frame callback, or use
+  /// [onAnimationLooped].
+  bool get justLooped => _loopPulse && (_internal?.justLooped ?? false);
 
   /// Which way the playhead is **actually** travelling this frame — not
   /// [playbackDirection], which is only the heading that was configured. Under
@@ -1363,7 +1369,8 @@ class SpriteStudioPlayer extends ChangeNotifier {
 
   /// Whether the last [advance] wrapped [track]'s animation back to its
   /// start, as [justLooped] is for track 0.
-  bool trackJustLooped(int track) => _live?.trackJustLooped(track) ?? false;
+  bool trackJustLooped(int track) =>
+      _loopPulse && (_live?.trackJustLooped(track) ?? false);
 
   /// How far into a [crossfade] on [track] the outgoing animation keeps firing
   /// events: while its share of the track, `1 - progress`, is at least
@@ -1614,12 +1621,39 @@ class SpriteStudioPlayer extends ChangeNotifier {
     if (!internal.isPlaying &&
         !(internal.isClockPlaying && internal.isStackInMotion) &&
         !internal.isFrameInvalidated &&
-        !internal.isPoseDue) {
+        !internal.isPoseDue &&
+        !internal.isLandingDue) {
+      _loopPulse = false;
       return;
     }
 
     internal.update(delta);
+    _loopPulse = true;
+    _advancing = true;
+    try {
+      _report(internal);
+    } finally {
+      _advancing = false;
+      // Nothing after this tick may clear the pulse: a clock that a callback
+      // stopped brings no other.
+      if (!_ticksOn(internal)) _loopPulse = false;
+    }
+  }
 
+  /// Whether another tick is to come by itself.
+  bool _ticksOn(SpriteStudioInternalPlayer internal) =>
+      !_disposed &&
+      identical(_internal, internal) &&
+      internal.isClockPlaying &&
+      !internal.isClockPausing;
+
+  /// Whether [justLooped] and [trackJustLooped] may be read from the Brain,
+  /// whose pulses last until its next update, however long that takes.
+  bool _loopPulse = false;
+  bool _advancing = false;
+
+  /// Reports what the update [advance] has just run brought.
+  void _report(SpriteStudioInternalPlayer internal) {
     // Everything the update reported is read before anything fires: a callback
     // that sets up another animation clears it, and a source handle read after
     // that names the new animation.
@@ -1630,6 +1664,9 @@ class SpriteStudioPlayer extends ChangeNotifier {
     // rising edge that `play` re-arms.
     final looped = internal.justLooped;
     final finished = internal.isFinished;
+    // Settled before anything fires: a callback that plays again re-arms it.
+    final justFinished = finished && !_prevFinished;
+    _prevFinished = finished;
 
     if (passed.isNotEmpty) {
       onEvents?.call(passed);
@@ -1638,8 +1675,7 @@ class SpriteStudioPlayer extends ChangeNotifier {
 
     if (looped) onAnimationLooped?.call();
 
-    if (finished && !_prevFinished) onAnimationFinished?.call();
-    _prevFinished = finished;
+    if (justFinished) onAnimationFinished?.call();
 
     // A callback may have disposed this player or started another load, which
     // releases `internal`: a read of it from here on would be a use after free.
@@ -1654,9 +1690,14 @@ class SpriteStudioPlayer extends ChangeNotifier {
       _ticker!.stop();
     }
 
+    // A [play] from a callback has taken the instances and effects out of the
+    // pose, and this tick is about to be drawn.
+    final posed = internal.isPoseDue;
+    if (posed) internal.pose();
+
     // Listeners hear every tick — a readout of [frameNo] moves even when the
     // pose does not — but a view need not repaint a pose it already drew.
-    _tickKeptPose = internal.keptFrame;
+    _tickKeptPose = internal.keptFrame && !posed;
     try {
       notifyListeners();
     } finally {
@@ -2131,6 +2172,13 @@ class SpriteStudioPlayer extends ChangeNotifier {
 ///
 /// Not exported: only the package's own views read it.
 bool tickKeptPose(SpriteStudioPlayer player) => player._tickKeptPose;
+
+/// Drops the report of the frame a [SpriteStudioPlayer.seek] or a section has
+/// just moved [player] to, for a player that stands there without an event.
+///
+/// Not exported: the UI state binding holds its states with it.
+void discardLanding(SpriteStudioPlayer player) =>
+    player._internal?.update(Duration.zero);
 
 /// The metadata of the pack [player] last loaded, or null before
 /// [SpriteStudioPlayer.load].

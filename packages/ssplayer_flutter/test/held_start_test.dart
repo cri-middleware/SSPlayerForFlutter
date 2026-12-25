@@ -137,9 +137,8 @@ void main() {
           move(rig.player);
           await rig.reload();
           // The next update reports it, paused or not, where a start would wait.
-          // A paused Ticker need not run one.
           await rig.run(3);
-          if (!ticker) expect(rig.fired, [10]);
+          expect(rig.fired, [10]);
           rig.player.resume();
           await rig.run(3);
           expect(rig.fired, [10]);
