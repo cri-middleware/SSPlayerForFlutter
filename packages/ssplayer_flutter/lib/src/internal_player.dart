@@ -382,6 +382,7 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
       ssRuntime.playWithStartFrame(_context, startFrame);
     }
     _startUnreported = true;
+    _landingDue = false;
     // An explicit head-out: without this the slot debounces the first key as
     // "the one I already started" and a replayed animation never re-fires.
     _resetSlots();
@@ -495,6 +496,7 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
     _ensureAlive();
     ssRuntime.seek(_context, frame);
     _startUnreported = false;
+    _landingDue = true;
     // Read the frame back rather than reusing the argument: the Brain confines a
     // seek to the animation section, and the slots must see where it landed.
     _stepSlots(frameNo, 0.0, false);
@@ -518,6 +520,7 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
       return false;
     }
     _startUnreported = false;
+    _landingDue = true;
     _stepSlots(frameNo, 0.0, false);
     _buildFrame();
     return true;
@@ -566,6 +569,7 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
     final playing = isPlaying && !isPausing;
     final frame = ssRuntime.update(_context, deltaMs);
     if (clockRuns) _startUnreported = false;
+    _landingDue = false;
     final rebuild = _rebuildPending;
     _rebuildPending = false;
     // The same frame of the same pose evaluates to the same FrameData, so a
@@ -601,6 +605,12 @@ class SpriteStudioInternalPlayer implements InstanceChild, RenderHost {
   /// instances and effects are missing from the pose.
   bool get isPoseDue => _poseDue;
   bool _poseDue = false;
+
+  /// Whether a [seek] or a section moved the playhead and no update has reported
+  /// the frame it landed on. A track call that moves one asks for its update
+  /// through [isFrameInvalidated].
+  bool get isLandingDue => _landingDue;
+  bool _landingDue = false;
 
   /// Whether track 0 has started and no update has reported its start frame yet,
   /// which a [pause] puts off until [resume]. A seek or a section drops it, as

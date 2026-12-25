@@ -331,8 +331,8 @@ still reads `forward`. It is `true` before anything has played, so the gate does
 frame.
 
 **Nor for where a seek landed.** A `seek` makes the next update report the audio keys of the frame
-it landed on. While paused, a host clock's next `advance` is that update; a `Ticker` usually runs none
-until `resume()`. The playhead crossed none of them, so to keep a seek silent, skip the keys on the
+it landed on, whether the player is playing, paused, stopped or finished: a player at rest runs one
+tick for it, and on a host clock it is the next `advance`. The playhead crossed none of them, so to keep a seek silent, skip the keys on the
 landing frame that the first update after it reports. The start frame of a `play()` is meant to sound.
 
 ### Example: chain animations

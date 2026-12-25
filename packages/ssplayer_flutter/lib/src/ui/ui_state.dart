@@ -237,6 +237,7 @@ class SsUiStateDriver {
     player.setAnimationSection(section.startFrame, section.endFrame);
     if (section.hold) {
       player.stop();
+      discardLanding(player);
     } else {
       player.loopCount = -1;
       player.play();
