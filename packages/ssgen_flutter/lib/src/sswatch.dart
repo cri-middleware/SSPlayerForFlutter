@@ -286,7 +286,11 @@ Future<void> runSsWatch(List<String> argv) async {
       exitCode = 2;
       return;
     }
-    final initial = await _safeReconvert(sync, projectRoot);
+    final initial = await _safeReconvert(
+      sync,
+      projectRoot,
+      sourceDir: opts.sourceDir,
+    );
     if (initial != null && initial.converted.isNotEmpty) _logConverted(initial);
     final tmp = Directory.systemTemp.createTempSync('ssgen_sswatch');
     runTmpDir = tmp;
@@ -488,6 +492,7 @@ Future<void> _reconvertAndPush(
     final report = await _safeReconvert(
       sync,
       projectRoot,
+      sourceDir: opts.sourceDir,
       outputDir: embeddedDir,
       embedded: true,
     );
@@ -503,9 +508,13 @@ Future<void> _reconvertAndPush(
     // silently throws the session's edits away. Desktop has no such gap: its
     // reconvert writes straight into `assets/`. Costs a second (non-embedded)
     // convert per save, taken AFTER the push so it never delays what you see.
-    await _safeReconvert(sync, projectRoot);
+    await _safeReconvert(sync, projectRoot, sourceDir: opts.sourceDir);
   } else {
-    final report = await _safeReconvert(sync, projectRoot);
+    final report = await _safeReconvert(
+      sync,
+      projectRoot,
+      sourceDir: opts.sourceDir,
+    );
     if (report == null || report.converted.isEmpty) {
       if (initial) stdout.writeln('[sswatch] nothing stale to reconvert.');
       return;
@@ -779,12 +788,14 @@ Future<List<String>> _isolatesWithExtension(VmService service) async {
 Future<SsReconvertReport?> _safeReconvert(
   SsProjectSync sync,
   String projectRoot, {
+  String? sourceDir,
   String? outputDir,
   bool? embedded,
 }) async {
   try {
     return await sync.reconvert(
       projectRoot: projectRoot,
+      sourceDir: sourceDir,
       outputDir: outputDir,
       embedded: embedded,
     );
