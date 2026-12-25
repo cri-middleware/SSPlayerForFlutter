@@ -35,6 +35,62 @@ void main() {
     expect(rig.player.isFinished, isTrue);
   });
 
+  // The Ticker stops right after the finish callback, and takes with it the tick
+  // a call made there was waiting for.
+  testWidgets('what the finish callback asks for shows at the end', (
+    tester,
+  ) async {
+    final rig = await _rig(tester, 'Signal', ticker: true);
+    if (rig == null) return;
+    final player = rig.player;
+    void end(void Function() onFinish) {
+      player
+        ..loopCount = 1
+        ..onAnimationFinished = () {
+          rig.fired.clear();
+          onFinish();
+        }
+        ..play(player.endFrame - 2.0);
+    }
+
+    end(() => player.seek(10));
+    await rig.run(60);
+    expect(player.isFinished, isTrue);
+    expect(rig.fired.toSet(), {10}, reason: 'seek');
+
+    end(() => player.setAnimationSection(10, player.endFrame));
+    await rig.run(60);
+    expect(rig.fired.toSet(), {10}, reason: 'setAnimationSection');
+
+    expect(player.isPartHiddenByIndex(1), isFalse);
+    end(() => player.setPartVisibilityOverrideByIndex(1, true));
+    await rig.run(60);
+    expect(player.isPartHiddenByIndex(1), isTrue);
+  });
+
+  for (final hold in ['pause', 'stop']) {
+    testWidgets('a seek is reported though a $hold() follows at once', (
+      tester,
+    ) async {
+      final rig = await _rig(tester, 'Signal', ticker: true);
+      if (rig == null) return;
+      final player = rig.player..play();
+      await rig.run(3);
+      rig.fired.clear();
+      player.seek(10);
+      hold == 'pause' ? player.pause() : player.stop();
+      await rig.run(5);
+      expect(rig.fired.toSet(), {10});
+      expect(player.frameNo, 10);
+
+      rig.fired.clear();
+      player.setPartVisibilityOverrideByIndex(1, true);
+      await rig.run(5);
+      expect(rig.fired, isEmpty, reason: 'nothing is left of the seek');
+      player.stop();
+    });
+  }
+
   testWidgets('a play() from a callback is drawn with its children', (
     tester,
   ) async {

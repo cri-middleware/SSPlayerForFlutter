@@ -856,13 +856,22 @@ class SpriteStudioPlayer extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Stops the [Ticker] for a [pause] or a [stop]. A [play], a track call or an
-  /// override made since the last tick was counting on the one this takes away,
-  /// so it gets its single tick instead.
+  /// Stops the [Ticker] for a [pause] or a [stop]. A [play], a track call, an
+  /// override or a [seek] made since the last tick was counting on the one this
+  /// takes away, so it gets its single tick instead.
   void _stopTicker(SpriteStudioInternalPlayer internal) {
     if (_ticker?.isActive ?? false) _ticker!.stop();
     if (!_advancing) _loopPulse = false;
-    if (internal.isFrameInvalidated || internal.isPoseDue) _tickOnceIfStopped();
+    if (internal.isPoseDue) _tickOnceIfStopped();
+    _tickWhatIsDue(internal);
+  }
+
+  /// Asks for the single tick a [Ticker] that has just stopped still owes: an
+  /// override to draw, or the events of the frame a [seek] landed on.
+  void _tickWhatIsDue(SpriteStudioInternalPlayer internal) {
+    if (internal.isFrameInvalidated || internal.isLandingDue) {
+      _tickOnceIfStopped();
+    }
   }
 
   void _startTicker() {
@@ -1688,6 +1697,8 @@ class SpriteStudioPlayer extends ChangeNotifier {
         (_ticker?.isActive ?? false) &&
         !internal.isStackInMotion) {
       _ticker!.stop();
+      // The callbacks above ran with it active, and counted on another tick.
+      _tickWhatIsDue(internal);
     }
 
     // A [play] from a callback has taken the instances and effects out of the
