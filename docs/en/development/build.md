@@ -149,8 +149,8 @@ repository the app reaches — the ones it imports, and `ssruntime_dart` under t
 
 ```yaml
 dependencies:
-  ssplayer_flutter: ^7.0.0-beta.1
-  ssplayer_flame: ^7.0.0-beta.1          # only if the app uses Flame
+  ssplayer_flutter: ^7.0.0
+  ssplayer_flame: ^7.0.0          # only if the app uses Flame
 
 dependency_overrides:
   ssplayer_flutter:
